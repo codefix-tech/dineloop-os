@@ -65,7 +65,19 @@ export async function POST(req: NextRequest) {
       ...result,
     });
   } catch (err) {
+    const rawMsg = err instanceof Error ? err.message : "";
     logger.error({ err, channel: parsed.data.channel }, "Failed to send OTP");
+
+    if (rawMsg.includes("only send testing emails")) {
+      return NextResponse.json(
+        {
+          error:
+            "Resend is still in test mode: verify your domain (dineloop.store) in Resend to send OTPs to other email addresses.",
+        },
+        { status: 400 },
+      );
+    }
+
     return NextResponse.json(
       { error: "Could not send verification code right now. Please try again." },
       { status: 500 },
