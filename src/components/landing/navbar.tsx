@@ -283,8 +283,8 @@ export function LandingNavbar() {
       <div
         className={`mx-auto flex h-16 max-w-6xl items-center justify-between rounded-2xl border px-5 transition-all duration-300 ${
           scrolled || openMenu
-            ? "border-white/80 bg-white/65 shadow-[0_12px_40px_rgba(31,38,135,0.14),inset_0_1px_0_rgba(255,255,255,0.95)] backdrop-blur-2xl"
-            : "border-white/60 bg-white/40 shadow-[0_8px_32px_rgba(31,38,135,0.08),inset_0_1px_0_rgba(255,255,255,0.85)] backdrop-blur-xl"
+            ? "border-white/85 bg-white/82 shadow-[0_12px_36px_rgba(31,38,135,0.12),inset_0_1px_0_rgba(255,255,255,0.95)] backdrop-blur-md"
+            : "border-white/70 bg-white/70 shadow-[0_8px_28px_rgba(31,38,135,0.07),inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-md"
         }`}
       >
         {/* Brand */}
@@ -407,7 +407,7 @@ export function LandingNavbar() {
 
       {/* Desktop Glassmorphic Mega-Menu: Products */}
       {openMenu === "products" && (
-        <div className="mx-auto mt-2.5 hidden max-w-6xl rounded-3xl border border-white/80 bg-white/75 p-6 shadow-[0_24px_64px_rgba(31,38,135,0.16),inset_0_1px_0_rgba(255,255,255,0.95)] backdrop-blur-2xl lg:block">
+        <div className="mx-auto mt-2.5 hidden max-w-6xl rounded-3xl border border-white/80 bg-white/75 p-6 shadow-[0_24px_64px_rgba(31,38,135,0.16),inset_0_1px_0_rgba(255,255,255,0.95)] backdrop-blur-md lg:block">
           <div className="grid grid-cols-12 gap-6">
             <div className="col-span-4 space-y-1 border-r border-slate-200/60 pr-4">
               {PRODUCT_CATEGORIES.map((cat) => (
@@ -493,7 +493,7 @@ export function LandingNavbar() {
 
       {/* Desktop Glassmorphic Mega-Menu: Solutions */}
       {openMenu === "solutions" && (
-        <div className="mx-auto mt-2.5 hidden max-w-6xl rounded-3xl border border-white/80 bg-white/75 p-6 shadow-[0_24px_64px_rgba(31,38,135,0.16),inset_0_1px_0_rgba(255,255,255,0.95)] backdrop-blur-2xl lg:block">
+        <div className="mx-auto mt-2.5 hidden max-w-6xl rounded-3xl border border-white/80 bg-white/75 p-6 shadow-[0_24px_64px_rgba(31,38,135,0.16),inset_0_1px_0_rgba(255,255,255,0.95)] backdrop-blur-md lg:block">
           <div className="grid grid-cols-12 gap-8">
             <div className="col-span-7">
               <p className="mb-3 text-[11px] font-bold uppercase tracking-wider text-slate-500">
@@ -548,7 +548,7 @@ export function LandingNavbar() {
 
       {/* Desktop Glassmorphic Dropdown: Integrations */}
       {openMenu === "integrations" && (
-        <div className="mx-auto mt-2.5 hidden max-w-6xl rounded-3xl border border-white/80 bg-white/75 p-6 shadow-[0_24px_64px_rgba(31,38,135,0.16),inset_0_1px_0_rgba(255,255,255,0.95)] backdrop-blur-2xl lg:block">
+        <div className="mx-auto mt-2.5 hidden max-w-6xl rounded-3xl border border-white/80 bg-white/75 p-6 shadow-[0_24px_64px_rgba(31,38,135,0.16),inset_0_1px_0_rgba(255,255,255,0.95)] backdrop-blur-md lg:block">
           <div className="grid grid-cols-4 gap-4">
             {INTEGRATIONS.map((item) => {
               const Icon = item.icon;
@@ -575,7 +575,7 @@ export function LandingNavbar() {
 
       {/* Desktop Glassmorphic Dropdown: Resources */}
       {openMenu === "resources" && (
-        <div className="mx-auto mt-2.5 hidden max-w-6xl rounded-3xl border border-white/80 bg-white/75 p-6 shadow-[0_24px_64px_rgba(31,38,135,0.16),inset_0_1px_0_rgba(255,255,255,0.95)] backdrop-blur-2xl lg:block">
+        <div className="mx-auto mt-2.5 hidden max-w-6xl rounded-3xl border border-white/80 bg-white/75 p-6 shadow-[0_24px_64px_rgba(31,38,135,0.16),inset_0_1px_0_rgba(255,255,255,0.95)] backdrop-blur-md lg:block">
           <div className="grid grid-cols-4 gap-4">
             {RESOURCES.map((res) => {
               const Icon = res.icon;
@@ -600,7 +600,7 @@ export function LandingNavbar() {
 
       {/* Desktop Glassmorphic Dropdown: Company */}
       {openMenu === "company" && (
-        <div className="mx-auto mt-2.5 hidden max-w-6xl rounded-3xl border border-white/80 bg-white/75 p-6 shadow-[0_24px_64px_rgba(31,38,135,0.16),inset_0_1px_0_rgba(255,255,255,0.95)] backdrop-blur-2xl lg:block">
+        <div className="mx-auto mt-2.5 hidden max-w-6xl rounded-3xl border border-white/80 bg-white/75 p-6 shadow-[0_24px_64px_rgba(31,38,135,0.16),inset_0_1px_0_rgba(255,255,255,0.95)] backdrop-blur-md lg:block">
           <div className="grid grid-cols-3 gap-4">
             {COMPANY_LINKS.map((item) => (
               <Link

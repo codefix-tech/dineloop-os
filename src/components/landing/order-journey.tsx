@@ -110,7 +110,7 @@ export function OrderJourney() {
           <button
             type="button"
             onClick={() => setPlaying((p) => !p)}
-            className="inline-flex items-center gap-2 rounded-2xl border border-white/90 bg-white/75 px-4 py-2 text-xs font-extrabold text-slate-800 shadow-sm backdrop-blur-xl transition hover:bg-white"
+            className="inline-flex items-center gap-2 rounded-2xl border border-white/90 bg-white/88 px-4 py-2 text-xs font-extrabold text-slate-800 shadow-sm transition hover:bg-white"
           >
             {playing ? <Pause className="h-3.5 w-3.5 text-indigo-600" /> : <Play className="h-3.5 w-3.5 text-emerald-600" />}
             {playing ? "Pause Journey" : "Play Journey"}
@@ -133,7 +133,7 @@ export function OrderJourney() {
                 }}
                 className={`flex items-center gap-3 rounded-2xl border px-3.5 py-2.5 text-left transition ${
                   idx === active
-                    ? "border-indigo-300 bg-white/90 shadow-md shadow-indigo-600/10 backdrop-blur-xl"
+                    ? "border-indigo-300 bg-white/95 shadow-md shadow-indigo-600/10"
                     : "border-white/70 bg-white/45 text-slate-600 hover:bg-white/70"
                 }`}
               >
@@ -153,7 +153,7 @@ export function OrderJourney() {
 
           {/* Active Step Glass Stage */}
           <div className="lg:col-span-7">
-            <div className="flex h-full flex-col justify-between rounded-3xl border border-white/85 bg-white/70 p-8 shadow-[0_20px_50px_rgba(79,70,229,0.1),inset_0_1px_0_rgba(255,255,255,0.95)] backdrop-blur-2xl">
+            <div className="flex h-full flex-col justify-between rounded-3xl border border-white/90 bg-white/88 p-8 shadow-[0_20px_50px_rgba(79,70,229,0.08),inset_0_1px_0_rgba(255,255,255,0.95)]">
               <div>
                 <div className="flex items-center justify-between">
                   <span

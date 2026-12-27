@@ -26,9 +26,15 @@ export function RepeatGuestGrowth() {
   return (
     <section id="growth" className="relative z-10 py-8 sm:py-10">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <div className="relative overflow-hidden rounded-3xl border border-white/85 bg-white/65 p-5 shadow-[0_24px_60px_-16px_rgba(79,70,229,0.16),inset_0_1px_0_rgba(255,255,255,0.95)] backdrop-blur-2xl sm:p-10">
-          {/* Decorative glow */}
-          <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-gradient-to-br from-rose-300/30 via-indigo-300/25 to-emerald-300/30 blur-3xl" />
+        <div className="relative overflow-hidden rounded-3xl border border-white/90 bg-white/88 p-5 shadow-[0_24px_60px_-16px_rgba(79,70,229,0.12),inset_0_1px_0_rgba(255,255,255,0.95)] sm:p-10">
+          {/* Decorative radial glow (zero filter blur) */}
+          <div
+            className="pointer-events-none absolute -right-16 -top-16 h-72 w-72 rounded-full"
+            style={{
+              background:
+                "radial-gradient(circle, rgba(244,63,94,0.12) 0%, rgba(99,102,241,0.08) 50%, transparent 72%)",
+            }}
+          />
 
           <div className="relative grid items-center gap-10 lg:grid-cols-12">
             {/* Left copy + KPIs */}
@@ -89,7 +95,7 @@ export function RepeatGuestGrowth() {
 
             {/* Right visual retention funnel bars */}
             <div className="lg:col-span-6">
-              <div className="rounded-3xl border border-white/90 bg-white/80 p-4 shadow-[0_16px_40px_rgba(15,23,42,0.08)] backdrop-blur-xl sm:p-6">
+              <div className="rounded-3xl border border-white/90 bg-white/92 p-4 shadow-[0_16px_40px_rgba(15,23,42,0.06)] sm:p-6">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
                   <span className="text-xs font-extrabold uppercase tracking-wider text-slate-600">
                     Automated Retention Loop

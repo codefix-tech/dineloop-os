@@ -137,7 +137,7 @@ export function ProductsSolutionsTabs() {
     <section id="products" className="relative z-10 py-14">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         {/* Changing / Rotating Spotlight Bar in Middle of Page */}
-        <div className="mx-auto mb-8 flex max-w-2xl flex-wrap items-center justify-center gap-2 rounded-2xl border border-white/85 bg-white/65 px-4 py-2.5 text-center shadow-[0_8px_30px_rgba(79,70,229,0.08)] backdrop-blur-xl sm:px-5 sm:py-3">
+        <div className="mx-auto mb-8 flex max-w-2xl flex-wrap items-center justify-center gap-2 rounded-2xl border border-white/90 bg-white/88 px-4 py-2.5 text-center shadow-[0_8px_30px_rgba(79,70,229,0.06)] sm:px-5 sm:py-3">
           <Sparkles className="h-4 w-4 shrink-0 text-orange-500" />
           <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
             Now Live:
@@ -159,7 +159,7 @@ export function ProductsSolutionsTabs() {
             </h2>
           </div>
 
-          <div className="inline-flex rounded-2xl border border-white/80 bg-white/70 p-1.5 shadow-sm backdrop-blur-xl">
+          <div className="inline-flex rounded-2xl border border-white/90 bg-white/85 p-1.5 shadow-sm">
             <button
               type="button"
               onClick={() => setTab("products")}
@@ -191,7 +191,7 @@ export function ProductsSolutionsTabs() {
             return (
               <div
                 key={item.title}
-                className="group flex flex-col justify-between rounded-3xl border border-white/85 bg-white/60 p-6 shadow-[0_12px_36px_rgba(31,38,135,0.06),inset_0_1px_0_rgba(255,255,255,0.95)] backdrop-blur-xl transition duration-300 hover:-translate-y-1.5 hover:bg-white/85 hover:shadow-[0_20px_48px_rgba(79,70,229,0.12)]"
+                className="group flex flex-col justify-between rounded-3xl border border-white/90 bg-white/85 p-6 shadow-[0_12px_36px_rgba(31,38,135,0.05),inset_0_1px_0_rgba(255,255,255,0.95)] transition duration-200 hover:-translate-y-1 hover:bg-white hover:shadow-[0_20px_48px_rgba(79,70,229,0.1)]"
               >
                 <div>
                   <div

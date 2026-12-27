@@ -53,7 +53,7 @@ export default function HomePage() {
       <section className="relative z-10 py-10 sm:py-14 lg:py-20">
         <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 sm:gap-12 sm:px-6 lg:grid-cols-12">
           <div className="lg:col-span-6">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/80 bg-white/70 px-3.5 py-1.5 text-xs font-bold text-indigo-700 shadow-xs backdrop-blur-md">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/90 bg-white/85 px-3.5 py-1.5 text-xs font-bold text-indigo-700 shadow-xs">
               <Sparkles className="h-3.5 w-3.5 text-orange-500" />
               Unified Tech Platform for Restaurant Growth
             </span>
@@ -80,7 +80,7 @@ export default function HomePage() {
               </Link>
               <Link
                 href="/r/brew-house-cafe"
-                className="inline-flex items-center gap-2 rounded-2xl border border-white/90 bg-white/70 px-6 py-3.5 text-sm font-bold text-slate-800 shadow-sm backdrop-blur-xl transition hover:-translate-y-0.5 hover:bg-white"
+                className="inline-flex items-center gap-2 rounded-2xl border border-white/90 bg-white/88 px-6 py-3.5 text-sm font-bold text-slate-800 shadow-sm transition hover:-translate-y-0.5 hover:bg-white"
               >
                 Preview Guest Table QR
               </Link>
@@ -114,7 +114,7 @@ export default function HomePage() {
       {/* Every Module. One Platform. */}
       <section className="relative z-10 py-6">
         <div className="mx-auto max-w-6xl px-6">
-          <div className="rounded-3xl border border-white/80 bg-white/55 p-6 shadow-[0_8px_32px_rgba(31,38,135,0.06),inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-xl">
+          <div className="rounded-3xl border border-white/90 bg-white/80 p-6 shadow-[0_8px_32px_rgba(31,38,135,0.05),inset_0_1px_0_rgba(255,255,255,0.9)]">
             <p className="text-center text-xs font-bold uppercase tracking-widest text-slate-500">
               Every Module. Every App. One Platform.
             </p>
@@ -144,7 +144,7 @@ export default function HomePage() {
       {/* Whatever You Serve, DineLoop Fits the Way You Run */}
       <section id="formats" className="relative z-10 py-10">
         <div className="mx-auto max-w-6xl px-6">
-          <div className="rounded-3xl border border-white/80 bg-white/55 p-8 shadow-[0_8px_32px_rgba(31,38,135,0.06),inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-xl">
+          <div className="rounded-3xl border border-white/90 bg-white/80 p-8 shadow-[0_8px_32px_rgba(31,38,135,0.05),inset_0_1px_0_rgba(255,255,255,0.9)]">
             <h2 className="text-center text-2xl font-extrabold text-slate-900">
               Whatever You Serve, DineLoop Fits the Way You Run.
             </h2>
@@ -154,7 +154,7 @@ export default function HomePage() {
                 return (
                   <div
                     key={fmt.name}
-                    className="inline-flex items-center gap-2.5 rounded-2xl border border-white/90 bg-white/85 px-4 py-2.5 text-sm font-bold text-slate-800 shadow-sm backdrop-blur-md transition hover:-translate-y-0.5"
+                    className="inline-flex items-center gap-2.5 rounded-2xl border border-white/90 bg-white/92 px-4 py-2.5 text-sm font-bold text-slate-800 shadow-sm transition hover:-translate-y-0.5"
                   >
                     <span
                       className={`flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br text-white shadow-md ${fmt.glow}`}
@@ -186,7 +186,7 @@ export default function HomePage() {
               </div>
               <Link
                 href="/login"
-                className="shrink-0 rounded-2xl border border-white/70 bg-white/90 px-6 py-3.5 text-sm font-extrabold text-indigo-700 shadow-lg backdrop-blur-md transition hover:-translate-y-0.5 hover:bg-white"
+                className="shrink-0 rounded-2xl border border-white/80 bg-white/95 px-6 py-3.5 text-sm font-extrabold text-indigo-700 shadow-lg transition hover:-translate-y-0.5 hover:bg-white"
               >
                 Launch Dashboard
               </Link>

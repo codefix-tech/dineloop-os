@@ -29,7 +29,7 @@ const COMPANY_LINKS = [
 
 export function LandingFooter() {
   return (
-    <footer className="relative z-10 border-t border-white/80 bg-white/65 backdrop-blur-2xl">
+    <footer className="relative z-10 border-t border-white/90 bg-white/88">
       <div className="mx-auto max-w-6xl px-6 py-14">
         <div className="grid gap-10 lg:grid-cols-12">
           {/* Brand Column */}

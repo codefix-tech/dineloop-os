@@ -52,8 +52,14 @@ export function Hero3dPos() {
       className="relative mx-auto w-full max-w-xl pb-6 pt-20 sm:pb-8 sm:pt-24"
       style={{ perspective: "1200px" }}
     >
-      {/* Ambient glow behind 3D stage */}
-      <div className="pointer-events-none absolute -inset-4 rounded-full bg-gradient-to-tr from-indigo-400/35 via-orange-300/25 to-emerald-300/25 blur-3xl" />
+      {/* Ambient glow behind 3D stage (pure radial gradient, zero filter blur) */}
+      <div
+        className="pointer-events-none absolute -inset-6 rounded-full"
+        style={{
+          background:
+            "radial-gradient(circle, rgba(99,102,241,0.18) 0%, rgba(249,115,22,0.1) 48%, transparent 72%)",
+        }}
+      />
 
       <div
         className="relative transition-transform duration-300 ease-out"
@@ -70,7 +76,7 @@ export function Hero3dPos() {
           {/* Floating 3D Popping Discount Card from Magic */}
           <div
             key={offer.label}
-            className="animate-offer-pop mb-6 rounded-2xl border border-white/90 bg-white/90 px-3.5 py-2 shadow-[0_16px_36px_rgba(79,70,229,0.28)] backdrop-blur-xl"
+            className="animate-offer-pop mb-6 rounded-2xl border border-white/90 bg-white/95 px-3.5 py-2 shadow-[0_16px_36px_rgba(79,70,229,0.25)]"
           >
             <div className="flex items-center gap-2">
               <span
@@ -124,7 +130,7 @@ export function Hero3dPos() {
 
         {/* Main Frosted Glass POS Terminal */}
         <div
-          className="rounded-3xl border border-white/80 bg-white/65 p-4 shadow-[0_24px_60px_-15px_rgba(79,70,229,0.22),inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-2xl sm:p-5"
+          className="rounded-3xl border border-white/90 bg-white/85 p-4 shadow-[0_24px_60px_-15px_rgba(79,70,229,0.2),inset_0_1px_0_rgba(255,255,255,0.95)] sm:p-5"
           style={{ transform: "translateZ(20px)" }}
         >
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/60 pb-3">
@@ -143,7 +149,7 @@ export function Hero3dPos() {
 
           {/* 3D Glass KPI Tiles */}
           <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3">
-            <div className="col-span-2 rounded-2xl border border-white/80 bg-gradient-to-br from-indigo-500/10 to-white/80 p-3.5 shadow-sm backdrop-blur-md sm:col-span-1">
+            <div className="col-span-2 rounded-2xl border border-white/90 bg-gradient-to-br from-indigo-50 to-white p-3.5 shadow-sm sm:col-span-1">
               <p className="text-[11px] font-bold text-indigo-700">Today&apos;s Sales</p>
               <p className="mt-1 text-xl font-extrabold text-slate-900">₹28,450</p>
               <p className="mt-0.5 flex items-center gap-1 text-[10px] font-bold text-emerald-600">
@@ -151,13 +157,13 @@ export function Hero3dPos() {
               </p>
             </div>
 
-            <div className="rounded-2xl border border-white/80 bg-gradient-to-br from-orange-500/10 to-white/80 p-3.5 shadow-sm backdrop-blur-md">
+            <div className="rounded-2xl border border-white/90 bg-gradient-to-br from-orange-50 to-white p-3.5 shadow-sm">
               <p className="text-[11px] font-bold text-orange-700">Floor Tables</p>
               <p className="mt-1 text-xl font-extrabold text-slate-900">6 / 8</p>
               <p className="mt-0.5 text-[10px] font-semibold text-slate-500">2 vacant</p>
             </div>
 
-            <div className="rounded-2xl border border-white/80 bg-gradient-to-br from-emerald-500/10 to-white/80 p-3.5 shadow-sm backdrop-blur-md">
+            <div className="rounded-2xl border border-white/90 bg-gradient-to-br from-emerald-50 to-white p-3.5 shadow-sm">
               <p className="text-[11px] font-bold text-emerald-700">Avg KOT</p>
               <p className="mt-1 text-xl font-extrabold text-slate-900">7 min</p>
               <p className="mt-0.5 flex items-center gap-1 text-[10px] font-semibold text-slate-500">
@@ -167,7 +173,7 @@ export function Hero3dPos() {
           </div>
 
           {/* Live KOT Glass List */}
-          <div className="mt-4 rounded-2xl border border-white/70 bg-white/55 p-3.5 backdrop-blur-md sm:p-4">
+          <div className="mt-4 rounded-2xl border border-white/80 bg-slate-50/80 p-3.5 sm:p-4">
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-slate-700">
               <span>Live Kitchen Display (KDS)</span>
               <span className="text-indigo-600">5% GST Auto</span>
@@ -192,7 +198,7 @@ export function Hero3dPos() {
         </div>
 
         {/* Floating 3D QR Object (Top Right) */}
-        <div className="animate-float-slow absolute -right-4 top-6 hidden rounded-2xl border border-white/90 bg-white/80 p-3.5 shadow-[0_18px_40px_rgba(249,115,22,0.22)] backdrop-blur-xl sm:block">
+        <div className="animate-float-slow absolute -right-4 top-6 hidden rounded-2xl border border-white/90 bg-white/92 p-3.5 shadow-[0_18px_40px_rgba(249,115,22,0.18)] sm:block">
           <div className="flex items-center gap-2.5">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-orange-500 to-amber-500 text-white shadow-md shadow-orange-500/30">
               <QrCode className="h-5 w-5" />
@@ -205,7 +211,7 @@ export function Hero3dPos() {
         </div>
 
         {/* Floating 3D WhatsApp + AI Pill (Bottom Left) */}
-        <div className="animate-float-reverse absolute -bottom-5 -left-4 hidden rounded-2xl border border-white/90 bg-white/80 p-3.5 shadow-[0_18px_40px_rgba(16,185,129,0.2)] backdrop-blur-xl sm:block">
+        <div className="animate-float-reverse absolute -bottom-5 -left-4 hidden rounded-2xl border border-white/90 bg-white/92 p-3.5 shadow-[0_18px_40px_rgba(16,185,129,0.18)] sm:block">
           <div className="flex items-center gap-2.5">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-teal-500 text-white shadow-md shadow-emerald-500/30">
               <MessageSquareHeart className="h-5 w-5" />

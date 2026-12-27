@@ -57,7 +57,7 @@ export function RotatingHeadline() {
   return (
     <span className="inline-flex h-[48px] max-w-full items-center sm:h-[60px]">
       <span
-        className={`inline-flex max-w-full items-center gap-2 whitespace-nowrap rounded-2xl border bg-white/85 px-3 py-1.5 shadow-md backdrop-blur-xl transition-all duration-250 ease-out sm:gap-2.5 sm:px-4 sm:py-2 ${current.ring} ${
+        className={`inline-flex max-w-full items-center gap-2 whitespace-nowrap rounded-2xl border bg-white/92 px-3 py-1.5 shadow-md transition-all duration-200 ease-out sm:gap-2.5 sm:px-4 sm:py-2 ${current.ring} ${
           visible ? "scale-100 opacity-100" : "scale-[0.97] opacity-0"
         }`}
       >

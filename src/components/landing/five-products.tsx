@@ -115,7 +115,7 @@ export function FiveProducts() {
                 className={`inline-flex items-center gap-2 rounded-2xl border px-4 py-2.5 text-xs font-extrabold transition ${
                   isActive
                     ? "border-indigo-500 bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-md shadow-indigo-600/20"
-                    : "border-white/80 bg-white/65 text-slate-700 backdrop-blur-md hover:bg-white"
+                    : "border-white/80 bg-white/80 text-slate-700 hover:bg-white"
                 }`}
               >
                 <span className="opacity-70">{s.num}</span>
@@ -127,7 +127,7 @@ export function FiveProducts() {
         </div>
 
         {/* Screen Detail Glass Card */}
-        <div className="mt-8 grid items-center gap-6 rounded-3xl border border-white/85 bg-white/65 p-5 shadow-[0_20px_50px_rgba(31,38,135,0.08),inset_0_1px_0_rgba(255,255,255,0.95)] backdrop-blur-2xl sm:gap-8 sm:p-8 lg:grid-cols-12">
+        <div className="mt-8 grid items-center gap-6 rounded-3xl border border-white/90 bg-white/88 p-5 shadow-[0_20px_50px_rgba(31,38,135,0.06),inset_0_1px_0_rgba(255,255,255,0.95)] sm:gap-8 sm:p-8 lg:grid-cols-12">
           <div className="lg:col-span-6">
             <div className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-600 to-orange-500 text-white shadow-md">
               <Icon className="h-5 w-5" />
