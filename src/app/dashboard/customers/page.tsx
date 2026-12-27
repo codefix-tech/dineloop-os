@@ -17,25 +17,31 @@ const AVATAR_GRADIENTS = [
 ];
 
 export default async function CustomersPage({ searchParams }: PageProps) {
-  const session = await requireTenantSession();
+  const session = await requireTenantSession(["OWNER", "MANAGER"]);
   const { q } = await searchParams;
   const query = q?.trim() || "";
 
-  const customers = await db.customer.findMany({
-    where: {
-      restaurantId: session.restaurantId,
-      ...(query
-        ? {
-            OR: [
-              { name: { contains: query, mode: "insensitive" } },
-              { phoneE164: { contains: query } },
-            ],
-          }
-        : {}),
-    },
-    orderBy: { lastVisitAt: "desc" },
-    take: 100,
-  });
+  const [restaurant, customers] = await Promise.all([
+    db.restaurant.findUnique({
+      where: { id: session.restaurantId },
+      select: { name: true },
+    }),
+    db.customer.findMany({
+      where: {
+        restaurantId: session.restaurantId,
+        ...(query
+          ? {
+              OR: [
+                { name: { contains: query, mode: "insensitive" } },
+                { phoneE164: { contains: query } },
+              ],
+            }
+          : {}),
+      },
+      orderBy: { lastVisitAt: "desc" },
+      take: 100,
+    }),
+  ]);
 
   return (
     <main className="mx-auto max-w-6xl space-y-6 px-6 py-8">
@@ -47,7 +53,7 @@ export default async function CustomersPage({ searchParams }: PageProps) {
           <div>
             <h1 className="text-2xl font-extrabold text-slate-900">Guests CRM</h1>
             <p className="text-sm text-slate-500">
-              Guests who opted in via your table QR codes ({customers.length} shown).
+              {restaurant?.name ? `${restaurant.name} — ` : ""}Guests who opted in via your table QR codes ({customers.length} shown).
             </p>
           </div>
         </div>
