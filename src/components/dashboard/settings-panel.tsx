@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { Settings, UserPlus, CheckCircle2, ExternalLink } from "lucide-react";
 import { normalizeIndianPhoneE164 } from "@/lib/phone";
-import { isValidEmail, isValidGstin } from "@/lib/validators/common";
+import { isValidEmail, isValidGstin, isValidUpiId } from "@/lib/validators/common";
 
 interface StaffMemberRow {
   id: string;
@@ -19,6 +19,7 @@ interface SettingsPanelProps {
     phone: string | null;
     address: string | null;
     gstNumber: string | null;
+    upiId: string | null;
     timezone: string;
     whatsappPhoneId: string | null;
   };
@@ -37,6 +38,7 @@ export function SettingsPanel({
   const [phone, setPhone] = useState(restaurant.phone ?? "");
   const [address, setAddress] = useState(restaurant.address ?? "");
   const [gstNumber, setGstNumber] = useState(restaurant.gstNumber ?? "");
+  const [upiId, setUpiId] = useState(restaurant.upiId ?? "");
   const [timezone, setTimezone] = useState(restaurant.timezone);
   const [whatsappPhoneId, setWhatsappPhoneId] = useState(restaurant.whatsappPhoneId ?? "");
   const [savedMsg, setSavedMsg] = useState<string | null>(null);
@@ -62,6 +64,10 @@ export function SettingsPanel({
       setSettingsError("Enter a valid 15-character GSTIN (e.g. 22AAAAA0000A1Z5)");
       return;
     }
+    if (!isValidUpiId(upiId)) {
+      setSettingsError("Enter a valid UPI ID (e.g. brewhouse@ybl or merchant@okbizaxis)");
+      return;
+    }
 
     const res = await fetch("/api/dashboard/settings", {
       method: "PATCH",
@@ -71,6 +77,7 @@ export function SettingsPanel({
         phone,
         address,
         gstNumber,
+        upiId,
         timezone,
         whatsappPhoneId,
       }),
@@ -183,6 +190,23 @@ export function SettingsPanel({
               placeholder="Shop 4, Indiranagar, Bengaluru"
               className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-indigo-500 disabled:bg-slate-100"
             />
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-slate-600">
+              UPI ID (PhonePe / GPay / Paytm Dynamic QR)
+            </label>
+            <input
+              type="text"
+              disabled={!canEditSettings}
+              value={upiId}
+              onChange={(e) => setUpiId(e.target.value.toLowerCase())}
+              placeholder="brewhouse@ybl"
+              className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 font-mono text-sm outline-none focus:border-indigo-500 disabled:bg-slate-100"
+            />
+            <p className="mt-1 text-[11px] text-slate-500">
+              Used to generate exact-amount UPI QR codes in POS. Money goes directly to your bank.
+            </p>
           </div>
 
           <div className="grid gap-3 sm:grid-cols-2">

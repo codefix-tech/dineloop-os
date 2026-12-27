@@ -1,7 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import QRCode from "qrcode";
 import {
   Search,
   Plus,
@@ -12,8 +13,10 @@ import {
   Banknote,
   Smartphone,
   CheckCircle2,
+  QrCode,
 } from "lucide-react";
 import { formatPaiseToInr } from "@/lib/currency";
+import { buildUpiPaymentUri } from "@/lib/upi";
 
 interface PosMenuItem {
   id: string;
@@ -35,6 +38,7 @@ interface PosTerminalProps {
   restaurantPhone?: string | null;
   restaurantAddress?: string | null;
   restaurantGstNumber?: string | null;
+  restaurantUpiId?: string | null;
   tables: PosTable[];
   menuItems: PosMenuItem[];
 }
@@ -45,6 +49,7 @@ interface ReceiptPreview {
   orderType: string;
   tableLabel: string;
   paymentMethod: string;
+  paymentReference?: string | null;
   subtotalPaise: number;
   taxPaise: number;
   discountPaise: number;
@@ -57,6 +62,7 @@ export function PosTerminal({
   restaurantPhone,
   restaurantAddress,
   restaurantGstNumber,
+  restaurantUpiId,
   tables,
   menuItems,
 }: PosTerminalProps) {
@@ -69,6 +75,9 @@ export function PosTerminal({
   const [guestName, setGuestName] = useState("Walk-In Guest");
   const [couponCode, setCouponCode] = useState("");
   const [paymentMethod, setPaymentMethod] = useState<"UPI" | "CASH" | "CARD">("UPI");
+  const [paymentReference, setPaymentReference] = useState("");
+  const [showUpiQr, setShowUpiQr] = useState(false);
+  const [upiQrDataUrl, setUpiQrDataUrl] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [receipt, setReceipt] = useState<ReceiptPreview | null>(null);
@@ -105,6 +114,38 @@ export function PosTerminal({
   const gstPaise = Math.round(subtotalPaise * 0.05);
   const grandTotalPaise = subtotalPaise + gstPaise;
 
+  const currentTableLabel =
+    orderType === "DINE_IN"
+      ? tables.find((t) => t.id === selectedTableId)?.label ?? "Table"
+      : orderType;
+
+  useEffect(() => {
+    if (!showUpiQr || paymentMethod !== "UPI" || !restaurantUpiId || grandTotalPaise <= 0) {
+      setUpiQrDataUrl(null);
+      return;
+    }
+
+    let cancelled = false;
+    const uri = buildUpiPaymentUri({
+      upiId: restaurantUpiId,
+      payeeName: restaurantName,
+      amountPaise: grandTotalPaise,
+      note: `${currentTableLabel} - ${guestName || "Guest"}`,
+    });
+
+    QRCode.toDataURL(uri, { width: 220, margin: 1 })
+      .then((url) => {
+        if (!cancelled) setUpiQrDataUrl(url);
+      })
+      .catch(() => {
+        if (!cancelled) setUpiQrDataUrl(null);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [showUpiQr, paymentMethod, restaurantUpiId, restaurantName, grandTotalPaise, currentTableLabel, guestName]);
+
   function updateQty(id: string, delta: number) {
     setCart((prev) => {
       const next = (prev[id] ?? 0) + delta;
@@ -131,6 +172,7 @@ export function PosTerminal({
           guestName: guestName || "Walk-In Guest",
           couponCode: couponCode || undefined,
           paymentMethod: settleNow ? paymentMethod : "UNPAID",
+          paymentReference: settleNow && paymentReference.trim() ? paymentReference.trim() : undefined,
           settleNow,
           items: cartEntries.map((e) => ({ menuItemId: e.item.id, quantity: e.qty })),
         }),
@@ -152,6 +194,7 @@ export function PosTerminal({
         orderType,
         tableLabel,
         paymentMethod: settleNow ? paymentMethod : "UNPAID (KOT)",
+        paymentReference: data.order.paymentReference ?? null,
         subtotalPaise: data.order.subtotalPaise,
         taxPaise: data.order.taxPaise,
         discountPaise: data.order.discountPaise,
@@ -161,6 +204,8 @@ export function PosTerminal({
 
       setCart({});
       setCouponCode("");
+      setPaymentReference("");
+      setShowUpiQr(false);
       router.refresh();
     } catch {
       setError("Network error");
@@ -436,6 +481,51 @@ export function PosTerminal({
                 })}
               </div>
 
+              {paymentMethod === "UPI" && (
+                <div className="space-y-2 rounded-xl border border-indigo-100 bg-indigo-50/50 p-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-semibold text-indigo-900">
+                      {restaurantUpiId ? `UPI: ${restaurantUpiId}` : "Add UPI ID in Settings for QR"}
+                    </span>
+                    {restaurantUpiId && grandTotalPaise > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => setShowUpiQr((v) => !v)}
+                        className="inline-flex items-center gap-1 rounded-lg bg-indigo-600 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-indigo-700"
+                      >
+                        <QrCode className="h-3.5 w-3.5" />
+                        {showUpiQr ? "Hide QR" : "Show UPI QR"}
+                      </button>
+                    )}
+                  </div>
+
+                  {showUpiQr && upiQrDataUrl && (
+                    <div className="flex flex-col items-center rounded-xl bg-white p-3 text-center shadow-xs">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={upiQrDataUrl}
+                        alt="UPI Payment QR"
+                        className="h-44 w-44 rounded-lg border border-stone-200"
+                      />
+                      <p className="mt-2 text-xs font-bold text-stone-900">
+                        Scan to pay {formatPaiseToInr(grandTotalPaise)}
+                      </p>
+                      <p className="text-[10px] text-stone-500">
+                        PhonePe • GPay • Paytm • BHIM
+                      </p>
+                    </div>
+                  )}
+
+                  <input
+                    type="text"
+                    value={paymentReference}
+                    onChange={(e) => setPaymentReference(e.target.value)}
+                    placeholder="UTR / Ref # (optional, verify on Soundbox)"
+                    className="w-full rounded-lg border border-indigo-200 bg-white px-2.5 py-1.5 font-mono text-[11px] outline-none focus:border-indigo-500"
+                  />
+                </div>
+              )}
+
               {error && (
                 <p className="rounded-lg bg-red-50 px-3 py-2 text-xs font-medium text-red-700">
                   {error}
@@ -511,6 +601,12 @@ export function PosTerminal({
               <span>Total ({receipt.paymentMethod})</span>
               <span>{formatPaiseToInr(receipt.totalPaise)}</span>
             </div>
+            {receipt.paymentReference && (
+              <div className="flex justify-between text-[11px] text-stone-600">
+                <span>UTR / Ref</span>
+                <span>{receipt.paymentReference}</span>
+              </div>
+            )}
           </div>
           <div className="mt-4 flex gap-2 print:hidden">
             <button

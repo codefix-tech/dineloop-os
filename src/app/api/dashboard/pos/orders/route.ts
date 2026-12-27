@@ -14,6 +14,7 @@ const posOrderSchema = z.object({
   guestName: z.string().trim().min(1).max(60).default("Walk-In Guest"),
   couponCode: z.string().trim().max(32).optional(),
   paymentMethod: z.enum(["UNPAID", "CASH", "UPI", "CARD"]).default("UNPAID"),
+  paymentReference: z.string().trim().max(40).optional(),
   settleNow: z.boolean().default(false),
   items: z
     .array(
@@ -126,6 +127,7 @@ export async function POST(req: NextRequest) {
             tableId,
             status: data.settleNow ? "CLOSED" : "OPEN",
             paymentMethod: data.settleNow ? data.paymentMethod : "UNPAID",
+            paymentReference: data.settleNow ? data.paymentReference || null : null,
             closedAt: data.settleNow ? new Date() : null,
           },
           select: { id: true },
@@ -136,6 +138,7 @@ export async function POST(req: NextRequest) {
           data: {
             status: "CLOSED",
             paymentMethod: data.paymentMethod,
+            paymentReference: data.paymentReference || null,
             closedAt: new Date(),
           },
         });
@@ -152,6 +155,7 @@ export async function POST(req: NextRequest) {
           invoiceNumber: generateInvoiceNumber(),
           orderType: data.orderType,
           paymentMethod: data.settleNow ? data.paymentMethod : "UNPAID",
+          paymentReference: data.settleNow ? data.paymentReference || null : null,
           guestName: data.guestName,
           subtotalPaise,
           taxPaise,

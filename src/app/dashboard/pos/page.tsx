@@ -11,7 +11,7 @@ export default async function DashboardPosPage() {
   const [restaurant, tables, openSessions, menuItems] = await Promise.all([
     db.restaurant.findUnique({
       where: { id: session.restaurantId },
-      select: { name: true, phone: true, address: true, gstNumber: true },
+      select: { name: true, phone: true, address: true, gstNumber: true, upiId: true },
     }),
     db.table.findMany({
       where: { restaurantId: session.restaurantId },
@@ -56,6 +56,7 @@ export default async function DashboardPosPage() {
       restaurantPhone={restaurant.phone}
       restaurantAddress={restaurant.address}
       restaurantGstNumber={restaurant.gstNumber}
+      restaurantUpiId={restaurant.upiId}
       tables={tables.map((t) => {
         const open = sessionByTableId.get(t.id);
         return {

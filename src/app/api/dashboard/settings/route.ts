@@ -5,6 +5,7 @@ import { requireApiSession } from "@/server/auth";
 import {
   optionalIndianPhoneSchema,
   optionalGstinSchema,
+  optionalUpiIdSchema,
 } from "@/lib/validators/common";
 
 const settingsSchema = z.object({
@@ -12,6 +13,7 @@ const settingsSchema = z.object({
   phone: optionalIndianPhoneSchema,
   address: z.string().trim().max(200).optional(),
   gstNumber: optionalGstinSchema,
+  upiId: optionalUpiIdSchema,
   timezone: z.string().trim().min(3).max(60),
   whatsappPhoneId: z.string().trim().max(80).optional(),
 });
@@ -41,6 +43,7 @@ export async function PATCH(req: NextRequest) {
       phone: parsed.data.phone || null,
       address: parsed.data.address || null,
       gstNumber: parsed.data.gstNumber || null,
+      upiId: parsed.data.upiId || null,
       timezone: parsed.data.timezone,
       whatsappPhoneId: parsed.data.whatsappPhoneId || null,
     },

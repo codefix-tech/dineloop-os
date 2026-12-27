@@ -17,6 +17,7 @@ export default async function DashboardSettingsPage() {
         phone: true,
         address: true,
         gstNumber: true,
+        upiId: true,
         timezone: true,
         whatsappPhoneId: true,
       },

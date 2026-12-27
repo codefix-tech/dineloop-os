@@ -61,6 +61,7 @@ model Restaurant {
   phone           String?
   address         String?
   gstNumber       String?
+  upiId           String?
   timezone        String   @default("Asia/Kolkata")
   whatsappPhoneId String?
   isActive        Boolean  @default(true)
@@ -244,6 +245,7 @@ model TableSession {
   tableId       String?
   status        TableSessionStatus @default(OPEN)
   paymentMethod PaymentMethod      @default(UNPAID)
+  paymentReference String?
   openedAt      DateTime           @default(now())
   closedAt      DateTime?
 
@@ -262,6 +264,7 @@ model Order {
   invoiceNumber  String?
   orderType      OrderType     @default(DINE_IN)
   paymentMethod  PaymentMethod @default(UNPAID)
+  paymentReference String?
   guestName      String
   status         OrderStatus   @default(PENDING)
   subtotalPaise  Int
