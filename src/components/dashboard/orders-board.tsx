@@ -186,11 +186,12 @@ export function OrdersBoard({
     );
   }
 
-  function copyTrackingLink(orderId: string) {
-    const url = `${window.location.origin}/track/${orderId}`;
+  function copyTrackingLink(orderId: string, kind: "track" | "rider" = "track") {
+    const url = `${window.location.origin}/${kind}/${orderId}`;
     void navigator.clipboard.writeText(url);
-    setCopiedId(orderId);
-    setTimeout(() => setCopiedId((prev) => (prev === orderId ? null : prev)), 2000);
+    const key = `${kind}-${orderId}`;
+    setCopiedId(key);
+    setTimeout(() => setCopiedId((prev) => (prev === key ? null : prev)), 2000);
   }
 
   async function closeTableSession(sessionId: string) {
@@ -530,7 +531,7 @@ export function OrdersBoard({
                             className="rounded-lg border border-indigo-200 bg-white px-2 py-1 text-[11px] outline-none"
                           />
                         </div>
-                        <div className="flex items-center justify-between pt-0.5">
+                        <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
                           <button
                             type="button"
                             onClick={() => void saveRiderInfo(order.id)}
@@ -538,18 +539,31 @@ export function OrdersBoard({
                           >
                             Save Rider
                           </button>
-                          <div className="flex items-center gap-2">
+                          <div className="flex flex-wrap items-center gap-2">
                             <button
                               type="button"
-                              onClick={() => copyTrackingLink(order.id)}
+                              onClick={() => copyTrackingLink(order.id, "rider")}
+                              className="inline-flex items-center gap-1 text-[11px] font-semibold text-sky-700 hover:text-sky-900"
+                              title="Send this GPS link to the rider's phone"
+                            >
+                              {copiedId === `rider-${order.id}` ? (
+                                <Check className="h-3 w-3 text-emerald-600" />
+                              ) : (
+                                <Bike className="h-3 w-3" />
+                              )}
+                              {copiedId === `rider-${order.id}` ? "Rider Link Copied" : "Rider GPS"}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => copyTrackingLink(order.id, "track")}
                               className="inline-flex items-center gap-1 text-[11px] font-semibold text-stone-700 hover:text-stone-900"
                             >
-                              {copiedId === order.id ? (
+                              {copiedId === `track-${order.id}` ? (
                                 <Check className="h-3 w-3 text-emerald-600" />
                               ) : (
                                 <Copy className="h-3 w-3" />
                               )}
-                              {copiedId === order.id ? "Copied" : "Copy Link"}
+                              {copiedId === `track-${order.id}` ? "Copied" : "Copy Link"}
                             </button>
                             <a
                               href={`/track/${order.id}`}

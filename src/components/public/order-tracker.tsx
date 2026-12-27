@@ -37,6 +37,9 @@ export interface TrackedOrder {
   deliveryAddress: string | null;
   deliveryBoyName: string | null;
   deliveryBoyPhone: string | null;
+  riderLat?: number | null;
+  riderLng?: number | null;
+  riderLocationUpdatedAt?: string | null;
   estimatedMinutes: number | null;
   feedbackRating?: number | null;
   feedbackComment?: string | null;
@@ -288,6 +291,46 @@ export function OrderTracker({ initialOrder }: { initialOrder: TrackedOrder }) {
             </div>
           )}
         </section>
+
+        {/* Live Rider GPS Map */}
+        {order.orderType === "DELIVERY" &&
+          order.riderLat !== null &&
+          order.riderLat !== undefined &&
+          order.riderLng !== null &&
+          order.riderLng !== undefined && (
+            <section className="overflow-hidden rounded-2xl border border-sky-200 bg-white shadow-xs">
+              <div className="flex items-center justify-between border-b border-slate-100 px-4 py-2.5">
+                <div className="flex items-center gap-2 text-xs font-bold text-slate-900">
+                  <span className="inline-flex h-2 w-2 animate-pulse rounded-full bg-emerald-500" />
+                  Live Rider Location
+                </div>
+                <a
+                  href={`https://www.google.com/maps/search/?api=1&query=${order.riderLat},${order.riderLng}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-[11px] font-bold text-indigo-600 hover:underline"
+                >
+                  Open Maps
+                </a>
+              </div>
+              <iframe
+                title="Live Rider Map"
+                src={`https://www.openstreetmap.org/export/embed.html?bbox=${order.riderLng - 0.008},${order.riderLat - 0.006},${order.riderLng + 0.008},${order.riderLat + 0.006}&layer=mapnik&marker=${order.riderLat},${order.riderLng}`}
+                className="h-56 w-full border-0"
+                loading="lazy"
+              />
+              {order.riderLocationUpdatedAt && (
+                <p className="px-4 py-2 text-[11px] text-slate-500">
+                  Last GPS ping:{" "}
+                  {new Date(order.riderLocationUpdatedAt).toLocaleTimeString("en-IN", {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                    second: "2-digit",
+                  })}
+                </p>
+              )}
+            </section>
+          )}
 
         {/* Delivery Partner Card */}
         {order.orderType === "DELIVERY" && order.deliveryBoyName && (

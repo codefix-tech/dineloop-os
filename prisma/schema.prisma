@@ -273,9 +273,12 @@ model Order {
   guestName        String
   customerPhone    String?
   deliveryAddress  String?
-  deliveryBoyName  String?
-  deliveryBoyPhone String?
-  estimatedMinutes Int?
+  deliveryBoyName        String?
+  deliveryBoyPhone       String?
+  riderLat               Float?
+  riderLng               Float?
+  riderLocationUpdatedAt DateTime?
+  estimatedMinutes       Int?
   feedbackRating   Int?
   feedbackComment  String?
   feedbackAt       DateTime?

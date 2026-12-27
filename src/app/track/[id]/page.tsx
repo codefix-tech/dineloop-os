@@ -26,6 +26,9 @@ export default async function TrackOrderPage({
       deliveryAddress: true,
       deliveryBoyName: true,
       deliveryBoyPhone: true,
+      riderLat: true,
+      riderLng: true,
+      riderLocationUpdatedAt: true,
       estimatedMinutes: true,
       feedbackRating: true,
       feedbackComment: true,
@@ -61,6 +64,7 @@ export default async function TrackOrderPage({
 
   const serialized: TrackedOrder = {
     ...order,
+    riderLocationUpdatedAt: order.riderLocationUpdatedAt?.toISOString() ?? null,
     createdAt: order.createdAt.toISOString(),
     updatedAt: order.updatedAt.toISOString(),
   };
