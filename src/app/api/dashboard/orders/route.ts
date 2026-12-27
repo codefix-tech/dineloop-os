@@ -11,7 +11,13 @@ export async function GET() {
     db.order.findMany({
       where: {
         restaurantId: session.restaurantId,
-        tableSession: { status: "OPEN" },
+        OR: [
+          { tableSession: { status: "OPEN" } },
+          {
+            orderType: "DELIVERY",
+            status: { notIn: ["DELIVERED", "CANCELLED"] },
+          },
+        ],
       },
       include: {
         items: true,

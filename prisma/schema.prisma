@@ -37,6 +37,8 @@ enum OrderStatus {
   PENDING
   PREPARING
   READY
+  OUT_FOR_DELIVERY
+  DELIVERED
   SERVED
   CANCELLED
 }
@@ -264,10 +266,15 @@ model Order {
   tableSessionId String
   invoiceNumber  String?
   orderType      OrderType     @default(DINE_IN)
-  paymentMethod  PaymentMethod @default(UNPAID)
+  paymentMethod    PaymentMethod @default(UNPAID)
   paymentReference String?
-  guestName      String
-  status         OrderStatus   @default(PENDING)
+  guestName        String
+  customerPhone    String?
+  deliveryAddress  String?
+  deliveryBoyName  String?
+  deliveryBoyPhone String?
+  estimatedMinutes Int?
+  status           OrderStatus   @default(PENDING)
   subtotalPaise  Int
   taxPaise       Int           @default(0)
   discountPaise  Int           @default(0)

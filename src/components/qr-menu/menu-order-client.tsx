@@ -1,8 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import QRCode from "qrcode";
-import { Plus, Minus, ShoppingBag, Clock, CheckCircle2, QrCode, Smartphone } from "lucide-react";
+import { Plus, Minus, ShoppingBag, Clock, CheckCircle2, QrCode, Smartphone, ExternalLink } from "lucide-react";
 import { formatPaiseToInr } from "@/lib/currency";
 import { buildUpiPaymentUri } from "@/lib/upi";
 
@@ -25,7 +26,14 @@ interface ActiveOrderItem {
 interface ActiveOrder {
   id: string;
   guestName: string;
-  status: "PENDING" | "PREPARING" | "READY" | "SERVED" | "CANCELLED";
+  status:
+    | "PENDING"
+    | "PREPARING"
+    | "READY"
+    | "OUT_FOR_DELIVERY"
+    | "DELIVERED"
+    | "SERVED"
+    | "CANCELLED";
   totalPaise: number;
   discountPaise: number;
   couponCode: string | null;
@@ -58,6 +66,7 @@ export function MenuOrderClient({
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [justPlaced, setJustPlaced] = useState(false);
+  const [lastOrderId, setLastOrderId] = useState<string | null>(null);
   const [tableOrders, setTableOrders] = useState<ActiveOrder[]>([]);
   const [showPayBox, setShowPayBox] = useState(false);
   const [generatedQrUrl, setGeneratedQrUrl] = useState<string | null>(null);
@@ -138,6 +147,7 @@ export function MenuOrderClient({
       setCouponCode("");
       setNotes("");
       setJustPlaced(true);
+      setLastOrderId(data.order?.id ?? null);
       if (tableToken) {
         await fetchTableOrders();
       } else {
@@ -212,9 +222,18 @@ export function MenuOrderClient({
                     {order.items.map((i) => `${i.quantity}x ${i.name}`).join(", ")}
                   </span>
                 </div>
-                <span className="ml-2 shrink-0 rounded-full bg-amber-100 px-2 py-0.5 font-semibold text-amber-800">
-                  {order.status}
-                </span>
+                <div className="ml-2 flex shrink-0 items-center gap-1.5">
+                  <span className="rounded-full bg-amber-100 px-2 py-0.5 font-semibold text-amber-800">
+                    {order.status.replaceAll("_", " ")}
+                  </span>
+                  <Link
+                    href={`/track/${order.id}`}
+                    className="inline-flex items-center gap-0.5 rounded-full bg-indigo-50 px-2 py-0.5 font-semibold text-indigo-700 hover:bg-indigo-100"
+                  >
+                    Track
+                    <ExternalLink className="h-2.5 w-2.5" />
+                  </Link>
+                </div>
               </div>
             ))}
           </div>
@@ -285,9 +304,20 @@ export function MenuOrderClient({
       )}
 
       {justPlaced && (
-        <div className="flex items-center gap-2 rounded-xl bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800">
-          <CheckCircle2 className="h-4 w-4 shrink-0" />
-          Order sent to the kitchen! Your items are being prepared.
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800">
+          <div className="flex items-center gap-2">
+            <CheckCircle2 className="h-4 w-4 shrink-0" />
+            <span>Order sent to the kitchen! Your items are being prepared.</span>
+          </div>
+          {lastOrderId && (
+            <Link
+              href={`/track/${lastOrderId}`}
+              className="inline-flex items-center gap-1 rounded-lg bg-emerald-700 px-3 py-1 text-xs font-bold text-white hover:bg-emerald-800"
+            >
+              Track Live
+              <ExternalLink className="h-3 w-3" />
+            </Link>
+          )}
         </div>
       )}
 

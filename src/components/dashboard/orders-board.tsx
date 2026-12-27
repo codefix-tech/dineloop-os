@@ -1,14 +1,39 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { ChefHat, CheckCircle2, RefreshCw, Clock, Printer } from "lucide-react";
+import {
+  ChefHat,
+  CheckCircle2,
+  RefreshCw,
+  Clock,
+  Printer,
+  Bike,
+  MapPin,
+  Copy,
+  Check,
+  ExternalLink,
+} from "lucide-react";
 import { formatPaiseToInr } from "@/lib/currency";
 
-type OrderStatus = "PENDING" | "PREPARING" | "READY" | "SERVED" | "CANCELLED";
+type OrderStatus =
+  | "PENDING"
+  | "PREPARING"
+  | "READY"
+  | "OUT_FOR_DELIVERY"
+  | "DELIVERED"
+  | "SERVED"
+  | "CANCELLED";
 
 export interface KotOrder {
   id: string;
+  invoiceNumber?: string | null;
+  orderType?: "DINE_IN" | "TAKEAWAY" | "DELIVERY";
   guestName: string;
+  customerPhone?: string | null;
+  deliveryAddress?: string | null;
+  deliveryBoyName?: string | null;
+  deliveryBoyPhone?: string | null;
+  estimatedMinutes?: number | null;
   status: OrderStatus;
   totalPaise: number;
   discountPaise: number;
@@ -26,11 +51,19 @@ export interface OpenTableSession {
   orders: Array<{ totalPaise: number }>;
 }
 
-const NEXT_STATUS: Partial<Record<OrderStatus, { label: string; next: OrderStatus }>> = {
-  PENDING: { label: "Start Preparing", next: "PREPARING" },
-  PREPARING: { label: "Mark Ready", next: "READY" },
-  READY: { label: "Mark Served", next: "SERVED" },
-};
+function getNextAction(order: KotOrder): { label: string; next: OrderStatus } | null {
+  if (order.status === "PENDING") return { label: "Start Preparing", next: "PREPARING" };
+  if (order.status === "PREPARING") return { label: "Mark Ready", next: "READY" };
+  if (order.status === "READY") {
+    return order.orderType === "DELIVERY"
+      ? { label: "Dispatch Rider", next: "OUT_FOR_DELIVERY" }
+      : { label: "Mark Served", next: "SERVED" };
+  }
+  if (order.status === "OUT_FOR_DELIVERY") {
+    return { label: "Mark Delivered", next: "DELIVERED" };
+  }
+  return null;
+}
 
 function getElapsedMinutes(isoDate: string, nowMs: number): number {
   return Math.max(0, Math.floor((nowMs - new Date(isoDate).getTime()) / 60_000));
@@ -48,6 +81,10 @@ export function OrdersBoard({
   const [refreshing, setRefreshing] = useState(false);
   const [nowMs, setNowMs] = useState(() => Date.now());
   const [settleMethod, setSettleMethod] = useState<Record<string, "UPI" | "CASH" | "CARD">>({});
+  const [riderDraft, setRiderDraft] = useState<
+    Record<string, { name: string; phone: string }>
+  >({});
+  const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const refresh = useCallback(async () => {
     setRefreshing(true);
@@ -77,12 +114,61 @@ export function OrdersBoard({
   }, [refresh]);
 
   async function updateStatus(orderId: string, status: OrderStatus) {
-    setOrders((prev) => prev.map((o) => (o.id === orderId ? { ...o, status } : o)));
+    const draft = riderDraft[orderId];
+    const payload: Record<string, unknown> = { status };
+    if (status === "OUT_FOR_DELIVERY" && draft) {
+      if (draft.name.trim()) payload.deliveryBoyName = draft.name.trim();
+      if (draft.phone.trim()) payload.deliveryBoyPhone = draft.phone.trim();
+    }
+
+    setOrders((prev) =>
+      prev.map((o) =>
+        o.id === orderId
+          ? {
+              ...o,
+              status,
+              ...(draft?.name.trim() ? { deliveryBoyName: draft.name.trim() } : {}),
+              ...(draft?.phone.trim() ? { deliveryBoyPhone: draft.phone.trim() } : {}),
+            }
+          : o,
+      ),
+    );
     await fetch(`/api/dashboard/orders/${orderId}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ status }),
+      body: JSON.stringify(payload),
     });
+  }
+
+  async function saveRiderInfo(orderId: string) {
+    const draft = riderDraft[orderId];
+    if (!draft) return;
+    await fetch(`/api/dashboard/orders/${orderId}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        deliveryBoyName: draft.name.trim(),
+        deliveryBoyPhone: draft.phone.trim(),
+      }),
+    });
+    setOrders((prev) =>
+      prev.map((o) =>
+        o.id === orderId
+          ? {
+              ...o,
+              deliveryBoyName: draft.name.trim() || null,
+              deliveryBoyPhone: draft.phone.trim() || null,
+            }
+          : o,
+      ),
+    );
+  }
+
+  function copyTrackingLink(orderId: string) {
+    const url = `${window.location.origin}/track/${orderId}`;
+    void navigator.clipboard.writeText(url);
+    setCopiedId(orderId);
+    setTimeout(() => setCopiedId((prev) => (prev === orderId ? null : prev)), 2000);
   }
 
   async function closeTableSession(sessionId: string) {
@@ -185,16 +271,21 @@ export function OrdersBoard({
         ) : (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {orders.map((order) => {
-              const action = NEXT_STATUS[order.status];
+              const action = getNextAction(order);
+              const isDelivery = order.orderType === "DELIVERY";
               const mins = getElapsedMinutes(order.createdAt, nowMs);
               const timerColor =
-                order.status === "SERVED"
+                order.status === "SERVED" || order.status === "DELIVERED"
                   ? "bg-stone-100 text-stone-600"
                   : mins >= 15
                     ? "bg-red-100 text-red-700"
                     : mins >= 10
                       ? "bg-amber-100 text-amber-800"
                       : "bg-emerald-50 text-emerald-700";
+              const draft = riderDraft[order.id] ?? {
+                name: order.deliveryBoyName ?? "",
+                phone: order.deliveryBoyPhone ?? "",
+              };
 
               return (
                 <div
@@ -203,8 +294,15 @@ export function OrdersBoard({
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2">
-                      <span className="rounded-full bg-stone-900 px-2.5 py-0.5 text-xs font-bold text-white">
-                        {order.tableSession.table?.label ?? "Walk-In"}
+                      <span
+                        className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold text-white ${
+                          isDelivery ? "bg-indigo-600" : "bg-stone-900"
+                        }`}
+                      >
+                        {isDelivery && <Bike className="h-3 w-3" />}
+                        {isDelivery
+                          ? "DELIVERY"
+                          : order.tableSession.table?.label ?? "Walk-In"}
                       </span>
                       <span
                         className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ${timerColor}`}
@@ -214,20 +312,29 @@ export function OrdersBoard({
                       </span>
                       <span
                         className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                          order.status === "SERVED"
+                          order.status === "SERVED" || order.status === "DELIVERED"
                             ? "bg-emerald-50 text-emerald-700"
-                            : order.status === "READY"
-                              ? "bg-indigo-50 text-indigo-700"
-                              : "bg-amber-50 text-amber-800"
+                            : order.status === "OUT_FOR_DELIVERY"
+                              ? "bg-sky-50 text-sky-700"
+                              : order.status === "READY"
+                                ? "bg-indigo-50 text-indigo-700"
+                                : "bg-amber-50 text-amber-800"
                         }`}
                       >
-                        {order.status}
+                        {order.status.replaceAll("_", " ")}
                       </span>
                     </div>
 
                     <p className="mt-2.5 text-sm font-semibold text-stone-900">
                       Guest: {order.guestName}
                     </p>
+
+                    {isDelivery && order.deliveryAddress && (
+                      <p className="mt-1 flex items-start gap-1 text-xs text-stone-600">
+                        <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-indigo-500" />
+                        <span>{order.deliveryAddress}</span>
+                      </p>
+                    )}
 
                     <ul className="mt-3 space-y-1 border-t border-stone-100 pt-3 text-sm text-stone-700">
                       {order.items.map((item) => (
@@ -248,6 +355,72 @@ export function OrdersBoard({
                       <p className="mt-2 text-xs font-medium text-emerald-700">
                         Coupon {order.couponCode} (-{formatPaiseToInr(order.discountPaise)})
                       </p>
+                    )}
+
+                    {isDelivery && order.status !== "DELIVERED" && order.status !== "CANCELLED" && (
+                      <div className="mt-3 space-y-1.5 rounded-xl border border-indigo-100 bg-indigo-50/50 p-2.5 print:hidden">
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-indigo-800">
+                          Assign Rider (Optional)
+                        </p>
+                        <div className="grid grid-cols-2 gap-1.5">
+                          <input
+                            type="text"
+                            value={draft.name}
+                            onChange={(e) =>
+                              setRiderDraft((prev) => ({
+                                ...prev,
+                                [order.id]: { ...draft, name: e.target.value },
+                              }))
+                            }
+                            placeholder="Rider name"
+                            className="rounded-lg border border-indigo-200 bg-white px-2 py-1 text-[11px] outline-none"
+                          />
+                          <input
+                            type="tel"
+                            value={draft.phone}
+                            onChange={(e) =>
+                              setRiderDraft((prev) => ({
+                                ...prev,
+                                [order.id]: { ...draft, phone: e.target.value },
+                              }))
+                            }
+                            placeholder="Rider phone"
+                            className="rounded-lg border border-indigo-200 bg-white px-2 py-1 text-[11px] outline-none"
+                          />
+                        </div>
+                        <div className="flex items-center justify-between pt-0.5">
+                          <button
+                            type="button"
+                            onClick={() => void saveRiderInfo(order.id)}
+                            className="text-[11px] font-semibold text-indigo-700 hover:underline"
+                          >
+                            Save Rider
+                          </button>
+                          <div className="flex items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() => copyTrackingLink(order.id)}
+                              className="inline-flex items-center gap-1 text-[11px] font-semibold text-stone-700 hover:text-stone-900"
+                            >
+                              {copiedId === order.id ? (
+                                <Check className="h-3 w-3 text-emerald-600" />
+                              ) : (
+                                <Copy className="h-3 w-3" />
+                              )}
+                              {copiedId === order.id ? "Copied" : "Copy Link"}
+                            </button>
+                            <a
+                              href={`/track/${order.id}`}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-indigo-700 hover:underline"
+                            >
+                              Track
+                              <ExternalLink className="h-3 w-3" />
+                            </a>
+                          </div>
+                        </div>
+                      </div>
                     )}
                   </div>
 

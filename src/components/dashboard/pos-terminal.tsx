@@ -14,6 +14,7 @@ import {
   Smartphone,
   CheckCircle2,
   QrCode,
+  ExternalLink,
 } from "lucide-react";
 import { formatPaiseToInr } from "@/lib/currency";
 import { buildUpiPaymentUri } from "@/lib/upi";
@@ -45,6 +46,7 @@ interface PosTerminalProps {
 }
 
 interface ReceiptPreview {
+  orderId: string;
   invoiceNumber: string;
   guestName: string;
   orderType: string;
@@ -75,6 +77,9 @@ export function PosTerminal({
   const [selectedCategory, setSelectedCategory] = useState<string>("ALL");
   const [cart, setCart] = useState<Record<string, number>>({});
   const [guestName, setGuestName] = useState("Walk-In Guest");
+  const [customerPhone, setCustomerPhone] = useState("");
+  const [deliveryAddress, setDeliveryAddress] = useState("");
+  const [estimatedMinutes, setEstimatedMinutes] = useState("35");
   const [couponCode, setCouponCode] = useState("");
   const [paymentMethod, setPaymentMethod] = useState<"UPI" | "CASH" | "CARD">("UPI");
   const [paymentReference, setPaymentReference] = useState("");
@@ -172,6 +177,12 @@ export function PosTerminal({
           orderType,
           tableId: orderType === "DINE_IN" ? selectedTableId : undefined,
           guestName: guestName || "Walk-In Guest",
+          customerPhone: orderType === "DELIVERY" && customerPhone.trim() ? customerPhone.trim() : undefined,
+          deliveryAddress: orderType === "DELIVERY" && deliveryAddress.trim() ? deliveryAddress.trim() : undefined,
+          estimatedMinutes:
+            orderType === "DELIVERY" && Number(estimatedMinutes) >= 5
+              ? Number(estimatedMinutes)
+              : undefined,
           couponCode: couponCode || undefined,
           paymentMethod: settleNow ? paymentMethod : "UNPAID",
           paymentReference: settleNow && paymentReference.trim() ? paymentReference.trim() : undefined,
@@ -191,6 +202,7 @@ export function PosTerminal({
           : orderType;
 
       setReceipt({
+        orderId: data.order.id,
         invoiceNumber: data.order.invoiceNumber ?? "INV-POS",
         guestName: data.order.guestName,
         orderType,
@@ -206,6 +218,8 @@ export function PosTerminal({
 
       setCart({});
       setCouponCode("");
+      setCustomerPhone("");
+      setDeliveryAddress("");
       setPaymentReference("");
       setShowUpiQr(false);
       router.refresh();
@@ -441,6 +455,36 @@ export function PosTerminal({
                 />
               </div>
 
+              {orderType === "DELIVERY" && (
+                <div className="space-y-2 rounded-xl border border-indigo-100 bg-indigo-50/40 p-2.5">
+                  <div className="grid grid-cols-3 gap-2">
+                    <input
+                      type="tel"
+                      value={customerPhone}
+                      onChange={(e) => setCustomerPhone(e.target.value)}
+                      placeholder="Customer Phone"
+                      className="col-span-2 rounded-lg border border-indigo-200 bg-white px-2.5 py-1.5 text-xs outline-none focus:border-indigo-500"
+                    />
+                    <input
+                      type="number"
+                      min={5}
+                      max={180}
+                      value={estimatedMinutes}
+                      onChange={(e) => setEstimatedMinutes(e.target.value)}
+                      placeholder="ETA (m)"
+                      className="rounded-lg border border-indigo-200 bg-white px-2 py-1.5 text-xs outline-none focus:border-indigo-500"
+                    />
+                  </div>
+                  <input
+                    type="text"
+                    value={deliveryAddress}
+                    onChange={(e) => setDeliveryAddress(e.target.value)}
+                    placeholder="Home delivery address (flat, street, landmark)"
+                    className="w-full rounded-lg border border-indigo-200 bg-white px-2.5 py-1.5 text-xs outline-none focus:border-indigo-500"
+                  />
+                </div>
+              )}
+
               <div className="space-y-1 pt-2 text-xs text-stone-600">
                 <div className="flex justify-between">
                   <span>Subtotal</span>
@@ -614,7 +658,16 @@ export function PosTerminal({
               </div>
             )}
           </div>
-          <div className="mt-4 flex gap-2 print:hidden">
+          <div className="mt-4 flex flex-wrap gap-2 print:hidden">
+            <a
+              href={`/track/${receipt.orderId}`}
+              target="_blank"
+              rel="noreferrer"
+              className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-indigo-600 py-2 font-sans text-xs font-semibold text-white hover:bg-indigo-700"
+            >
+              <ExternalLink className="h-3.5 w-3.5" />
+              Live Tracker
+            </a>
             <button
               type="button"
               onClick={() => window.print()}
