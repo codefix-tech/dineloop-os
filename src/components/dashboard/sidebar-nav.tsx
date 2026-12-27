@@ -79,7 +79,8 @@ export function SidebarNav({ role }: { role: Role }) {
                   <Link
                     key={item.href}
                     href={item.href}
-                    className={`group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-all duration-200 ${
+                    prefetch={true}
+                    className={`group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-all duration-150 ${
                       isActive
                         ? `bg-gradient-to-r text-white shadow-md ${item.activeBg}`
                         : "text-slate-600 hover:bg-white/90 hover:text-slate-900 hover:shadow-2xs"

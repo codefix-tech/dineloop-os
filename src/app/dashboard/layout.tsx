@@ -9,16 +9,15 @@ export default async function DashboardLayout({ children }: { children: React.Re
   const session = await requireTenantSession();
 
   return (
-    <div className="relative flex min-h-screen bg-gradient-to-br from-indigo-50/70 via-slate-50 to-orange-50/50 text-slate-900">
-      {/* Subtle Ambient Background Glow */}
-      <div className="pointer-events-none fixed inset-0 -z-0 overflow-hidden print:hidden">
-        <div className="absolute -left-20 top-0 h-80 w-80 rounded-full bg-indigo-200/30 blur-3xl" />
-        <div className="absolute bottom-0 right-0 h-96 w-96 rounded-full bg-orange-200/25 blur-3xl" />
-        <div className="absolute left-1/2 top-1/3 h-72 w-72 rounded-full bg-emerald-100/30 blur-3xl" />
-      </div>
-
-      {/* Frosted Glass Sidebar */}
-      <aside className="relative z-10 hidden w-64 shrink-0 flex-col border-r border-white/80 bg-white/75 shadow-[4px_0_24px_rgba(31,38,135,0.04)] backdrop-blur-xl md:flex print:hidden">
+    <div
+      className="relative flex min-h-screen text-slate-900"
+      style={{
+        background:
+          "radial-gradient(circle at 0% 0%, rgba(199,210,254,0.35), transparent 40%), radial-gradient(circle at 100% 100%, rgba(254,215,170,0.30), transparent 42%), #f8fafc",
+      }}
+    >
+      {/* Clean Sidebar */}
+      <aside className="relative z-10 hidden w-64 shrink-0 flex-col border-r border-slate-200/80 bg-white/95 shadow-[4px_0_24px_rgba(31,38,135,0.03)] md:flex print:hidden">
         <div className="flex h-16 items-center gap-3 border-b border-slate-100/80 px-5">
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 via-violet-600 to-orange-500 text-white shadow-md shadow-indigo-500/25">
             <UtensilsCrossed className="h-4 w-4" />
@@ -47,8 +46,8 @@ export default async function DashboardLayout({ children }: { children: React.Re
       </aside>
 
       <div className="relative z-10 flex min-w-0 flex-1 flex-col">
-        {/* Frosted Top Header */}
-        <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-white/80 bg-white/70 px-4 shadow-[0_4px_20px_rgba(15,23,42,0.03)] backdrop-blur-xl sm:px-6 print:hidden">
+        {/* Lightweight Sticky Top Header */}
+        <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-slate-200/80 bg-white/95 px-4 shadow-[0_2px_12px_rgba(15,23,42,0.03)] sm:px-6 print:hidden">
           <div className="flex items-center gap-2.5 md:hidden">
             <MobileNavDrawer role={session.role} />
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-600 to-violet-600 text-white shadow-xs">

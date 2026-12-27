@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { NextResponse } from "next/server";
@@ -18,7 +19,7 @@ export async function getSession(): Promise<SessionPayload | null> {
   return verifySessionToken(token);
 }
 
-async function resolveVerifiedMembership(): Promise<SessionPayload | null> {
+const resolveVerifiedMembership = cache(async (): Promise<SessionPayload | null> => {
   const session = await getSession();
   if (!session) return null;
 
@@ -39,7 +40,7 @@ async function resolveVerifiedMembership(): Promise<SessionPayload | null> {
   } catch {
     return null;
   }
-}
+});
 
 /**
  * Verifies signed session + active tenant membership in PostgreSQL.
