@@ -15,6 +15,8 @@ import {
   CheckCircle2,
   QrCode,
   ExternalLink,
+  Clock,
+  Power,
 } from "lucide-react";
 import { formatPaiseToInr } from "@/lib/currency";
 import { buildUpiPaymentUri } from "@/lib/upi";
@@ -25,12 +27,14 @@ interface PosMenuItem {
   name: string;
   pricePaise: number;
   isVeg: boolean;
+  isAvailable?: boolean;
 }
 
 interface PosTable {
   id: string;
   label: string;
   openSessionId: string | null;
+  openedAt?: string | null;
   runningTotalPaise: number;
 }
 
@@ -68,9 +72,13 @@ export function PosTerminal({
   restaurantUpiId,
   restaurantPaymentQrDataUrl,
   tables,
-  menuItems,
+  menuItems: initialMenuItems,
 }: PosTerminalProps) {
   const router = useRouter();
+  const [menuItems, setMenuItems] = useState<PosMenuItem[]>(initialMenuItems);
+  const [stockToggleMode, setStockToggleMode] = useState(false);
+  const [togglingId, setTogglingId] = useState<string | null>(null);
+  const [nowMs, setNowMs] = useState(() => Date.now());
   const [orderType, setOrderType] = useState<"DINE_IN" | "TAKEAWAY" | "DELIVERY">("DINE_IN");
   const [selectedTableId, setSelectedTableId] = useState<string>(tables[0]?.id ?? "");
   const [search, setSearch] = useState("");
@@ -94,14 +102,51 @@ export function PosTerminal({
     [menuItems],
   );
 
+  useEffect(() => {
+    const clock = setInterval(() => setNowMs(Date.now()), 30_000);
+    return () => clearInterval(clock);
+  }, []);
+
   const filteredItems = useMemo(() => {
     const q = search.trim().toLowerCase();
     return menuItems.filter((item) => {
+      if (!stockToggleMode && item.isAvailable === false) return false;
       if (selectedCategory !== "ALL" && item.category !== selectedCategory) return false;
       if (q && !item.name.toLowerCase().includes(q)) return false;
       return true;
     });
-  }, [menuItems, search, selectedCategory]);
+  }, [menuItems, search, selectedCategory, stockToggleMode]);
+
+  async function toggleItemAvailability(item: PosMenuItem) {
+    const nextAvailable = item.isAvailable === false;
+    setTogglingId(item.id);
+    setMenuItems((prev) =>
+      prev.map((m) => (m.id === item.id ? { ...m, isAvailable: nextAvailable } : m)),
+    );
+    if (!nextAvailable) {
+      setCart((prev) => {
+        if (!prev[item.id]) return prev;
+        const copy = { ...prev };
+        delete copy[item.id];
+        return copy;
+      });
+    }
+    try {
+      const res = await fetch(`/api/dashboard/menu/${item.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ isAvailable: nextAvailable }),
+      });
+      if (!res.ok) {
+        // Revert on failure
+        setMenuItems((prev) =>
+          prev.map((m) => (m.id === item.id ? { ...m, isAvailable: !nextAvailable } : m)),
+        );
+      }
+    } finally {
+      setTogglingId(null);
+    }
+  }
 
   const cartEntries = useMemo(
     () =>
@@ -261,30 +306,50 @@ export function PosTerminal({
             {tables.map((t) => {
               const isSelected = t.id === selectedTableId;
               const isOccupied = t.openSessionId !== null;
+              const elapsedMins =
+                isOccupied && t.openedAt
+                  ? Math.max(0, Math.floor((nowMs - new Date(t.openedAt).getTime()) / 60_000))
+                  : null;
               return (
                 <button
                   key={t.id}
                   type="button"
                   onClick={() => setSelectedTableId(t.id)}
-                  className={`flex min-w-[120px] flex-col items-start rounded-xl border px-3.5 py-2 text-left transition ${
+                  className={`flex min-w-[132px] flex-col items-start rounded-xl border px-3.5 py-2 text-left transition ${
                     isSelected
                       ? "border-stone-900 bg-stone-900 text-white"
                       : isOccupied
-                        ? "border-amber-300 bg-amber-50 text-amber-950"
+                        ? "border-sky-300 bg-sky-50 text-sky-950"
                         : "border-emerald-200 bg-emerald-50/70 text-emerald-950 hover:border-emerald-400"
                   }`}
                 >
-                  <span className="text-xs font-bold">{t.label}</span>
+                  <div className="flex w-full items-center justify-between gap-2">
+                    <span className="text-xs font-bold">{t.label}</span>
+                    {elapsedMins !== null && (
+                      <span
+                        className={`inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[10px] font-bold ${
+                          isSelected
+                            ? "bg-white/15 text-amber-300"
+                            : elapsedMins >= 45
+                              ? "bg-rose-100 text-rose-700"
+                              : "bg-sky-100 text-sky-800"
+                        }`}
+                      >
+                        <Clock className="h-2.5 w-2.5" />
+                        {elapsedMins}m
+                      </span>
+                    )}
+                  </div>
                   <span
                     className={`mt-0.5 text-[11px] font-medium ${
                       isSelected
                         ? "text-amber-300"
                         : isOccupied
-                          ? "text-amber-700"
+                          ? "text-sky-800"
                           : "text-emerald-700"
                     }`}
                   >
-                    {isOccupied ? `Occupied • ${formatPaiseToInr(t.runningTotalPaise)}` : "Available"}
+                    {isOccupied ? `Running • ${formatPaiseToInr(t.runningTotalPaise)}` : "Available"}
                   </span>
                 </button>
               );
@@ -308,7 +373,26 @@ export function PosTerminal({
                 className="w-full rounded-xl border border-stone-200 bg-white py-2 pl-9 pr-3 text-sm outline-none focus:border-amber-500"
               />
             </div>
+            <button
+              type="button"
+              onClick={() => setStockToggleMode((v) => !v)}
+              className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-bold transition ${
+                stockToggleMode
+                  ? "border-rose-300 bg-rose-600 text-white shadow-xs"
+                  : "border-stone-200 bg-white text-stone-700 hover:bg-stone-50"
+              }`}
+            >
+              <Power className="h-3.5 w-3.5" />
+              {stockToggleMode ? "Done Stock Toggle" : "Item On/Off"}
+            </button>
           </div>
+
+          {stockToggleMode && (
+            <p className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-800">
+              Stock Toggle Mode: tap any dish below to instantly mark it <strong>ON</strong> or{" "}
+              <strong>OFF</strong> on both POS and your customer QR menu.
+            </p>
+          )}
 
           <div className="flex flex-wrap gap-1.5">
             {categories.map((cat) => (
@@ -330,15 +414,25 @@ export function PosTerminal({
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {filteredItems.map((item) => {
               const qty = cart[item.id] ?? 0;
+              const isAvailable = item.isAvailable !== false;
               return (
                 <button
                   key={item.id}
                   type="button"
-                  onClick={() => updateQty(item.id, 1)}
+                  disabled={togglingId === item.id}
+                  onClick={() =>
+                    stockToggleMode
+                      ? void toggleItemAvailability(item)
+                      : updateQty(item.id, 1)
+                  }
                   className={`flex flex-col justify-between rounded-2xl border p-4 text-left transition ${
-                    qty > 0
-                      ? "border-amber-500 bg-amber-50/50 shadow-xs"
-                      : "border-stone-200 bg-white hover:border-stone-300"
+                    stockToggleMode
+                      ? isAvailable
+                        ? "border-emerald-200 bg-emerald-50/40 hover:border-emerald-400"
+                        : "border-rose-200 bg-rose-50/60 opacity-80 hover:border-rose-400"
+                      : qty > 0
+                        ? "border-amber-500 bg-amber-50/50 shadow-xs"
+                        : "border-stone-200 bg-white hover:border-stone-300"
                   }`}
                 >
                   <div>
@@ -354,13 +448,31 @@ export function PosTerminal({
                           }`}
                         />
                       </span>
-                      {qty > 0 && (
-                        <span className="rounded-full bg-stone-900 px-2 py-0.5 text-[11px] font-bold text-white">
-                          x{qty}
+                      {stockToggleMode ? (
+                        <span
+                          className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                            isAvailable
+                              ? "bg-emerald-600 text-white"
+                              : "bg-rose-600 text-white"
+                          }`}
+                        >
+                          {isAvailable ? "ON" : "OFF"}
                         </span>
+                      ) : (
+                        qty > 0 && (
+                          <span className="rounded-full bg-stone-900 px-2 py-0.5 text-[11px] font-bold text-white">
+                            x{qty}
+                          </span>
+                        )
                       )}
                     </div>
-                    <p className="mt-2 font-semibold text-stone-900">{item.name}</p>
+                    <p
+                      className={`mt-2 font-semibold ${
+                        !isAvailable ? "text-stone-500 line-through" : "text-stone-900"
+                      }`}
+                    >
+                      {item.name}
+                    </p>
                     <p className="text-[11px] text-stone-500">{item.category}</p>
                   </div>
                   <p className="mt-3 text-sm font-bold text-stone-900">

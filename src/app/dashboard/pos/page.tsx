@@ -35,9 +35,16 @@ export default async function DashboardPosPage() {
       },
     }),
     db.menuItem.findMany({
-      where: { restaurantId: session.restaurantId, isAvailable: true },
+      where: { restaurantId: session.restaurantId },
       orderBy: [{ category: "asc" }, { name: "asc" }],
-      select: { id: true, category: true, name: true, pricePaise: true, isVeg: true },
+      select: {
+        id: true,
+        category: true,
+        name: true,
+        pricePaise: true,
+        isVeg: true,
+        isAvailable: true,
+      },
     }),
   ]);
 
@@ -52,6 +59,7 @@ export default async function DashboardPosPage() {
         s.tableId!,
         {
           id: s.id,
+          openedAt: s.openedAt.toISOString(),
           runningTotalPaise: s.orders.reduce((sum, o) => sum + o.totalPaise, 0),
         },
       ]),
@@ -71,6 +79,7 @@ export default async function DashboardPosPage() {
           id: t.id,
           label: t.label,
           openSessionId: open?.id ?? null,
+          openedAt: open?.openedAt ?? null,
           runningTotalPaise: open?.runningTotalPaise ?? 0,
         };
       })}
