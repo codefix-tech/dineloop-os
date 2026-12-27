@@ -38,6 +38,8 @@ export async function GET(
       deliveryBoyName: true,
       deliveryBoyPhone: true,
       estimatedMinutes: true,
+      feedbackRating: true,
+      feedbackComment: true,
       subtotalPaise: true,
       taxPaise: true,
       discountPaise: true,

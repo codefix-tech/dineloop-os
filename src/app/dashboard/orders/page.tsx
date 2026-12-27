@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 export default async function DashboardOrdersPage() {
   const session = await requireTenantSession();
 
-  const [orders, openSessions] = await Promise.all([
+  const [orders, openSessions, tables, riders] = await Promise.all([
     db.order.findMany({
       where: {
         restaurantId: session.restaurantId,
@@ -29,13 +29,23 @@ export default async function DashboardOrdersPage() {
     db.tableSession.findMany({
       where: { restaurantId: session.restaurantId, status: "OPEN" },
       include: {
-        table: { select: { label: true } },
+        table: { select: { id: true, label: true } },
         orders: {
           where: { status: { not: "CANCELLED" } },
           select: { totalPaise: true },
         },
       },
       orderBy: { openedAt: "asc" },
+    }),
+    db.table.findMany({
+      where: { restaurantId: session.restaurantId },
+      orderBy: { label: "asc" },
+      select: { id: true, label: true },
+    }),
+    db.deliveryBoy.findMany({
+      where: { restaurantId: session.restaurantId, isActive: true },
+      orderBy: { name: "asc" },
+      select: { id: true, name: true, phone: true },
     }),
   ]);
 
@@ -51,7 +61,12 @@ export default async function DashboardOrdersPage() {
 
   return (
     <main className="mx-auto max-w-6xl px-6 py-8">
-      <OrdersBoard initialOrders={serializedOrders} initialSessions={serializedSessions} />
+      <OrdersBoard
+        initialOrders={serializedOrders}
+        initialSessions={serializedSessions}
+        tables={tables}
+        initialRiders={riders}
+      />
     </main>
   );
 }

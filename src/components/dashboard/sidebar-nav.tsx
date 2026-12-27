@@ -13,6 +13,7 @@ import {
   TicketCheck,
   BarChart3,
   Settings,
+  Wallet,
 } from "lucide-react";
 
 type Role = "OWNER" | "MANAGER" | "STAFF";
@@ -48,6 +49,7 @@ const NAV_GROUPS: Array<{ title: string; items: NavItem[] }> = [
   {
     title: "Business",
     items: [
+      { href: "/dashboard/cash", label: "Cash Drawer", icon: Wallet, activeBg: "from-emerald-600 to-teal-600 shadow-emerald-500/25", iconTint: "text-emerald-600", roles: ["OWNER", "MANAGER"] },
       { href: "/dashboard/reports", label: "Sales Reports", icon: BarChart3, activeBg: "from-indigo-600 to-sky-500 shadow-indigo-500/25", iconTint: "text-indigo-500", roles: ["OWNER", "MANAGER"] },
       { href: "/dashboard/settings", label: "Settings", icon: Settings, activeBg: "from-slate-700 to-slate-900 shadow-slate-500/25", iconTint: "text-slate-500", roles: ["OWNER", "MANAGER"] },
     ],

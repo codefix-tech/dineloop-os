@@ -17,6 +17,10 @@ import {
   ExternalLink,
   Clock,
   Power,
+  PauseCircle,
+  PlayCircle,
+  Receipt,
+  X,
 } from "lucide-react";
 import { formatPaiseToInr } from "@/lib/currency";
 import { buildUpiPaymentUri } from "@/lib/upi";
@@ -64,6 +68,35 @@ interface ReceiptPreview {
   items: Array<{ name: string; quantity: number; unitPaise: number }>;
 }
 
+interface HeldBill {
+  id: string;
+  label: string;
+  orderType: "DINE_IN" | "TAKEAWAY" | "DELIVERY";
+  tableId: string;
+  guestName: string;
+  cart: Record<string, number>;
+  itemCount: number;
+  totalPaise: number;
+  heldAt: string;
+}
+
+interface SearchedBillRow {
+  id: string;
+  invoiceNumber: string | null;
+  orderType: string;
+  guestName: string;
+  tableLabel: string;
+  paymentMethod: string;
+  paymentReference: string | null;
+  status: string;
+  subtotalPaise: number;
+  taxPaise: number;
+  discountPaise: number;
+  totalPaise: number;
+  createdAt: string;
+  items: Array<{ name: string; quantity: number; unitPaise: number }>;
+}
+
 export function PosTerminal({
   restaurantName,
   restaurantPhone,
@@ -96,6 +129,11 @@ export function PosTerminal({
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [receipt, setReceipt] = useState<ReceiptPreview | null>(null);
+  const [heldBills, setHeldBills] = useState<HeldBill[]>([]);
+  const [showBillSearch, setShowBillSearch] = useState(false);
+  const [billQuery, setBillQuery] = useState("");
+  const [searchedBills, setSearchedBills] = useState<SearchedBillRow[]>([]);
+  const [searchingBills, setSearchingBills] = useState(false);
 
   const categories = useMemo(
     () => ["ALL", ...Array.from(new Set(menuItems.map((m) => m.category)))],
@@ -106,6 +144,71 @@ export function PosTerminal({
     const clock = setInterval(() => setNowMs(Date.now()), 30_000);
     return () => clearInterval(clock);
   }, []);
+
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem("dineloop_held_bills");
+      if (saved) setHeldBills(JSON.parse(saved) as HeldBill[]);
+    } catch {
+      // Ignore storage errors
+    }
+  }, []);
+
+  function persistHeldBills(next: HeldBill[]) {
+    setHeldBills(next);
+    try {
+      window.localStorage.setItem("dineloop_held_bills", JSON.stringify(next));
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
+  function holdCurrentBill() {
+    if (cartEntries.length === 0) return;
+    const held: HeldBill = {
+      id: `hold-${Date.now()}`,
+      label: currentTableLabel,
+      orderType,
+      tableId: selectedTableId,
+      guestName: guestName || "Walk-In Guest",
+      cart: { ...cart },
+      itemCount: cartEntries.reduce((s, e) => s + e.qty, 0),
+      totalPaise: grandTotalPaise,
+      heldAt: new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" }),
+    };
+    persistHeldBills([held, ...heldBills]);
+    setCart({});
+    setCouponCode("");
+    setError(null);
+  }
+
+  function resumeHeldBill(bill: HeldBill) {
+    setOrderType(bill.orderType);
+    if (bill.tableId) setSelectedTableId(bill.tableId);
+    setGuestName(bill.guestName);
+    setCart(bill.cart);
+    persistHeldBills(heldBills.filter((b) => b.id !== bill.id));
+  }
+
+  async function runBillSearch(queryText: string) {
+    setSearchingBills(true);
+    try {
+      const res = await fetch(
+        `/api/dashboard/orders/search?q=${encodeURIComponent(queryText.trim())}`,
+      );
+      if (res.ok) {
+        const data = (await res.json()) as { orders: SearchedBillRow[] };
+        setSearchedBills(data.orders);
+      }
+    } finally {
+      setSearchingBills(false);
+    }
+  }
+
+  function openBillSearch() {
+    setShowBillSearch(true);
+    void runBillSearch(billQuery);
+  }
 
   const filteredItems = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -375,6 +478,14 @@ export function PosTerminal({
             </div>
             <button
               type="button"
+              onClick={openBillSearch}
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-stone-200 bg-white px-3.5 py-2 text-xs font-bold text-stone-700 hover:bg-stone-50"
+            >
+              <Receipt className="h-3.5 w-3.5 text-indigo-600" />
+              Find Bill
+            </button>
+            <button
+              type="button"
               onClick={() => setStockToggleMode((v) => !v)}
               className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-bold transition ${
                 stockToggleMode
@@ -497,15 +608,66 @@ export function PosTerminal({
                 </p>
               </div>
               {cartEntries.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() => setCart({})}
-                  className="text-xs font-medium text-red-600 hover:underline"
-                >
-                  Clear
-                </button>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={holdCurrentBill}
+                    className="inline-flex items-center gap-1 rounded-lg bg-amber-50 px-2.5 py-1 text-xs font-bold text-amber-800 hover:bg-amber-100"
+                  >
+                    <PauseCircle className="h-3.5 w-3.5" />
+                    Hold
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setCart({})}
+                    className="text-xs font-medium text-red-600 hover:underline"
+                  >
+                    Clear
+                  </button>
+                </div>
               )}
             </div>
+
+            {heldBills.length > 0 && (
+              <div className="mt-2.5 space-y-1.5 rounded-xl border border-amber-200 bg-amber-50/70 p-2.5">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-amber-800">
+                  Held Bills ({heldBills.length})
+                </p>
+                {heldBills.map((b) => (
+                  <div
+                    key={b.id}
+                    className="flex items-center justify-between gap-2 rounded-lg bg-white px-2.5 py-1.5 text-xs shadow-2xs"
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate font-semibold text-stone-900">
+                        {b.label} • {b.guestName}
+                      </p>
+                      <p className="text-[10px] text-stone-500">
+                        {b.itemCount} items • {formatPaiseToInr(b.totalPaise)} • {b.heldAt}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => resumeHeldBill(b)}
+                        className="inline-flex items-center gap-1 rounded-md bg-stone-900 px-2 py-1 text-[10px] font-bold text-white"
+                      >
+                        <PlayCircle className="h-3 w-3" />
+                        Resume
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => persistHeldBills(heldBills.filter((x) => x.id !== b.id))}
+                        className="p-1 text-stone-400 hover:text-red-600"
+                        title="Discard held bill"
+                      >
+                        <X className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
 
             <div className="mt-3 max-h-60 space-y-2 overflow-y-auto">
               {cartEntries.length === 0 ? (
@@ -718,6 +880,89 @@ export function PosTerminal({
           </div>
         </div>
       </div>
+
+      {/* Bill No / KOT Search Modal */}
+      {showBillSearch && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4 print:hidden">
+          <div className="w-full max-w-lg rounded-2xl border border-stone-200 bg-white p-5 shadow-2xl">
+            <div className="flex items-center justify-between">
+              <h3 className="text-base font-bold text-stone-900">Search Bill / Invoice No.</h3>
+              <button
+                type="button"
+                onClick={() => setShowBillSearch(false)}
+                className="rounded-lg p-1 text-stone-400 hover:bg-stone-100 hover:text-stone-700"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                void runBillSearch(billQuery);
+              }}
+              className="mt-3 flex gap-2"
+            >
+              <input
+                type="search"
+                value={billQuery}
+                onChange={(e) => setBillQuery(e.target.value)}
+                placeholder="Enter INV-... or guest name"
+                className="flex-1 rounded-xl border border-stone-300 px-3 py-2 text-sm outline-none focus:border-indigo-500"
+              />
+              <button
+                type="submit"
+                className="rounded-xl bg-stone-900 px-4 py-2 text-xs font-bold text-white"
+              >
+                {searchingBills ? "..." : "Search"}
+              </button>
+            </form>
+            <div className="mt-4 max-h-80 space-y-2 overflow-y-auto">
+              {searchedBills.length === 0 ? (
+                <p className="py-6 text-center text-xs text-stone-400">
+                  {searchingBills ? "Searching bills..." : "No matching bills found."}
+                </p>
+              ) : (
+                searchedBills.map((b) => (
+                  <button
+                    key={b.id}
+                    type="button"
+                    onClick={() => {
+                      setReceipt({
+                        orderId: b.id,
+                        invoiceNumber: b.invoiceNumber ?? "INV-POS",
+                        guestName: b.guestName,
+                        orderType: b.orderType,
+                        tableLabel: b.tableLabel,
+                        paymentMethod: b.paymentMethod,
+                        paymentReference: b.paymentReference,
+                        subtotalPaise: b.subtotalPaise,
+                        taxPaise: b.taxPaise,
+                        discountPaise: b.discountPaise,
+                        totalPaise: b.totalPaise,
+                        items: b.items,
+                      });
+                      setShowBillSearch(false);
+                    }}
+                    className="flex w-full items-center justify-between rounded-xl border border-stone-200 px-3.5 py-2.5 text-left text-xs hover:bg-indigo-50/50"
+                  >
+                    <div>
+                      <p className="font-bold text-stone-900">
+                        {b.invoiceNumber ?? b.id.slice(0, 8)} • {b.guestName}
+                      </p>
+                      <p className="text-[11px] text-stone-500">
+                        {b.tableLabel} • {b.paymentMethod} • {b.status}
+                      </p>
+                    </div>
+                    <span className="text-sm font-bold text-stone-900">
+                      {formatPaiseToInr(b.totalPaise)}
+                    </span>
+                  </button>
+                ))
+              )}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Printable Receipt Modal / Section */}
       {receipt && (

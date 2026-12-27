@@ -81,6 +81,8 @@ model Restaurant {
   tableSessions   TableSession[]
   orders          Order[]
   campaignConfigs CampaignConfig[]
+  deliveryBoys    DeliveryBoy[]
+  cashEntries     CashEntry[]
 }
 
 enum VerificationChannel {
@@ -274,6 +276,9 @@ model Order {
   deliveryBoyName  String?
   deliveryBoyPhone String?
   estimatedMinutes Int?
+  feedbackRating   Int?
+  feedbackComment  String?
+  feedbackAt       DateTime?
   status           OrderStatus   @default(PENDING)
   subtotalPaise  Int
   taxPaise       Int           @default(0)
@@ -318,4 +323,37 @@ model CampaignConfig {
 
   @@unique([restaurantId, type])
   @@index([restaurantId])
+}
+
+model DeliveryBoy {
+  id           String   @id @default(cuid())
+  restaurantId String
+  name         String
+  phone        String
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+
+  restaurant Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+
+  @@index([restaurantId])
+}
+
+enum CashEntryType {
+  CASH_IN
+  EXPENSE
+  WITHDRAWAL
+}
+
+model CashEntry {
+  id           String        @id @default(cuid())
+  restaurantId String
+  type         CashEntryType
+  amountPaise  Int
+  category     String
+  note         String?
+  createdAt    DateTime      @default(now())
+
+  restaurant Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+
+  @@index([restaurantId, createdAt])
 }

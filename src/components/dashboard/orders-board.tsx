@@ -12,6 +12,8 @@ import {
   Copy,
   Check,
   ExternalLink,
+  ArrowRightLeft,
+  UserPlus,
 } from "lucide-react";
 import { formatPaiseToInr } from "@/lib/currency";
 
@@ -47,8 +49,19 @@ export interface KotOrder {
 export interface OpenTableSession {
   id: string;
   openedAt: string;
-  table: { label: string } | null;
+  table: { id?: string; label: string } | null;
   orders: Array<{ totalPaise: number }>;
+}
+
+export interface RiderOption {
+  id: string;
+  name: string;
+  phone: string;
+}
+
+export interface TableOption {
+  id: string;
+  label: string;
 }
 
 function getNextAction(order: KotOrder): { label: string; next: OrderStatus } | null {
@@ -72,19 +85,28 @@ function getElapsedMinutes(isoDate: string, nowMs: number): number {
 export function OrdersBoard({
   initialOrders,
   initialSessions,
+  tables = [],
+  initialRiders = [],
 }: {
   initialOrders: KotOrder[];
   initialSessions: OpenTableSession[];
+  tables?: TableOption[];
+  initialRiders?: RiderOption[];
 }) {
   const [orders, setOrders] = useState<KotOrder[]>(initialOrders);
   const [sessions, setSessions] = useState<OpenTableSession[]>(initialSessions);
+  const [riders, setRiders] = useState<RiderOption[]>(initialRiders);
   const [refreshing, setRefreshing] = useState(false);
   const [nowMs, setNowMs] = useState(() => Date.now());
   const [settleMethod, setSettleMethod] = useState<Record<string, "UPI" | "CASH" | "CARD">>({});
+  const [shiftTarget, setShiftTarget] = useState<Record<string, string>>({});
   const [riderDraft, setRiderDraft] = useState<
     Record<string, { name: string; phone: string }>
   >({});
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [newRiderName, setNewRiderName] = useState("");
+  const [newRiderPhone, setNewRiderPhone] = useState("");
+  const [showAddRider, setShowAddRider] = useState(false);
 
   const refresh = useCallback(async () => {
     setRefreshing(true);
@@ -181,6 +203,35 @@ export function OrdersBoard({
     await refresh();
   }
 
+  async function shiftTableSession(sessionId: string) {
+    const targetTableId = shiftTarget[sessionId];
+    if (!targetTableId) return;
+    const res = await fetch(`/api/dashboard/table-sessions/${sessionId}/move`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ targetTableId }),
+    });
+    if (res.ok) {
+      await refresh();
+    }
+  }
+
+  async function addSavedRider(e: React.FormEvent) {
+    e.preventDefault();
+    const res = await fetch("/api/dashboard/delivery-boys", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name: newRiderName, phone: newRiderPhone }),
+    });
+    if (res.ok) {
+      const data = (await res.json()) as { rider: RiderOption };
+      setRiders((prev) => [...prev, data.rider]);
+      setNewRiderName("");
+      setNewRiderPhone("");
+      setShowAddRider(false);
+    }
+  }
+
   return (
     <div className="space-y-8">
       <div className="flex flex-wrap items-center justify-between gap-4 print:hidden">
@@ -252,6 +303,36 @@ export function OrdersBoard({
                       Settle &amp; Close
                     </button>
                   </div>
+
+                  {tables.length > 1 && (
+                    <div className="flex items-center gap-1.5 border-t border-stone-100 pt-2">
+                      <select
+                        value={shiftTarget[s.id] ?? ""}
+                        onChange={(e) =>
+                          setShiftTarget((prev) => ({ ...prev, [s.id]: e.target.value }))
+                        }
+                        className="flex-1 rounded-lg border border-stone-200 bg-stone-50 px-2 py-1 text-[11px] font-medium text-stone-700 outline-none"
+                      >
+                        <option value="">Shift / merge table...</option>
+                        {tables
+                          .filter((t) => t.label !== s.table?.label)
+                          .map((t) => (
+                            <option key={t.id} value={t.id}>
+                              {t.label}
+                            </option>
+                          ))}
+                      </select>
+                      <button
+                        type="button"
+                        disabled={!shiftTarget[s.id]}
+                        onClick={() => void shiftTableSession(s.id)}
+                        className="inline-flex items-center gap-1 rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-[11px] font-bold text-indigo-700 hover:bg-indigo-100 disabled:opacity-40"
+                      >
+                        <ArrowRightLeft className="h-3 w-3" />
+                        Shift
+                      </button>
+                    </div>
+                  )}
                 </div>
               );
             })}
@@ -359,9 +440,70 @@ export function OrdersBoard({
 
                     {isDelivery && order.status !== "DELIVERED" && order.status !== "CANCELLED" && (
                       <div className="mt-3 space-y-1.5 rounded-xl border border-indigo-100 bg-indigo-50/50 p-2.5 print:hidden">
-                        <p className="text-[10px] font-bold uppercase tracking-wider text-indigo-800">
-                          Assign Rider (Optional)
-                        </p>
+                        <div className="flex items-center justify-between">
+                          <p className="text-[10px] font-bold uppercase tracking-wider text-indigo-800">
+                            Assign Rider
+                          </p>
+                          <button
+                            type="button"
+                            onClick={() => setShowAddRider((v) => !v)}
+                            className="inline-flex items-center gap-0.5 text-[10px] font-bold text-indigo-700 hover:underline"
+                          >
+                            <UserPlus className="h-3 w-3" />
+                            Save Rider
+                          </button>
+                        </div>
+
+                        {showAddRider && (
+                          <form onSubmit={addSavedRider} className="grid grid-cols-2 gap-1 rounded-lg bg-white p-1.5">
+                            <input
+                              type="text"
+                              required
+                              value={newRiderName}
+                              onChange={(e) => setNewRiderName(e.target.value)}
+                              placeholder="New name"
+                              className="rounded border border-slate-200 px-1.5 py-1 text-[10px]"
+                            />
+                            <input
+                              type="tel"
+                              required
+                              value={newRiderPhone}
+                              onChange={(e) => setNewRiderPhone(e.target.value)}
+                              placeholder="Phone"
+                              className="rounded border border-slate-200 px-1.5 py-1 text-[10px]"
+                            />
+                            <button
+                              type="submit"
+                              className="col-span-2 rounded bg-indigo-600 py-1 text-[10px] font-bold text-white"
+                            >
+                              Add to Dropdown
+                            </button>
+                          </form>
+                        )}
+
+                        {riders.length > 0 && (
+                          <select
+                            value=""
+                            onChange={(e) => {
+                              const picked = riders.find((r) => r.id === e.target.value);
+                              if (picked) {
+                                setRiderDraft((prev) => ({
+                                  ...prev,
+                                  [order.id]: { name: picked.name, phone: picked.phone },
+                                }));
+                              }
+                            }}
+                            className="w-full rounded-lg border border-indigo-200 bg-white px-2 py-1 text-[11px] font-medium text-slate-700 outline-none"
+                          >
+                            <option value="">Pick saved delivery rider...</option>
+                            {riders.map((r) => (
+                              <option key={r.id} value={r.id}>
+                                {r.name} ({r.phone})
+                              </option>
+                            ))}
+                          </select>
+                        )}
+
                         <div className="grid grid-cols-2 gap-1.5">
                           <input
                             type="text"

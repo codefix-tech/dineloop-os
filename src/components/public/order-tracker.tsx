@@ -14,6 +14,7 @@ import {
   XCircle,
   RefreshCw,
   ArrowLeft,
+  Star,
 } from "lucide-react";
 import { formatPaiseToInr } from "@/lib/currency";
 
@@ -37,6 +38,8 @@ export interface TrackedOrder {
   deliveryBoyName: string | null;
   deliveryBoyPhone: string | null;
   estimatedMinutes: number | null;
+  feedbackRating?: number | null;
+  feedbackComment?: string | null;
   subtotalPaise: number;
   taxPaise: number;
   discountPaise: number;
@@ -147,6 +150,29 @@ export function OrderTracker({ initialOrder }: { initialOrder: TrackedOrder }) {
   const [order, setOrder] = useState<TrackedOrder>(initialOrder);
   const [nowMs, setNowMs] = useState(() => Date.now());
   const [refreshing, setRefreshing] = useState(false);
+  const [rating, setRating] = useState<number>(initialOrder.feedbackRating ?? 5);
+  const [comment, setComment] = useState<string>(initialOrder.feedbackComment ?? "");
+  const [feedbackSaved, setFeedbackSaved] = useState<boolean>(
+    Boolean(initialOrder.feedbackRating),
+  );
+  const [savingFeedback, setSavingFeedback] = useState(false);
+
+  async function submitFeedback(e: React.FormEvent) {
+    e.preventDefault();
+    setSavingFeedback(true);
+    try {
+      const res = await fetch(`/api/public/track/${encodeURIComponent(order.id)}/feedback`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ rating, comment }),
+      });
+      if (res.ok) {
+        setFeedbackSaved(true);
+      }
+    } finally {
+      setSavingFeedback(false);
+    }
+  }
 
   const isTerminal =
     order.status === "DELIVERED" ||
@@ -364,6 +390,68 @@ export function OrderTracker({ initialOrder }: { initialOrder: TrackedOrder }) {
                 </a>
               )}
             </div>
+          </section>
+        )}
+
+        {/* Customer Feedback Card */}
+        {(order.status === "DELIVERED" || order.status === "SERVED") && (
+          <section className="rounded-2xl border border-amber-200 bg-amber-50/70 p-4 shadow-xs">
+            <h2 className="text-sm font-bold text-slate-900">How was your experience?</h2>
+            {feedbackSaved ? (
+              <div className="mt-2 space-y-1">
+                <div className="flex items-center gap-1">
+                  {[1, 2, 3, 4, 5].map((n) => (
+                    <Star
+                      key={n}
+                      className={`h-5 w-5 ${
+                        n <= rating
+                          ? "fill-amber-400 text-amber-400"
+                          : "text-slate-300"
+                      }`}
+                    />
+                  ))}
+                </div>
+                <p className="text-xs font-medium text-emerald-700">
+                  Thank you for your feedback!
+                </p>
+              </div>
+            ) : (
+              <form onSubmit={submitFeedback} className="mt-2.5 space-y-2.5">
+                <div className="flex items-center gap-1.5">
+                  {[1, 2, 3, 4, 5].map((n) => (
+                    <button
+                      key={n}
+                      type="button"
+                      onClick={() => setRating(n)}
+                      className="transition hover:scale-110"
+                      aria-label={`Rate ${n} stars`}
+                    >
+                      <Star
+                        className={`h-7 w-7 ${
+                          n <= rating
+                            ? "fill-amber-400 text-amber-400"
+                            : "text-slate-300"
+                        }`}
+                      />
+                    </button>
+                  ))}
+                </div>
+                <textarea
+                  rows={2}
+                  value={comment}
+                  onChange={(e) => setComment(e.target.value)}
+                  placeholder="Share a quick comment (optional)..."
+                  className="w-full rounded-xl border border-amber-200 bg-white px-3 py-2 text-xs outline-none focus:border-amber-500"
+                />
+                <button
+                  type="submit"
+                  disabled={savingFeedback}
+                  className="w-full rounded-xl bg-slate-900 py-2 text-xs font-bold text-white hover:bg-slate-800 disabled:opacity-60"
+                >
+                  {savingFeedback ? "Submitting..." : "Submit Rating"}
+                </button>
+              </form>
+            )}
           </section>
         )}
 
