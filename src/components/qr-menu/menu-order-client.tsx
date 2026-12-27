@@ -1,8 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Plus, Minus, ShoppingBag, Clock, CheckCircle2 } from "lucide-react";
+import QRCode from "qrcode";
+import { Plus, Minus, ShoppingBag, Clock, CheckCircle2, QrCode, Smartphone } from "lucide-react";
 import { formatPaiseToInr } from "@/lib/currency";
+import { buildUpiPaymentUri } from "@/lib/upi";
 
 export interface PublicMenuItem {
   id: string;
@@ -32,13 +34,21 @@ interface ActiveOrder {
 
 interface MenuOrderClientProps {
   restaurantSlug: string;
+  restaurantName: string;
+  upiId?: string | null;
+  paymentQrDataUrl?: string | null;
   tableToken?: string;
+  tableLabel?: string;
   items: PublicMenuItem[];
 }
 
 export function MenuOrderClient({
   restaurantSlug,
+  restaurantName,
+  upiId,
+  paymentQrDataUrl,
   tableToken,
+  tableLabel,
   items,
 }: MenuOrderClientProps) {
   const [cart, setCart] = useState<Record<string, number>>({});
@@ -49,6 +59,8 @@ export function MenuOrderClient({
   const [error, setError] = useState<string | null>(null);
   const [justPlaced, setJustPlaced] = useState(false);
   const [tableOrders, setTableOrders] = useState<ActiveOrder[]>([]);
+  const [showPayBox, setShowPayBox] = useState(false);
+  const [generatedQrUrl, setGeneratedQrUrl] = useState<string | null>(null);
 
   const fetchTableOrders = useCallback(async () => {
     if (!tableToken) return;
@@ -146,6 +158,34 @@ export function MenuOrderClient({
   }
 
   const runningTableBill = tableOrders.reduce((sum, o) => sum + o.totalPaise, 0);
+  const canPayOnline = Boolean(upiId || paymentQrDataUrl);
+  const upiPayUri =
+    upiId && runningTableBill > 0
+      ? buildUpiPaymentUri({
+          upiId,
+          payeeName: restaurantName,
+          amountPaise: runningTableBill,
+          note: tableLabel ? `${tableLabel} Bill` : `${restaurantName} Bill`,
+        })
+      : null;
+
+  useEffect(() => {
+    if (!showPayBox || !upiPayUri) {
+      setGeneratedQrUrl(null);
+      return;
+    }
+    let cancelled = false;
+    QRCode.toDataURL(upiPayUri, { width: 220, margin: 1 })
+      .then((url) => {
+        if (!cancelled) setGeneratedQrUrl(url);
+      })
+      .catch(() => {
+        if (!cancelled) setGeneratedQrUrl(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [showPayBox, upiPayUri]);
 
   return (
     <div className="space-y-8">
@@ -178,6 +218,69 @@ export function MenuOrderClient({
               </div>
             ))}
           </div>
+
+          {canPayOnline && runningTableBill > 0 && (
+            <div className="mt-3 border-t border-indigo-200/80 pt-3">
+              <button
+                type="button"
+                onClick={() => setShowPayBox((v) => !v)}
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 py-2.5 text-xs font-bold text-white hover:bg-indigo-700"
+              >
+                <QrCode className="h-4 w-4" />
+                {showPayBox
+                  ? "Hide Payment QR"
+                  : `Pay Bill via UPI (${formatPaiseToInr(runningTableBill)})`}
+              </button>
+
+              {showPayBox && (
+                <div className="mt-3 space-y-3 rounded-xl bg-white p-4 text-center shadow-xs">
+                  {upiPayUri && (
+                    <a
+                      href={upiPayUri}
+                      className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 py-2.5 text-xs font-bold text-white hover:bg-emerald-700"
+                    >
+                      <Smartphone className="h-4 w-4" />
+                      Open PhonePe / GPay / Paytm
+                    </a>
+                  )}
+
+                  {generatedQrUrl ? (
+                    <div className="flex flex-col items-center">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={generatedQrUrl}
+                        alt="Exact Amount UPI QR"
+                        className="h-44 w-44 rounded-lg border border-stone-200 p-1"
+                      />
+                      <p className="mt-1.5 text-xs font-bold text-stone-900">
+                        Scan to pay {formatPaiseToInr(runningTableBill)}
+                      </p>
+                      {upiId && <p className="font-mono text-[11px] text-stone-500">{upiId}</p>}
+                    </div>
+                  ) : (
+                    paymentQrDataUrl && (
+                      <div className="flex flex-col items-center">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={paymentQrDataUrl}
+                          alt={`${restaurantName} Payment QR`}
+                          className="max-h-56 w-auto rounded-lg border border-stone-200 object-contain p-1"
+                        />
+                        <p className="mt-1.5 text-xs font-bold text-stone-900">
+                          Scan &amp; pay {formatPaiseToInr(runningTableBill)}
+                        </p>
+                        {upiId && <p className="font-mono text-[11px] text-stone-500">{upiId}</p>}
+                      </div>
+                    )
+                  )}
+
+                  <p className="rounded-lg bg-amber-50 px-3 py-2 text-[11px] font-medium text-amber-900">
+                    After paying, show the confirmation screen to your server so your bill is marked PAID.
+                  </p>
+                </div>
+              )}
+            </div>
+          )}
         </div>
       )}
 

@@ -39,6 +39,7 @@ interface PosTerminalProps {
   restaurantAddress?: string | null;
   restaurantGstNumber?: string | null;
   restaurantUpiId?: string | null;
+  restaurantPaymentQrDataUrl?: string | null;
   tables: PosTable[];
   menuItems: PosMenuItem[];
 }
@@ -63,6 +64,7 @@ export function PosTerminal({
   restaurantAddress,
   restaurantGstNumber,
   restaurantUpiId,
+  restaurantPaymentQrDataUrl,
   tables,
   menuItems,
 }: PosTerminalProps) {
@@ -485,9 +487,13 @@ export function PosTerminal({
                 <div className="space-y-2 rounded-xl border border-indigo-100 bg-indigo-50/50 p-3">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-[11px] font-semibold text-indigo-900">
-                      {restaurantUpiId ? `UPI: ${restaurantUpiId}` : "Add UPI ID in Settings for QR"}
+                      {restaurantUpiId
+                        ? `UPI: ${restaurantUpiId}`
+                        : restaurantPaymentQrDataUrl
+                          ? "Custom QR ready"
+                          : "Add UPI ID or QR in Settings"}
                     </span>
-                    {restaurantUpiId && grandTotalPaise > 0 && (
+                    {(restaurantUpiId || restaurantPaymentQrDataUrl) && grandTotalPaise > 0 && (
                       <button
                         type="button"
                         onClick={() => setShowUpiQr((v) => !v)}
@@ -499,13 +505,13 @@ export function PosTerminal({
                     )}
                   </div>
 
-                  {showUpiQr && upiQrDataUrl && (
+                  {showUpiQr && (upiQrDataUrl || restaurantPaymentQrDataUrl) && (
                     <div className="flex flex-col items-center rounded-xl bg-white p-3 text-center shadow-xs">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
-                        src={upiQrDataUrl}
+                        src={upiQrDataUrl || restaurantPaymentQrDataUrl || ""}
                         alt="UPI Payment QR"
-                        className="h-44 w-44 rounded-lg border border-stone-200"
+                        className="h-44 w-44 rounded-lg border border-stone-200 object-contain"
                       />
                       <p className="mt-2 text-xs font-bold text-stone-900">
                         Scan to pay {formatPaiseToInr(grandTotalPaise)}

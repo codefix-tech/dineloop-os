@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Settings, UserPlus, CheckCircle2, ExternalLink } from "lucide-react";
+import { Settings, UserPlus, CheckCircle2, ExternalLink, Upload, Trash2 } from "lucide-react";
 import { normalizeIndianPhoneE164 } from "@/lib/phone";
 import { isValidEmail, isValidGstin, isValidUpiId } from "@/lib/validators/common";
 
@@ -20,6 +20,7 @@ interface SettingsPanelProps {
     address: string | null;
     gstNumber: string | null;
     upiId: string | null;
+    paymentQrDataUrl: string | null;
     timezone: string;
     whatsappPhoneId: string | null;
   };
@@ -39,6 +40,7 @@ export function SettingsPanel({
   const [address, setAddress] = useState(restaurant.address ?? "");
   const [gstNumber, setGstNumber] = useState(restaurant.gstNumber ?? "");
   const [upiId, setUpiId] = useState(restaurant.upiId ?? "");
+  const [paymentQrDataUrl, setPaymentQrDataUrl] = useState(restaurant.paymentQrDataUrl ?? "");
   const [timezone, setTimezone] = useState(restaurant.timezone);
   const [whatsappPhoneId, setWhatsappPhoneId] = useState(restaurant.whatsappPhoneId ?? "");
   const [savedMsg, setSavedMsg] = useState<string | null>(null);
@@ -50,6 +52,30 @@ export function SettingsPanel({
   const [staffPassword, setStaffPassword] = useState("");
   const [staffRole, setStaffRole] = useState<"STAFF" | "MANAGER">("STAFF");
   const [staffError, setStaffError] = useState<string | null>(null);
+
+  function handleQrUpload(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setSettingsError(null);
+
+    if (!["image/png", "image/jpeg", "image/jpg", "image/webp"].includes(file.type)) {
+      setSettingsError("Please upload a PNG, JPG, or WebP image of your QR code.");
+      return;
+    }
+
+    if (file.size > 400 * 1024) {
+      setSettingsError("QR image must be under 400 KB. Take a cropped screenshot or compress it.");
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === "string") {
+        setPaymentQrDataUrl(reader.result);
+      }
+    };
+    reader.readAsDataURL(file);
+  }
 
   async function saveSettings(e: React.FormEvent) {
     e.preventDefault();
@@ -78,6 +104,7 @@ export function SettingsPanel({
         address,
         gstNumber,
         upiId,
+        paymentQrDataUrl: paymentQrDataUrl || undefined,
         timezone,
         whatsappPhoneId,
       }),
@@ -206,6 +233,54 @@ export function SettingsPanel({
             />
             <p className="mt-1 text-[11px] text-slate-500">
               Used to generate exact-amount UPI QR codes in POS. Money goes directly to your bank.
+            </p>
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-slate-600">
+              Upload Payment QR Image (Optional — PhonePe / GPay Standee)
+            </label>
+            <div className="mt-1.5 flex flex-wrap items-center gap-3 rounded-xl border border-dashed border-slate-300 bg-slate-50/70 p-3">
+              {paymentQrDataUrl ? (
+                <div className="relative flex items-center gap-3">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={paymentQrDataUrl}
+                    alt="Uploaded Payment QR"
+                    className="h-20 w-20 rounded-lg border border-slate-200 bg-white object-contain p-1"
+                  />
+                  {canEditSettings && (
+                    <button
+                      type="button"
+                      onClick={() => setPaymentQrDataUrl("")}
+                      className="inline-flex items-center gap-1 rounded-lg bg-red-50 px-2.5 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-100"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                      Remove
+                    </button>
+                  )}
+                </div>
+              ) : (
+                <p className="text-xs text-slate-500">
+                  No custom QR uploaded yet. Customers can still pay using your UPI ID above.
+                </p>
+              )}
+
+              {canEditSettings && (
+                <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100">
+                  <Upload className="h-3.5 w-3.5" />
+                  {paymentQrDataUrl ? "Change QR Image" : "Upload QR Image"}
+                  <input
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp"
+                    onChange={handleQrUpload}
+                    className="hidden"
+                  />
+                </label>
+              )}
+            </div>
+            <p className="mt-1 text-[11px] text-slate-500">
+              PNG/JPG/WebP under 400 KB. Shown to guests on the QR menu and in POS.
             </p>
           </div>
 

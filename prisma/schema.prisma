@@ -60,9 +60,10 @@ model Restaurant {
   slug            String   @unique
   phone           String?
   address         String?
-  gstNumber       String?
-  upiId           String?
-  timezone        String   @default("Asia/Kolkata")
+  gstNumber        String?
+  upiId            String?
+  paymentQrDataUrl String?
+  timezone         String   @default("Asia/Kolkata")
   whatsappPhoneId String?
   isActive        Boolean  @default(true)
   createdAt       DateTime @default(now())

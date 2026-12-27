@@ -14,6 +14,15 @@ const settingsSchema = z.object({
   address: z.string().trim().max(200).optional(),
   gstNumber: optionalGstinSchema,
   upiId: optionalUpiIdSchema,
+  paymentQrDataUrl: z
+    .string()
+    .trim()
+    .max(600_000, "QR image is too large. Please upload a smaller image (under 400 KB).")
+    .optional()
+    .refine(
+      (val) => !val || /^data:image\/(png|jpeg|jpg|webp);base64,[A-Za-z0-9+/=]+$/.test(val),
+      { message: "QR image must be a valid PNG, JPEG, or WebP image." },
+    ),
   timezone: z.string().trim().min(3).max(60),
   whatsappPhoneId: z.string().trim().max(80).optional(),
 });
@@ -44,6 +53,7 @@ export async function PATCH(req: NextRequest) {
       address: parsed.data.address || null,
       gstNumber: parsed.data.gstNumber || null,
       upiId: parsed.data.upiId || null,
+      paymentQrDataUrl: parsed.data.paymentQrDataUrl || null,
       timezone: parsed.data.timezone,
       whatsappPhoneId: parsed.data.whatsappPhoneId || null,
     },

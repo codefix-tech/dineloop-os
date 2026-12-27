@@ -69,7 +69,11 @@ export default async function PublicQrMenuPage({ params, searchParams }: PagePro
       <section className="mt-8">
         <MenuOrderClient
           restaurantSlug={restaurant.slug}
+          restaurantName={restaurant.name}
+          upiId={restaurant.upiId}
+          paymentQrDataUrl={restaurant.paymentQrDataUrl}
           tableToken={activeTable?.qrToken}
+          tableLabel={activeTable?.label}
           items={restaurant.menuItems.map((m) => ({
             id: m.id,
             category: m.category,
