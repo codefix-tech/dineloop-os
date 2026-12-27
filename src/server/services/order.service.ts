@@ -30,11 +30,15 @@ export function generateInvoiceNumber(): string {
 export async function placeTableOrder(params: {
   restaurantSlug: string;
   tableToken?: string;
+  orderType?: "DINE_IN" | "DELIVERY";
   guestName: string;
+  customerPhone?: string;
+  deliveryAddress?: string;
   items: Array<{ menuItemId: string; quantity: number }>;
   couponCode?: string;
   notes?: string;
 }) {
+  const orderType = params.orderType ?? "DINE_IN";
   const restaurant = await db.restaurant.findFirst({
     where: { slug: params.restaurantSlug, isActive: true },
     select: { id: true },
@@ -44,7 +48,7 @@ export async function placeTableOrder(params: {
   }
 
   let tableId: string | null = null;
-  if (params.tableToken) {
+  if (orderType === "DINE_IN" && params.tableToken) {
     const table = await db.table.findFirst({
       where: { restaurantId: restaurant.id, qrToken: params.tableToken },
       select: { id: true },
@@ -140,9 +144,12 @@ export async function placeTableOrder(params: {
         restaurantId: restaurant.id,
         tableSessionId: tableSession.id,
         invoiceNumber: generateInvoiceNumber(),
-        orderType: "DINE_IN",
+        orderType,
         paymentMethod: "UNPAID",
         guestName: params.guestName.trim(),
+        customerPhone: orderType === "DELIVERY" ? params.customerPhone?.trim() || null : null,
+        deliveryAddress: orderType === "DELIVERY" ? params.deliveryAddress?.trim() || null : null,
+        estimatedMinutes: orderType === "DELIVERY" ? 35 : 20,
         subtotalPaise,
         taxPaise,
         discountPaise,

@@ -2,8 +2,20 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import QRCode from "qrcode";
-import { Plus, Minus, ShoppingBag, Clock, CheckCircle2, QrCode, Smartphone, ExternalLink } from "lucide-react";
+import {
+  Plus,
+  Minus,
+  ShoppingBag,
+  Clock,
+  CheckCircle2,
+  QrCode,
+  Smartphone,
+  ExternalLink,
+  Bike,
+  UtensilsCrossed,
+} from "lucide-react";
 import { formatPaiseToInr } from "@/lib/currency";
 import { buildUpiPaymentUri } from "@/lib/upi";
 
@@ -59,8 +71,14 @@ export function MenuOrderClient({
   tableLabel,
   items,
 }: MenuOrderClientProps) {
+  const router = useRouter();
   const [cart, setCart] = useState<Record<string, number>>({});
+  const [orderType, setOrderType] = useState<"DINE_IN" | "DELIVERY">(
+    tableToken ? "DINE_IN" : "DELIVERY",
+  );
   const [guestName, setGuestName] = useState("");
+  const [customerPhone, setCustomerPhone] = useState("");
+  const [deliveryAddress, setDeliveryAddress] = useState("");
   const [couponCode, setCouponCode] = useState("");
   const [notes, setNotes] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -131,8 +149,11 @@ export function MenuOrderClient({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           restaurantSlug,
-          tableToken,
+          tableToken: orderType === "DINE_IN" ? tableToken : undefined,
+          orderType,
           guestName: guestName || "Guest",
+          customerPhone: orderType === "DELIVERY" ? customerPhone.trim() : undefined,
+          deliveryAddress: orderType === "DELIVERY" ? deliveryAddress.trim() : undefined,
           couponCode: couponCode || undefined,
           notes: notes || undefined,
           items: cartEntries.map((e) => ({ menuItemId: e.item.id, quantity: e.qty })),
@@ -147,7 +168,14 @@ export function MenuOrderClient({
       setCouponCode("");
       setNotes("");
       setJustPlaced(true);
-      setLastOrderId(data.order?.id ?? null);
+      const placedId = data.order?.id as string | undefined;
+      setLastOrderId(placedId ?? null);
+
+      if (orderType === "DELIVERY" && placedId) {
+        router.push(`/track/${placedId}`);
+        return;
+      }
+
       if (tableToken) {
         await fetchTableOrders();
       } else {
@@ -416,6 +444,33 @@ export function MenuOrderClient({
             </span>
           </div>
 
+          <div className="mt-3 grid grid-cols-2 gap-1.5 rounded-xl bg-stone-100 p-1">
+            <button
+              type="button"
+              onClick={() => setOrderType("DINE_IN")}
+              className={`flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-bold transition ${
+                orderType === "DINE_IN"
+                  ? "bg-stone-900 text-white"
+                  : "text-stone-600 hover:text-stone-900"
+              }`}
+            >
+              <UtensilsCrossed className="h-3.5 w-3.5" />
+              Dine-In
+            </button>
+            <button
+              type="button"
+              onClick={() => setOrderType("DELIVERY")}
+              className={`flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-bold transition ${
+                orderType === "DELIVERY"
+                  ? "bg-indigo-600 text-white"
+                  : "text-stone-600 hover:text-stone-900"
+              }`}
+            >
+              <Bike className="h-3.5 w-3.5" />
+              Home Delivery
+            </button>
+          </div>
+
           <div className="mt-3 grid gap-2 sm:grid-cols-2">
             <input
               type="text"
@@ -433,6 +488,27 @@ export function MenuOrderClient({
               className="rounded-xl border border-stone-300 px-3 py-2 font-mono text-xs uppercase outline-none focus:border-amber-500"
             />
           </div>
+
+          {orderType === "DELIVERY" && (
+            <div className="mt-2 space-y-2">
+              <input
+                type="tel"
+                required
+                value={customerPhone}
+                onChange={(e) => setCustomerPhone(e.target.value)}
+                placeholder="10-digit mobile number for delivery updates"
+                className="w-full rounded-xl border border-indigo-200 bg-indigo-50/40 px-3 py-2 text-xs outline-none focus:border-indigo-500"
+              />
+              <input
+                type="text"
+                required
+                value={deliveryAddress}
+                onChange={(e) => setDeliveryAddress(e.target.value)}
+                placeholder="Full delivery address (flat, street, landmark)"
+                className="w-full rounded-xl border border-indigo-200 bg-indigo-50/40 px-3 py-2 text-xs outline-none focus:border-indigo-500"
+              />
+            </div>
+          )}
           <input
             type="text"
             value={notes}
