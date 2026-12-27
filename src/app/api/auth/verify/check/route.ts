@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { checkRateLimit } from "@/lib/rate-limit";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { emailSchema } from "@/lib/validators/common";
 import { normalizeIndianPhoneE164 } from "@/lib/phone";
 import { verifyAndConsumeCode } from "@/server/services/verification.service";
@@ -12,10 +12,16 @@ const checkSchema = z.object({
 });
 
 export async function POST(req: NextRequest) {
-  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
-  const rl = checkRateLimit(`otp-check:${ip}`, 15, 60_000);
-  if (!rl.allowed) {
-    return NextResponse.json({ error: "Too many attempts. Please wait a minute." }, { status: 429 });
+  const ip = getClientIp(req.headers);
+  const ipLimit = checkRateLimit(`otp-check:ip:${ip}`, 10, 60_000);
+  if (!ipLimit.allowed) {
+    return NextResponse.json(
+      { error: "Too many verification attempts. Please wait a minute." },
+      {
+        status: 429,
+        headers: { "Retry-After": String(ipLimit.retryAfterSeconds) },
+      },
+    );
   }
 
   let body: unknown;
@@ -46,6 +52,18 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Enter a valid 10-digit Indian mobile number" }, { status: 400 });
     }
     normalizedTarget = phone;
+  }
+
+  // Per-target brute-force guard
+  const targetLimit = checkRateLimit(`otp-check:target:${parsed.data.channel}:${normalizedTarget}`, 6, 5 * 60_000);
+  if (!targetLimit.allowed) {
+    return NextResponse.json(
+      { error: "Too many verification attempts for this email/number. Please request a new OTP later." },
+      {
+        status: 429,
+        headers: { "Retry-After": String(targetLimit.retryAfterSeconds) },
+      },
+    );
   }
 
   const result = await verifyAndConsumeCode({

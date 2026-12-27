@@ -1,9 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { checkRateLimit } from "@/lib/rate-limit";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { emailSchema } from "@/lib/validators/common";
 import { normalizeIndianPhoneE164 } from "@/lib/phone";
-import { createAndSendVerificationCode } from "@/server/services/verification.service";
+import {
+  createAndSendVerificationCode,
+  OtpRateLimitError,
+} from "@/server/services/verification.service";
 import { logger } from "@/lib/logger";
 
 const sendSchema = z.object({
@@ -12,12 +15,15 @@ const sendSchema = z.object({
 });
 
 export async function POST(req: NextRequest) {
-  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
-  const rl = checkRateLimit(`otp-send:${ip}`, 8, 60_000);
-  if (!rl.allowed) {
+  const ip = getClientIp(req.headers);
+  const ipLimit = checkRateLimit(`otp-send:ip:${ip}`, 5, 60_000);
+  if (!ipLimit.allowed) {
     return NextResponse.json(
       { error: "Too many OTP requests. Please wait a minute and try again." },
-      { status: 429 },
+      {
+        status: 429,
+        headers: { "Retry-After": String(ipLimit.retryAfterSeconds) },
+      },
     );
   }
 
@@ -54,6 +60,18 @@ export async function POST(req: NextRequest) {
     normalizedTarget = phone;
   }
 
+  // Fast per-target burst guard before hitting the database
+  const targetLimit = checkRateLimit(`otp-send:target:${parsed.data.channel}:${normalizedTarget}`, 3, 5 * 60_000);
+  if (!targetLimit.allowed) {
+    return NextResponse.json(
+      { error: "Too many OTP requests for this email/number. Please wait a few minutes." },
+      {
+        status: 429,
+        headers: { "Retry-After": String(targetLimit.retryAfterSeconds) },
+      },
+    );
+  }
+
   try {
     const result = await createAndSendVerificationCode({
       channel: parsed.data.channel,
@@ -65,6 +83,16 @@ export async function POST(req: NextRequest) {
       ...result,
     });
   } catch (err) {
+    if (err instanceof OtpRateLimitError) {
+      return NextResponse.json(
+        { error: err.message },
+        {
+          status: 429,
+          headers: { "Retry-After": String(err.retryAfterSeconds) },
+        },
+      );
+    }
+
     const rawMsg = err instanceof Error ? err.message : "";
     logger.error({ err, channel: parsed.data.channel }, "Failed to send OTP");
 
@@ -73,6 +101,16 @@ export async function POST(req: NextRequest) {
         {
           error:
             "Resend is still in test mode: verify your domain (dineloop.store) in Resend to send OTPs to other email addresses.",
+        },
+        { status: 400 },
+      );
+    }
+
+    if (rawMsg.includes("domain is not verified")) {
+      return NextResponse.json(
+        {
+          error:
+            "Sender domain (dineloop.store) is not verified in Resend yet. Click Verify DNS Records in https://resend.com/domains and try again.",
         },
         { status: 400 },
       );
