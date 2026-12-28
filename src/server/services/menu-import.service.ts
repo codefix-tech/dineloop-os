@@ -1,0 +1,198 @@
+import { z } from "zod";
+import { env } from "@/lib/env";
+
+export interface ExtractedMenuItem {
+  category: string;
+  name: string;
+  description: string;
+  priceRupees: number;
+  isVeg: boolean;
+}
+
+const rawItemSchema = z.object({
+  category: z.string().trim().min(1).max(60).catch("Specials"),
+  name: z.string().trim().min(1).max(100),
+  description: z.string().trim().max(240).optional().default(""),
+  priceRupees: z.coerce.number().finite().positive().max(100_000),
+  isVeg: z.boolean().optional().default(true),
+});
+
+const EXTRACTION_PROMPT = `You are a restaurant menu digitizer. Extract every dish and beverage from the uploaded menu image or PDF.
+
+Return ONLY a valid JSON array (no markdown, no explanation) where each element has:
+- "category": string (e.g., "Starters", "Main Course", "Breads", "Beverages", "Desserts"; max 60 chars)
+- "name": string (exact dish name; max 100 chars)
+- "description": string (if a description is printed on the menu, use/clean it; if missing, write a concise appetizing 8-16 word description based on the dish name; max 240 chars)
+- "priceRupees": number (numeric price in INR without currency symbol, e.g., 240; if half/full prices exist, use the standard/full price or create separate items like "Dish (Half)" and "Dish (Full)")
+- "isVeg": boolean (true for vegetarian dishes, breads, desserts, beverages; false for chicken, mutton, fish, prawn, seafood, egg/meat dishes)
+
+Skip headers, phone numbers, addresses, GST notes, or items without a valid positive numeric price.`;
+
+function extractJsonText(rawText: string): string {
+  const trimmed = rawText.trim();
+  const fenced = trimmed.match(/```(?:json)?\s*([\s\S]*?)\s*```/i);
+  if (fenced?.[1]) {
+    return fenced[1].trim();
+  }
+  const firstBracket = trimmed.indexOf("[");
+  const lastBracket = trimmed.lastIndexOf("]");
+  if (firstBracket !== -1 && lastBracket > firstBracket) {
+    return trimmed.slice(firstBracket, lastBracket + 1);
+  }
+  return trimmed;
+}
+
+/**
+ * Parses and validates AI-returned JSON text into sanitized ExtractedMenuItem rows.
+ */
+export function parseExtractedMenuJson(rawText: string): ExtractedMenuItem[] {
+  const jsonText = extractJsonText(rawText);
+  let parsedJson: unknown;
+  try {
+    parsedJson = JSON.parse(jsonText);
+  } catch {
+    throw new Error("Could not parse AI menu response as JSON.");
+  }
+
+  const candidateList = Array.isArray(parsedJson)
+    ? parsedJson
+    : parsedJson && typeof parsedJson === "object" && Array.isArray((parsedJson as { items?: unknown }).items)
+      ? (parsedJson as { items: unknown[] }).items
+      : null;
+
+  if (!candidateList) {
+    throw new Error("AI response did not contain a menu item list.");
+  }
+
+  const items: ExtractedMenuItem[] = [];
+  for (const entry of candidateList) {
+    const result = rawItemSchema.safeParse(entry);
+    if (!result.success) continue;
+    items.push({
+      category: result.data.category,
+      name: result.data.name,
+      description: result.data.description || `Freshly prepared ${result.data.name}.`,
+      priceRupees: Math.round(result.data.priceRupees * 100) / 100,
+      isVeg: result.data.isVeg,
+    });
+    if (items.length >= 100) break;
+  }
+
+  return items;
+}
+
+async function extractWithGemini(base64: string, mimeType: string): Promise<string> {
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(env.GEMINI_API_KEY!)}`;
+  const res = await fetch(endpoint, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      contents: [
+        {
+          role: "user",
+          parts: [
+            { text: EXTRACTION_PROMPT },
+            {
+              inlineData: {
+                mimeType,
+                data: base64,
+              },
+            },
+          ],
+        },
+      ],
+      generationConfig: {
+        temperature: 0.2,
+        responseMimeType: "application/json",
+      },
+    }),
+  });
+
+  if (!res.ok) {
+    const errText = await res.text().catch(() => "");
+    throw new Error(`Gemini extraction failed (${res.status}): ${errText.slice(0, 200)}`);
+  }
+
+  const data = (await res.json()) as {
+    candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+  };
+  const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
+  if (!text) {
+    throw new Error("Gemini returned an empty response.");
+  }
+  return text;
+}
+
+async function extractWithGroq(base64: string, mimeType: string): Promise<string> {
+  const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${env.GROQ_API_KEY}`,
+    },
+    body: JSON.stringify({
+      model: "meta-llama/llama-4-scout-17b-16e-instruct",
+      temperature: 0.2,
+      max_tokens: 4096,
+      messages: [
+        {
+          role: "user",
+          content: [
+            { type: "text", text: EXTRACTION_PROMPT },
+            {
+              type: "image_url",
+              image_url: {
+                url: `data:${mimeType};base64,${base64}`,
+              },
+            },
+          ],
+        },
+      ],
+    }),
+  });
+
+  if (!res.ok) {
+    const errText = await res.text().catch(() => "");
+    throw new Error(`Groq vision extraction failed (${res.status}): ${errText.slice(0, 200)}`);
+  }
+
+  const data = (await res.json()) as {
+    choices?: Array<{ message?: { content?: string } }>;
+  };
+  const text = data.choices?.[0]?.message?.content;
+  if (!text) {
+    throw new Error("Groq vision returned an empty response.");
+  }
+  return text;
+}
+
+/**
+ * Extracts structured dishes from a menu image or PDF using Gemini (images + PDF)
+ * with Groq Vision fallback for images when GEMINI_API_KEY is not configured.
+ */
+export async function extractMenuFromFile(params: {
+  base64: string;
+  mimeType: string;
+}): Promise<{ items: ExtractedMenuItem[]; provider: "gemini" | "groq" }> {
+  const { base64, mimeType } = params;
+
+  if (env.GEMINI_API_KEY) {
+    const raw = await extractWithGemini(base64, mimeType);
+    const items = parseExtractedMenuJson(raw);
+    return { items, provider: "gemini" };
+  }
+
+  if (mimeType === "application/pdf") {
+    throw new Error(
+      "PDF menu import requires GEMINI_API_KEY to be configured. Please upload a PNG, JPG, or WebP photo/screenshot of your menu instead."
+    );
+  }
+
+  if (env.GROQ_API_KEY) {
+    const raw = await extractWithGroq(base64, mimeType);
+    const items = parseExtractedMenuJson(raw);
+    return { items, provider: "groq" };
+  }
+
+  throw new Error("AI menu extraction is not configured. Please add GEMINI_API_KEY or GROQ_API_KEY.");
+}

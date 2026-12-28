@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Plus, Pencil, Trash2, Check, X } from "lucide-react";
+import { Plus, Pencil, Trash2, Check, X, Sparkles, Upload, Loader2 } from "lucide-react";
 import { formatPaiseToInr } from "@/lib/currency";
 
 interface MenuItemRow {
@@ -13,6 +13,16 @@ interface MenuItemRow {
   pricePaise: number;
   isVeg: boolean;
   isAvailable: boolean;
+}
+
+interface ImportedDraftRow {
+  key: string;
+  selected: boolean;
+  category: string;
+  name: string;
+  description: string;
+  priceRupees: string;
+  isVeg: boolean;
 }
 
 export function MenuManager({ items: initialItems }: { items: MenuItemRow[] }) {
@@ -34,6 +44,114 @@ export function MenuManager({ items: initialItems }: { items: MenuItemRow[] }) {
     priceRupees: "",
     isVeg: true,
   });
+
+  const [importing, setImporting] = useState(false);
+  const [importSaving, setImportSaving] = useState(false);
+  const [importError, setImportError] = useState<string | null>(null);
+  const [importSuccess, setImportSuccess] = useState<string | null>(null);
+  const [importedRows, setImportedRows] = useState<ImportedDraftRow[]>([]);
+
+  async function handleImportFile(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+
+    setImportError(null);
+    setImportSuccess(null);
+    setImporting(true);
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+      const res = await fetch("/api/dashboard/menu/import", {
+        method: "POST",
+        body: formData,
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setImportError(data.error || "Could not extract menu from this file.");
+        return;
+      }
+      const rows: ImportedDraftRow[] = (data.items ?? []).map(
+        (
+          item: {
+            category: string;
+            name: string;
+            description: string;
+            priceRupees: number;
+            isVeg: boolean;
+          },
+          idx: number
+        ) => ({
+          key: `${Date.now()}-${idx}`,
+          selected: true,
+          category: item.category,
+          name: item.name,
+          description: item.description,
+          priceRupees: String(item.priceRupees),
+          isVeg: item.isVeg,
+        })
+      );
+      setImportedRows(rows);
+    } catch {
+      setImportError("Network error while analyzing menu file.");
+    } finally {
+      setImporting(false);
+    }
+  }
+
+  function updateImportedRow(key: string, patch: Partial<ImportedDraftRow>) {
+    setImportedRows((prev) =>
+      prev.map((row) => (row.key === key ? { ...row, ...patch } : row))
+    );
+  }
+
+  async function handleSaveImported() {
+    setImportError(null);
+    setImportSuccess(null);
+    const chosen = importedRows.filter((r) => r.selected);
+    if (chosen.length === 0) {
+      setImportError("Select at least one dish to add.");
+      return;
+    }
+
+    const payloadItems = [];
+    for (const row of chosen) {
+      const price = Number(row.priceRupees);
+      if (!row.name.trim() || !row.category.trim() || !Number.isFinite(price) || price <= 0) {
+        setImportError(`Check category, name, and valid price for "${row.name || "Untitled"}".`);
+        return;
+      }
+      payloadItems.push({
+        category: row.category.trim(),
+        name: row.name.trim(),
+        description: row.description.trim() || undefined,
+        priceRupees: price,
+        isVeg: row.isVeg,
+      });
+    }
+
+    setImportSaving(true);
+    try {
+      const res = await fetch("/api/dashboard/menu/bulk", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ items: payloadItems }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setImportError(data.error || "Could not save imported menu items.");
+        return;
+      }
+      setItems((prev) => [...prev, ...(data.items ?? [])]);
+      setImportedRows([]);
+      setImportSuccess(`Added ${data.items?.length ?? payloadItems.length} dishes to your menu.`);
+      router.refresh();
+    } catch {
+      setImportError("Network error while saving imported dishes.");
+    } finally {
+      setImportSaving(false);
+    }
+  }
 
   async function handleAdd(e: React.FormEvent) {
     e.preventDefault();
@@ -138,6 +256,161 @@ export function MenuManager({ items: initialItems }: { items: MenuItemRow[] }) {
 
   return (
     <div className="space-y-6">
+      <div className="space-y-4 rounded-2xl border border-emerald-200 bg-emerald-50/40 p-5 shadow-xs">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="space-y-1">
+            <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-800">
+              <Sparkles className="h-3.5 w-3.5 text-amber-600" />
+              Import Menu from Photo or PDF (AI)
+            </p>
+            <p className="text-xs text-slate-600">
+              Upload a menu photo (PNG, JPG, WebP) or PDF. AI extracts dishes, prices, categories &amp; writes descriptions if missing.
+            </p>
+          </div>
+          <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-emerald-800 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-900">
+            {importing ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" />
+                Analyzing Menu...
+              </>
+            ) : (
+              <>
+                <Upload className="h-4 w-4" />
+                Upload Menu Photo / PDF
+              </>
+            )}
+            <input
+              type="file"
+              accept="image/png,image/jpeg,image/webp,application/pdf"
+              disabled={importing || importSaving}
+              onChange={handleImportFile}
+              className="hidden"
+            />
+          </label>
+        </div>
+
+        {importError && (
+          <p className="rounded-lg bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700">
+            {importError}
+          </p>
+        )}
+        {importSuccess && (
+          <p className="rounded-lg bg-emerald-100 px-3 py-2 text-xs font-semibold text-emerald-900">
+            {importSuccess}
+          </p>
+        )}
+
+        {importedRows.length > 0 && (
+          <div className="space-y-3 rounded-xl border border-emerald-200 bg-white p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-sm font-bold text-slate-900">
+                Review Extracted Dishes ({importedRows.filter((r) => r.selected).length}/{importedRows.length} selected)
+              </p>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setImportedRows((prev) => prev.map((r) => ({ ...r, selected: true })))
+                  }
+                  className="rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                >
+                  Select All
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setImportedRows([])}
+                  className="rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-50"
+                >
+                  Discard
+                </button>
+                <button
+                  type="button"
+                  disabled={importSaving}
+                  onClick={handleSaveImported}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-800 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-900 disabled:opacity-60"
+                >
+                  <Check className="h-3.5 w-3.5" />
+                  {importSaving
+                    ? "Saving..."
+                    : `Add Selected (${importedRows.filter((r) => r.selected).length})`}
+                </button>
+              </div>
+            </div>
+
+            <div className="max-h-96 space-y-2 overflow-y-auto pr-1">
+              {importedRows.map((row) => (
+                <div
+                  key={row.key}
+                  className={`grid gap-2 rounded-xl border p-2.5 sm:grid-cols-12 sm:items-center ${
+                    row.selected
+                      ? "border-emerald-200 bg-emerald-50/30"
+                      : "border-slate-200 bg-slate-50 opacity-60"
+                  }`}
+                >
+                  <div className="flex items-center gap-2 sm:col-span-3">
+                    <input
+                      type="checkbox"
+                      checked={row.selected}
+                      onChange={(e) =>
+                        updateImportedRow(row.key, { selected: e.target.checked })
+                      }
+                      className="h-4 w-4 rounded border-slate-300 text-emerald-800"
+                    />
+                    <input
+                      type="text"
+                      value={row.category}
+                      onChange={(e) =>
+                        updateImportedRow(row.key, { category: e.target.value })
+                      }
+                      placeholder="Category"
+                      className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs outline-none focus:border-emerald-700"
+                    />
+                  </div>
+                  <input
+                    type="text"
+                    value={row.name}
+                    onChange={(e) => updateImportedRow(row.key, { name: e.target.value })}
+                    placeholder="Dish name"
+                    className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium outline-none focus:border-emerald-700 sm:col-span-3"
+                  />
+                  <input
+                    type="text"
+                    value={row.description}
+                    onChange={(e) =>
+                      updateImportedRow(row.key, { description: e.target.value })
+                    }
+                    placeholder="Description"
+                    className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs outline-none focus:border-emerald-700 sm:col-span-3"
+                  />
+                  <input
+                    type="number"
+                    min="1"
+                    step="0.01"
+                    value={row.priceRupees}
+                    onChange={(e) =>
+                      updateImportedRow(row.key, { priceRupees: e.target.value })
+                    }
+                    placeholder="₹"
+                    className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold outline-none focus:border-emerald-700 sm:col-span-2"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => updateImportedRow(row.key, { isVeg: !row.isVeg })}
+                    className={`rounded-lg border px-2 py-1.5 text-xs font-semibold sm:col-span-1 ${
+                      row.isVeg
+                        ? "border-emerald-300 bg-emerald-50 text-emerald-800"
+                        : "border-rose-300 bg-rose-50 text-rose-700"
+                    }`}
+                  >
+                    {row.isVeg ? "Veg" : "Non-Veg"}
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+
       <form
         onSubmit={handleAdd}
         className="space-y-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs"
