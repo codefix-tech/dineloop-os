@@ -41,9 +41,38 @@ const FORMATS = [
   { name: "Multi-Outlet Chains", icon: Building2, glow: "from-sky-500 to-blue-600 shadow-sky-500/25" },
 ];
 
+const JSON_LD = {
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  name: "DineLoop OS",
+  applicationCategory: "BusinessApplication",
+  operatingSystem: "Web",
+  url: "https://dineloop.store",
+  description:
+    "Cloud restaurant POS, Table QR ordering, Kitchen Display (KDS), live rider GPS delivery tracking, AI Menu Assistant & automated WhatsApp retention for Indian restaurants and cafes.",
+  offers: [
+    {
+      "@type": "Offer",
+      name: "Customer Retention Plan",
+      price: "499",
+      priceCurrency: "INR",
+    },
+    {
+      "@type": "Offer",
+      name: "Full Restaurant OS Plan",
+      price: "1499",
+      priceCurrency: "INR",
+    },
+  ],
+};
+
 export default function HomePage() {
   return (
     <div className="relative min-h-screen overflow-x-clip bg-gradient-to-br from-indigo-50 via-white to-orange-50 pt-20 text-slate-900">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }}
+      />
       {/* Interactive Cursor-Reactive Mesh & Dot-Grid Background */}
       <CursorGlowBg />
 
