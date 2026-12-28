@@ -5,6 +5,8 @@ export interface SendTemplateParams {
   toPhoneE164: string;
   templateName: string;
   variables: string[];
+  bodyText?: string;
+  contentSid?: string;
   restaurantPhoneId?: string | null;
 }
 
@@ -79,8 +81,67 @@ class MetaCloudWhatsAppProvider implements WhatsAppProvider {
   }
 }
 
+class TwilioWhatsAppProvider implements WhatsAppProvider {
+  async sendTemplate(params: SendTemplateParams): Promise<SendTemplateResult> {
+    const accountSid = env.TWILIO_ACCOUNT_SID;
+    const authToken = env.TWILIO_AUTH_TOKEN;
+    const fromRaw = env.TWILIO_WHATSAPP_FROM;
+
+    if (!accountSid || !authToken || !fromRaw) {
+      throw new Error("Twilio WhatsApp credentials are not configured");
+    }
+
+    const from = fromRaw.startsWith("whatsapp:") ? fromRaw : `whatsapp:${fromRaw}`;
+    const to = params.toPhoneE164.startsWith("whatsapp:")
+      ? params.toPhoneE164
+      : `whatsapp:${params.toPhoneE164}`;
+
+    const form = new URLSearchParams();
+    form.set("To", to);
+    form.set("From", from);
+
+    const contentSid = params.contentSid || env.TWILIO_CONTENT_SID;
+    if (params.bodyText) {
+      form.set("Body", params.bodyText);
+    } else if (contentSid) {
+      form.set("ContentSid", contentSid);
+    } else {
+      form.set("Body", params.variables.join(" "));
+    }
+
+    const authHeader = Buffer.from(`${accountSid}:${authToken}`).toString("base64");
+    const res = await fetch(
+      `https://api.twilio.com/2010-04-01/Accounts/${encodeURIComponent(accountSid)}/Messages.json`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Basic ${authHeader}`,
+          "Content-Type": "application/x-www-form-urlencoded",
+        },
+        body: form.toString(),
+      },
+    );
+
+    if (!res.ok) {
+      const errorText = await res.text();
+      throw new Error(`Twilio WhatsApp API failed (${res.status}): ${errorText.slice(0, 200)}`);
+    }
+
+    const data = (await res.json()) as { sid?: string };
+    if (!data.sid) {
+      throw new Error("Twilio WhatsApp API response missing message sid");
+    }
+
+    return { providerMessageId: data.sid };
+  }
+}
+
 export function getWhatsAppProvider(): WhatsAppProvider {
-  return env.WHATSAPP_PROVIDER === "meta"
-    ? new MetaCloudWhatsAppProvider()
-    : new MockWhatsAppProvider();
+  if (env.WHATSAPP_PROVIDER === "twilio") {
+    return new TwilioWhatsAppProvider();
+  }
+  if (env.WHATSAPP_PROVIDER === "meta") {
+    return new MetaCloudWhatsAppProvider();
+  }
+  return new MockWhatsAppProvider();
 }

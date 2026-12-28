@@ -4,6 +4,7 @@ import { logger } from "@/lib/logger";
 import { getMonthDayInTimezone } from "@/lib/cron-auth";
 import { generateCouponCode } from "@/server/services/coupon.service";
 import { getWhatsAppProvider } from "@/server/services/whatsapp.service";
+import { generateCustomCampaignMessage } from "@/server/services/groq-message.service";
 import { DEFAULT_CAMPAIGN_CONFIGS } from "@/lib/campaign-templates";
 
 export interface SweepSummary {
@@ -40,11 +41,20 @@ async function dispatchCampaignOffer(params: {
   });
 
   try {
+    const { message } = await generateCustomCampaignMessage({
+      customerName: params.customerName,
+      restaurantName: params.restaurantName,
+      eventType: params.type,
+      couponCode: coupon.code,
+      discountLabel: params.discountLabel,
+    });
+
     const wa = getWhatsAppProvider();
     const { providerMessageId } = await wa.sendTemplate({
       toPhoneE164: params.phoneE164,
       templateName: params.templateName,
       variables: [params.customerName, params.restaurantName, coupon.code, params.discountLabel],
+      bodyText: message,
       restaurantPhoneId: params.restaurantPhoneId,
     });
 

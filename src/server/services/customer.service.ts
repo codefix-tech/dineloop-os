@@ -3,6 +3,7 @@ import { logger } from "@/lib/logger";
 import type { OptInInput } from "@/lib/validators/opt-in";
 import { generateCouponCode } from "@/server/services/coupon.service";
 import { getWhatsAppProvider } from "@/server/services/whatsapp.service";
+import { generateCustomCampaignMessage } from "@/server/services/groq-message.service";
 import { DEFAULT_CAMPAIGN_CONFIGS } from "@/lib/campaign-templates";
 
 export class RestaurantNotFoundError extends Error {
@@ -117,6 +118,14 @@ export async function captureCustomerOptIn(input: OptInInput) {
 
   if (effectiveWelcome.enabled && result.isNewCustomer && result.welcomeCoupon) {
     try {
+      const { message } = await generateCustomCampaignMessage({
+        customerName: input.name,
+        restaurantName: restaurant.name,
+        eventType: "WELCOME",
+        couponCode: result.welcomeCoupon.code,
+        discountLabel: result.welcomeCoupon.discountLabel,
+      });
+
       const wa = getWhatsAppProvider();
       const { providerMessageId } = await wa.sendTemplate({
         toPhoneE164: input.phone,
@@ -127,6 +136,7 @@ export async function captureCustomerOptIn(input: OptInInput) {
           result.welcomeCoupon.code,
           result.welcomeCoupon.discountLabel,
         ],
+        bodyText: message,
         restaurantPhoneId: restaurant.whatsappPhoneId,
       });
 

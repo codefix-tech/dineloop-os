@@ -113,7 +113,17 @@ export function isLiveEmailConfigured(): boolean {
 }
 
 export function isLivePhoneConfigured(): boolean {
-  return env.WHATSAPP_PROVIDER === "meta" && Boolean(env.WHATSAPP_ACCESS_TOKEN && env.WHATSAPP_PHONE_NUMBER_ID);
+  if (env.WHATSAPP_PROVIDER === "meta") {
+    return Boolean(env.WHATSAPP_ACCESS_TOKEN && env.WHATSAPP_PHONE_NUMBER_ID);
+  }
+  if (env.WHATSAPP_PROVIDER === "twilio") {
+    return Boolean(
+      env.TWILIO_ACCOUNT_SID &&
+        env.TWILIO_AUTH_TOKEN &&
+        env.TWILIO_WHATSAPP_FROM,
+    );
+  }
+  return false;
 }
 
 async function sendEmailOtp(to: string, code: string): Promise<"resend" | "mock"> {
