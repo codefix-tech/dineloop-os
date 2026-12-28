@@ -18,8 +18,11 @@ export interface PlanDefinition {
   name: string;
   badge?: string;
   tagline: string;
-  monthlyPriceInr: number | null; // null = Custom pricing
+  monthlyPriceInr: number | null; // null = Custom pricing or Coming Soon
   yearlyPriceInr: number | null;
+  priceLabel?: string;
+  priceSublabel?: string;
+  comingSoon?: boolean;
   features: string[];
   allowedModules: PlanFeatureKey[];
   ctaLabel: string;
@@ -46,10 +49,13 @@ export const PLAN_LIST: PlanDefinition[] = [
   {
     id: "FULL_POS",
     name: "Full Restaurant OS",
-    badge: "Most Popular",
+    badge: "Coming Soon",
     tagline: "Complete POS billing, Kitchen Display, QR ordering, live rider GPS & retention.",
-    monthlyPriceInr: 1499,
-    yearlyPriceInr: 14999,
+    monthlyPriceInr: null,
+    yearlyPriceInr: null,
+    priceLabel: "Coming Soon",
+    priceSublabel: "Early access pricing on launch",
+    comingSoon: true,
     features: [
       "Everything in Customer Retention",
       "2-Column POS Billing + 5% GST + UPI Dynamic QR",
@@ -80,6 +86,8 @@ export const PLAN_LIST: PlanDefinition[] = [
     tagline: "Tailored for restaurant chains, franchises & custom integrations.",
     monthlyPriceInr: null,
     yearlyPriceInr: null,
+    priceLabel: "Custom",
+    priceSublabel: "Starting ₹2,999/mo • Multi-outlet",
     features: [
       "Everything in Full Restaurant OS",
       "Multi-Outlet Central Dashboard & Role Control",

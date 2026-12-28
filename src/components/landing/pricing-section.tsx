@@ -58,10 +58,14 @@ export function PricingSection() {
                       </div>
                     ) : (
                       <div>
-                        <span className="text-3xl font-extrabold text-slate-900">Custom</span>
-                        <p className="mt-0.5 text-[11px] font-medium text-slate-500">
-                          Starting ₹2,999/mo • Multi-outlet
-                        </p>
+                        <span className="text-3xl font-extrabold text-slate-900">
+                          {plan.priceLabel ?? "Custom"}
+                        </span>
+                        {plan.priceSublabel && (
+                          <p className="mt-0.5 text-[11px] font-medium text-slate-500">
+                            {plan.priceSublabel}
+                          </p>
+                        )}
                       </div>
                     )}
                   </div>
@@ -85,6 +89,13 @@ export function PricingSection() {
                       <MessageCircle className="h-4 w-4" />
                       Contact Sales
                     </a>
+                  ) : plan.comingSoon ? (
+                    <Link
+                      href={`/register?plan=${plan.id}`}
+                      className="block w-full rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 py-2.5 text-center text-xs font-bold text-white shadow-md hover:opacity-95"
+                    >
+                      Join Early Access
+                    </Link>
                   ) : (
                     <Link
                       href={`/register?plan=${plan.id}`}

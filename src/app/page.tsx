@@ -57,12 +57,6 @@ const JSON_LD = {
       price: "499",
       priceCurrency: "INR",
     },
-    {
-      "@type": "Offer",
-      name: "Full Restaurant OS Plan",
-      price: "1499",
-      priceCurrency: "INR",
-    },
   ],
 };
 

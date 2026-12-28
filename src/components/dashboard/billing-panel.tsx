@@ -139,10 +139,14 @@ export function BillingPanel({
                     </div>
                   ) : (
                     <div>
-                      <span className="text-3xl font-extrabold text-slate-900">Custom</span>
-                      <p className="mt-0.5 text-[11px] font-medium text-slate-500">
-                        Tailored quote (starting ₹2,999/mo)
-                      </p>
+                      <span className="text-3xl font-extrabold text-slate-900">
+                        {plan.priceLabel ?? "Custom"}
+                      </span>
+                      {plan.priceSublabel && (
+                        <p className="mt-0.5 text-[11px] font-medium text-slate-500">
+                          {plan.priceSublabel}
+                        </p>
+                      )}
                     </div>
                   )}
                 </div>

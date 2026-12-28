@@ -323,7 +323,9 @@ export function RegisterForm({
                           active ? "text-indigo-100" : "text-slate-500"
                         }`}
                       >
-                        {p.monthlyPriceInr !== null ? `₹${p.monthlyPriceInr}/mo` : "Custom"}
+                        {p.monthlyPriceInr !== null
+                          ? `₹${p.monthlyPriceInr}/mo`
+                          : p.priceLabel ?? "Custom"}
                       </p>
                     </button>
                   );

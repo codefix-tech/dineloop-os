@@ -22,7 +22,8 @@ describe("Subscription plan access", () => {
 
   it("has expected INR pricing tiers", () => {
     expect(PLANS_BY_ID.RETENTION.monthlyPriceInr).toBe(499);
-    expect(PLANS_BY_ID.FULL_POS.monthlyPriceInr).toBe(1499);
+    expect(PLANS_BY_ID.FULL_POS.monthlyPriceInr).toBeNull();
+    expect(PLANS_BY_ID.FULL_POS.priceLabel).toBe("Coming Soon");
     expect(PLANS_BY_ID.CUSTOM.monthlyPriceInr).toBeNull();
   });
 });
