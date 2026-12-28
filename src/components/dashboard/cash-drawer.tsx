@@ -112,7 +112,7 @@ export function CashDrawer({
 
         <div className="rounded-2xl border border-slate-200 bg-white p-5">
           <p className="text-xs font-bold uppercase text-slate-500">UPI / Card Sales</p>
-          <p className="mt-2 text-2xl font-extrabold text-indigo-700">
+          <p className="mt-2 text-2xl font-extrabold text-emerald-900">
             {formatPaiseToInr(summary.upiSalesPaise + summary.cardSalesPaise)}
           </p>
         </div>
@@ -166,7 +166,7 @@ export function CashDrawer({
                 value={amountRupees}
                 onChange={(e) => setAmountRupees(e.target.value)}
                 placeholder="500"
-                className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-indigo-500"
+                className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-700"
               />
             </div>
             <div>
@@ -177,7 +177,7 @@ export function CashDrawer({
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
                 placeholder="Milk, Gas, Float"
-                className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-indigo-500"
+                className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-700"
               />
             </div>
           </div>
@@ -189,7 +189,7 @@ export function CashDrawer({
               value={note}
               onChange={(e) => setNote(e.target.value)}
               placeholder="Vendor name or reason"
-              className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-indigo-500"
+              className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-700"
             />
           </div>
 
@@ -202,7 +202,7 @@ export function CashDrawer({
           <button
             type="submit"
             disabled={submitting}
-            className="w-full rounded-xl bg-indigo-600 py-2.5 text-sm font-bold text-white hover:bg-indigo-700 disabled:opacity-60"
+            className="w-full rounded-xl bg-emerald-800 py-2.5 text-sm font-bold text-white hover:bg-emerald-900 disabled:opacity-60"
           >
             {submitting ? "Saving..." : "Record Entry"}
           </button>

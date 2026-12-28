@@ -12,9 +12,9 @@ import {
 } from "lucide-react";
 
 const MAGIC_DISCOUNTS = [
-  { label: "10% OFF", sub: "First QR Scan", color: "from-orange-500 to-amber-500" },
-  { label: "20% OFF", sub: "Birthday Treat", color: "from-rose-500 to-pink-500" },
-  { label: "15% OFF", sub: "30-Day Win-Back", color: "from-indigo-600 to-violet-600" },
+  { label: "10% OFF", sub: "First QR Scan", color: "from-amber-600 to-amber-500" },
+  { label: "20% OFF", sub: "Birthday Treat", color: "from-slate-800 to-slate-700" },
+  { label: "15% OFF", sub: "30-Day Win-Back", color: "from-emerald-900 to-emerald-800" },
   { label: "FREE DESSERT", sub: "Loyalty Magic", color: "from-emerald-500 to-teal-500" },
 ];
 
@@ -103,7 +103,7 @@ export function Hero3dPos() {
               style={{ animationDelay: "0s" }}
             />
             <Sparkles
-              className="animate-sparkle-pop absolute -right-4 top-1 h-5 w-5 text-indigo-500 drop-shadow-[0_0_8px_rgba(99,102,241,0.9)]"
+              className="animate-sparkle-pop absolute -right-4 top-1 h-5 w-5 text-emerald-700 drop-shadow-[0_0_8px_rgba(99,102,241,0.9)]"
               style={{ animationDelay: "0.6s" }}
             />
             <Sparkles
@@ -112,14 +112,14 @@ export function Hero3dPos() {
             />
 
             {/* 3D Top Hat Crown */}
-            <div className="relative h-12 w-14 rounded-t-2xl border border-indigo-400/50 bg-gradient-to-br from-indigo-500 via-violet-700 to-slate-950 shadow-[inset_-6px_-4px_14px_rgba(0,0,0,0.45),inset_4px_4px_10px_rgba(255,255,255,0.35),0_12px_24px_rgba(79,70,229,0.45)]">
+            <div className="relative h-12 w-14 rounded-t-2xl border border-emerald-600/50 bg-gradient-to-br from-emerald-700 via-emerald-700 to-slate-950 shadow-[inset_-6px_-4px_14px_rgba(0,0,0,0.45),inset_4px_4px_10px_rgba(255,255,255,0.35),0_12px_24px_rgba(79,70,229,0.45)]">
               {/* Glowing hatband */}
               <div className="absolute bottom-1 left-0 right-0 h-2.5 bg-gradient-to-r from-amber-400 via-orange-400 to-rose-400 shadow-[0_0_12px_rgba(251,146,60,0.7)]" />
               {/* Glossy highlight */}
               <div className="absolute left-2 top-2 h-6 w-2 rounded-full bg-white/30 blur-[1px]" />
             </div>
             {/* 3D Hat Brim */}
-            <div className="-mt-0.5 h-3.5 w-24 rounded-full border border-indigo-400/40 bg-gradient-to-r from-slate-900 via-indigo-800 to-slate-900 shadow-[0_10px_22px_rgba(15,23,42,0.4),inset_0_2px_4px_rgba(255,255,255,0.3)]" />
+            <div className="-mt-0.5 h-3.5 w-24 rounded-full border border-emerald-600/40 bg-gradient-to-r from-slate-900 via-emerald-900 to-slate-900 shadow-[0_10px_22px_rgba(15,23,42,0.4),inset_0_2px_4px_rgba(255,255,255,0.3)]" />
 
             {/* Animated Magic Wand */}
             <div className="animate-wand-wave absolute -right-7 bottom-2 flex items-center justify-center rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 p-1.5 text-white shadow-[0_0_18px_rgba(251,146,60,0.75)]">
@@ -149,8 +149,8 @@ export function Hero3dPos() {
 
           {/* 3D Glass KPI Tiles */}
           <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3">
-            <div className="col-span-2 rounded-2xl border border-white/90 bg-gradient-to-br from-indigo-50 to-white p-3.5 shadow-sm sm:col-span-1">
-              <p className="text-[11px] font-bold text-indigo-700">Today&apos;s Sales</p>
+            <div className="col-span-2 rounded-2xl border border-white/90 bg-gradient-to-br from-emerald-50 to-white p-3.5 shadow-sm sm:col-span-1">
+              <p className="text-[11px] font-bold text-emerald-900">Today&apos;s Sales</p>
               <p className="mt-1 text-xl font-extrabold text-slate-900">₹28,450</p>
               <p className="mt-0.5 flex items-center gap-1 text-[10px] font-bold text-emerald-600">
                 <TrendingUp className="h-3 w-3" /> +18%
@@ -176,7 +176,7 @@ export function Hero3dPos() {
           <div className="mt-4 rounded-2xl border border-white/80 bg-slate-50/80 p-3.5 sm:p-4">
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-slate-700">
               <span>Live Kitchen Display (KDS)</span>
-              <span className="text-indigo-600">5% GST Auto</span>
+              <span className="text-emerald-800">5% GST Auto</span>
             </div>
             <div className="mt-3 space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 rounded-xl border border-white/90 bg-white/85 px-3 py-2 text-xs shadow-xs">
@@ -200,7 +200,7 @@ export function Hero3dPos() {
         {/* Floating 3D QR Object (Top Right) */}
         <div className="animate-float-slow absolute -right-4 top-6 hidden rounded-2xl border border-white/90 bg-white/92 p-3.5 shadow-[0_18px_40px_rgba(249,115,22,0.18)] sm:block">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-orange-500 to-amber-500 text-white shadow-md shadow-orange-500/30">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-amber-600 to-amber-500 text-white shadow-md shadow-orange-500/30">
               <QrCode className="h-5 w-5" />
             </div>
             <div>
@@ -218,7 +218,7 @@ export function Hero3dPos() {
             </div>
             <div>
               <p className="flex items-center gap-1 text-[11px] font-extrabold text-slate-900">
-                Auto Birthday CRM <Sparkles className="h-3 w-3 text-indigo-600" />
+                Auto Birthday CRM <Sparkles className="h-3 w-3 text-emerald-800" />
               </p>
               <p className="text-[10px] font-semibold text-emerald-700">+42% Repeat Walk-Ins</p>
             </div>

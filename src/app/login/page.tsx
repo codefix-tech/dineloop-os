@@ -37,18 +37,18 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-gradient-to-br from-indigo-50 via-white to-orange-50 px-6">
-      <div className="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-8 shadow-xl shadow-indigo-900/5">
+    <main className="flex min-h-screen items-center justify-center bg-gradient-to-br from-slate-50 via-white to-emerald-50/40 px-6">
+      <div className="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-8 shadow-xl shadow-slate-900/5">
         <Link
           href="/"
-          className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-indigo-600"
+          className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-emerald-800"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           Back to Home
         </Link>
 
         <div className="mt-5 flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-900 to-emerald-800 text-white">
             <UtensilsCrossed className="h-5 w-5" />
           </div>
           <div>
@@ -66,7 +66,7 @@ export default function LoginPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="owner@brewhouse.in"
-              className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:border-indigo-500"
+              className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:border-emerald-700"
             />
           </div>
           <div>
@@ -77,7 +77,7 @@ export default function LoginPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
-              className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:border-indigo-500"
+              className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:border-emerald-700"
             />
           </div>
           {error && (
@@ -88,7 +88,7 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-xl bg-indigo-600 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-indigo-700 disabled:opacity-60"
+            className="w-full rounded-xl bg-emerald-800 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-900 disabled:opacity-60"
           >
             {loading ? "Signing in..." : "Sign In to POS"}
           </button>
@@ -96,7 +96,7 @@ export default function LoginPage() {
 
         <p className="mt-5 text-center text-xs text-slate-500">
           New restaurant or cafe?{" "}
-          <Link href="/register" className="font-bold text-indigo-600 hover:underline">
+          <Link href="/register" className="font-bold text-emerald-800 hover:underline">
             Register your outlet
           </Link>
         </p>

@@ -21,8 +21,8 @@ export default async function DashboardMenuPage() {
   return (
     <main className="mx-auto max-w-6xl space-y-6 px-6 py-8">
       <div>
-        <h1 className="text-2xl font-bold text-stone-900">Digital Menu</h1>
-        <p className="text-sm text-stone-500">
+        <h1 className="text-2xl font-bold text-slate-900">Digital Menu</h1>
+        <p className="text-sm text-slate-500">
           Add dishes or toggle availability in real time on your QR menu.
         </p>
       </div>

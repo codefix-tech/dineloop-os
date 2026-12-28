@@ -1,5 +1,13 @@
 @import "tailwindcss";
 
+:root {
+  --brand-primary: #064e3b;
+  --brand-primary-hover: #065f46;
+  --brand-accent: #d97706;
+  --brand-surface: #f8fafc;
+  --brand-ink: #0f172a;
+}
+
 @keyframes floatSlow {
   0%, 100% {
     transform: translateY(0px) translateZ(56px);

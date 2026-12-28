@@ -80,10 +80,10 @@ export function OptInCard({ restaurantSlug, restaurantName, tableToken }: OptInC
         </p>
         <div className="mt-4 flex items-center justify-between rounded-xl border border-dashed border-emerald-400 bg-white px-4 py-3">
           <div>
-            <p className="text-xs font-medium uppercase tracking-wider text-stone-500">
+            <p className="text-xs font-medium uppercase tracking-wider text-slate-500">
               {coupon.discountLabel}
             </p>
-            <p className="font-mono text-xl font-bold tracking-wider text-stone-900">
+            <p className="font-mono text-xl font-bold tracking-wider text-slate-900">
               {coupon.code}
             </p>
           </div>
@@ -101,56 +101,56 @@ export function OptInCard({ restaurantSlug, restaurantName, tableToken }: OptInC
         <Gift className="h-5 w-5 text-amber-600" />
         <h2 className="text-base font-bold">Unlock 10% OFF + Birthday Treats</h2>
       </div>
-      <p className="mt-1 text-xs text-stone-600">
+      <p className="mt-1 text-xs text-slate-600">
         Enter your WhatsApp number to get an instant welcome coupon and a free surprise on your birthday.
       </p>
 
       <form onSubmit={handleSubmit} className="mt-4 space-y-3">
         <div>
-          <label className="block text-xs font-medium text-stone-700">Your Name</label>
+          <label className="block text-xs font-medium text-slate-700">Your Name</label>
           <input
             type="text"
             required
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="e.g. Aarav"
-            className="mt-1 w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm outline-none focus:border-amber-500"
+            className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-amber-500"
           />
         </div>
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div>
-            <label className="block text-xs font-medium text-stone-700">WhatsApp Number</label>
+            <label className="block text-xs font-medium text-slate-700">WhatsApp Number</label>
             <input
               type="tel"
               required
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               placeholder="9876543210"
-              className="mt-1 w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm outline-none focus:border-amber-500"
+              className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-amber-500"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-stone-700">
-              Birthday <span className="text-stone-400">(for free treat)</span>
+            <label className="block text-xs font-medium text-slate-700">
+              Birthday <span className="text-slate-400">(for free treat)</span>
             </label>
             <input
               type="date"
               value={dob}
               onChange={(e) => setDob(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm outline-none focus:border-amber-500"
+              className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-amber-500"
             />
           </div>
         </div>
 
-        <label className="flex items-start gap-2 text-xs text-stone-600">
+        <label className="flex items-start gap-2 text-xs text-slate-600">
           <input
             type="checkbox"
             checked={optedIn}
             onChange={(e) => setOptedIn(e.target.checked)}
             required
-            className="mt-0.5 rounded border-stone-300 text-amber-600 focus:ring-amber-500"
+            className="mt-0.5 rounded border-slate-300 text-amber-600 focus:ring-amber-500"
           />
           <span>I agree to receive offers and birthday wishes on WhatsApp from {restaurantName}.</span>
         </label>
@@ -164,7 +164,7 @@ export function OptInCard({ restaurantSlug, restaurantName, tableToken }: OptInC
         <button
           type="submit"
           disabled={loading}
-          className="flex w-full items-center justify-center gap-2 rounded-xl bg-stone-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-stone-800 disabled:opacity-60"
+          className="flex w-full items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800 disabled:opacity-60"
         >
           <Sparkles className="h-4 w-4 text-amber-400" />
           {loading ? "Unlocking..." : "Claim Welcome Coupon"}

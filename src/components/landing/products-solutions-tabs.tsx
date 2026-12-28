@@ -31,7 +31,7 @@ const PRODUCT_ITEMS = [
     title: "Master POS Terminal",
     desc: "Fast 2-column counter billing for Dine-In, Takeaway & Delivery with visual floor plans, 5% GST, and UPI/Cash/Card settlement.",
     icon: MonitorSmartphone,
-    gradient: "from-indigo-600 to-violet-600",
+    gradient: "from-emerald-900 to-emerald-800",
     href: "/dashboard/pos",
     cta: "Open POS Billing",
   },
@@ -39,7 +39,7 @@ const PRODUCT_ITEMS = [
     title: "Kitchen Display (KDS)",
     desc: "Real-time KOT tickets with live prep timers, color-coded delay alerts, and one-tap status updates.",
     icon: ChefHat,
-    gradient: "from-orange-500 to-amber-500",
+    gradient: "from-amber-600 to-amber-500",
     href: "/dashboard/orders",
     cta: "Open Kitchen Board",
   },
@@ -55,7 +55,7 @@ const PRODUCT_ITEMS = [
     title: "WhatsApp CRM & Loyalty",
     desc: "Capture guest birthdays & phone numbers at the table; auto-dispatch welcome, birthday, and win-back coupons.",
     icon: MessageSquareHeart,
-    gradient: "from-rose-500 to-pink-500",
+    gradient: "from-slate-800 to-slate-700",
     href: "/dashboard/campaigns",
     cta: "View Campaigns",
   },
@@ -63,7 +63,7 @@ const PRODUCT_ITEMS = [
     title: "Hinglish AI Menu Assistant",
     desc: "Grounded AI Q&A helper so guests can ask for veg, cold brew, or low-sugar options in English or Hinglish.",
     icon: Bot,
-    gradient: "from-violet-600 to-fuchsia-600",
+    gradient: "from-emerald-900 to-emerald-800",
     href: "/r/brew-house-cafe",
     cta: "Test Menu AI",
   },
@@ -71,7 +71,7 @@ const PRODUCT_ITEMS = [
     title: "Sales & GST Reports",
     desc: "Track gross revenue, GST collected, UPI/Cash/Card tender splits, and top-selling dishes in real time.",
     icon: BarChart3,
-    gradient: "from-sky-500 to-blue-600",
+    gradient: "from-emerald-800 to-emerald-700",
     href: "/dashboard/reports",
     cta: "Open Reports",
   },
@@ -82,7 +82,7 @@ const SOLUTION_ITEMS = [
     title: "Cafés & Bakeries",
     desc: "Speed up counter coffee orders, print table tent QRs, and bring weekday regulars back with automated birthday treats.",
     icon: Coffee,
-    gradient: "from-orange-500 to-amber-500",
+    gradient: "from-amber-600 to-amber-500",
     href: "/r/brew-house-cafe",
     cta: "Preview Cafe Flow",
   },
@@ -90,7 +90,7 @@ const SOLUTION_ITEMS = [
     title: "Fine Dine Restaurants",
     desc: "Visual table floor plan showing Vacant vs. Occupied tables, shared multi-guest table sessions, and KOT prep timers.",
     icon: UtensilsCrossed,
-    gradient: "from-indigo-600 to-violet-600",
+    gradient: "from-emerald-900 to-emerald-800",
     href: "/dashboard/pos",
     cta: "Open Floor Plan",
   },
@@ -106,7 +106,7 @@ const SOLUTION_ITEMS = [
     title: "Cloud Kitchens",
     desc: "Centralized kitchen ticket board with elapsed minute alerts and live dish availability toggles across your menu.",
     icon: Flame,
-    gradient: "from-rose-500 to-pink-500",
+    gradient: "from-slate-800 to-slate-700",
     href: "/dashboard/orders",
     cta: "Open KDS Queue",
   },
@@ -114,7 +114,7 @@ const SOLUTION_ITEMS = [
     title: "Multi-Outlet & Teams",
     desc: "Role-based Owner, Manager, and Staff logins with strict restaurant isolation and team management.",
     icon: Building2,
-    gradient: "from-sky-500 to-blue-600",
+    gradient: "from-emerald-800 to-emerald-700",
     href: "/dashboard/settings",
     cta: "Manage Team",
   },
@@ -142,14 +142,14 @@ export function ProductsSolutionsTabs() {
           <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
             Now Live:
           </span>
-          <span className="text-sm font-extrabold text-indigo-700 transition-all">
+          <span className="text-sm font-extrabold text-emerald-900 transition-all">
             {MIDDLE_HIGHLIGHTS[hlIndex]}
           </span>
         </div>
 
         <div className="flex flex-col items-center justify-between gap-4 sm:flex-row">
           <div>
-            <span className="text-xs font-bold uppercase tracking-widest text-indigo-600">
+            <span className="text-xs font-bold uppercase tracking-widest text-emerald-800">
               Products &amp; Solutions
             </span>
             <h2 className="mt-1 text-3xl font-extrabold tracking-tight text-slate-900">
@@ -165,7 +165,7 @@ export function ProductsSolutionsTabs() {
               onClick={() => setTab("products")}
               className={`rounded-xl px-5 py-2 text-xs font-extrabold transition ${
                 tab === "products"
-                  ? "bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-sm"
+                  ? "bg-gradient-to-r from-emerald-900 to-emerald-800 text-white shadow-sm"
                   : "text-slate-600 hover:text-slate-900"
               }`}
             >
@@ -176,7 +176,7 @@ export function ProductsSolutionsTabs() {
               onClick={() => setTab("solutions")}
               className={`rounded-xl px-5 py-2 text-xs font-extrabold transition ${
                 tab === "solutions"
-                  ? "bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-sm"
+                  ? "bg-gradient-to-r from-amber-600 to-amber-500 text-white shadow-sm"
                   : "text-slate-600 hover:text-slate-900"
               }`}
             >
@@ -204,7 +204,7 @@ export function ProductsSolutionsTabs() {
                 </div>
                 <Link
                   href={item.href}
-                  className="mt-5 inline-flex items-center gap-1.5 text-xs font-extrabold text-indigo-600 transition group-hover:gap-2.5 hover:text-indigo-800"
+                  className="mt-5 inline-flex items-center gap-1.5 text-xs font-extrabold text-emerald-800 transition group-hover:gap-2.5 hover:text-emerald-900"
                 >
                   {item.cta}
                   <ArrowRight className="h-3.5 w-3.5" />

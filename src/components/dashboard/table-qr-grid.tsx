@@ -94,15 +94,15 @@ export function TableQrGrid({
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4 print:hidden">
         <div>
-          <h1 className="text-2xl font-bold text-stone-900">Tables &amp; QR Codes</h1>
-          <p className="text-sm text-stone-600">
+          <h1 className="text-2xl font-bold text-slate-900">Tables &amp; QR Codes</h1>
+          <p className="text-sm text-slate-600">
             Generate table QR codes and print table tents for <strong>{restaurantName}</strong>.
           </p>
         </div>
         <button
           type="button"
           onClick={() => window.print()}
-          className="inline-flex items-center gap-2 rounded-xl bg-stone-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-stone-800"
+          className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-800"
         >
           <Printer className="h-4 w-4" />
           Print Table Tents
@@ -111,7 +111,7 @@ export function TableQrGrid({
 
       <form
         onSubmit={handleCreateTable}
-        className="flex flex-wrap items-center gap-3 rounded-2xl border border-stone-200 bg-white p-4 shadow-xs print:hidden"
+        className="flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs print:hidden"
       >
         <input
           type="text"
@@ -119,7 +119,7 @@ export function TableQrGrid({
           value={newLabel}
           onChange={(e) => setNewLabel(e.target.value)}
           placeholder="New table name (e.g. Table 4 or Patio 1)"
-          className="min-w-[220px] flex-1 rounded-xl border border-stone-300 px-3 py-2 text-sm outline-none focus:border-amber-500"
+          className="min-w-[220px] flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-amber-500"
         />
         <button
           type="submit"
@@ -138,13 +138,13 @@ export function TableQrGrid({
           return (
             <div
               key={table.id}
-              className="relative flex flex-col items-center rounded-2xl border border-stone-200 bg-white p-6 text-center shadow-sm break-inside-avoid"
+              className="relative flex flex-col items-center rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-sm break-inside-avoid"
             >
               <button
                 type="button"
                 onClick={() => void handleDeleteTable(table.id)}
                 title="Remove table"
-                className="absolute right-3 top-3 rounded-lg p-1.5 text-stone-400 hover:bg-red-50 hover:text-red-600 print:hidden"
+                className="absolute right-3 top-3 rounded-lg p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600 print:hidden"
               >
                 <Trash2 className="h-4 w-4" />
               </button>
@@ -152,17 +152,17 @@ export function TableQrGrid({
               <p className="text-xs font-bold uppercase tracking-widest text-amber-700">
                 {restaurantName}
               </p>
-              <h2 className="mt-1 text-lg font-bold text-stone-900">{table.label}</h2>
-              <p className="mt-1 text-xs text-stone-500">
+              <h2 className="mt-1 text-lg font-bold text-slate-900">{table.label}</h2>
+              <p className="mt-1 text-xs text-slate-500">
                 Scan to Order &amp; Unlock 10% OFF
               </p>
 
-              <div className="mt-4 flex h-48 w-48 items-center justify-center rounded-xl border border-stone-100 bg-stone-50 p-2">
+              <div className="mt-4 flex h-48 w-48 items-center justify-center rounded-xl border border-slate-100 bg-slate-50 p-2">
                 {dataUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={dataUrl} alt={`QR code for ${table.label}`} className="h-44 w-44" />
                 ) : (
-                  <QrCode className="h-10 w-10 animate-pulse text-stone-300" />
+                  <QrCode className="h-10 w-10 animate-pulse text-slate-300" />
                 )}
               </div>
 
@@ -170,7 +170,7 @@ export function TableQrGrid({
                 href={`/r/${restaurantSlug}?table=${table.qrToken}`}
                 target="_blank"
                 rel="noreferrer"
-                className="mt-3 font-mono text-[11px] text-stone-400 hover:text-amber-700 hover:underline"
+                className="mt-3 font-mono text-[11px] text-slate-400 hover:text-amber-700 hover:underline"
               >
                 /r/{restaurantSlug}?table={table.qrToken}
               </a>

@@ -230,13 +230,13 @@ export function MenuOrderClient({
   return (
     <div className="space-y-8">
       {tableOrders.length > 0 && (
-        <div className="rounded-2xl border border-indigo-200 bg-indigo-50/70 p-4">
+        <div className="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 text-indigo-900">
+            <div className="flex items-center gap-2 text-emerald-950">
               <Clock className="h-4 w-4" />
               <h2 className="text-sm font-bold">Active Table Orders</h2>
             </div>
-            <span className="text-sm font-bold text-indigo-900">
+            <span className="text-sm font-bold text-emerald-950">
               Bill: {formatPaiseToInr(runningTableBill)}
             </span>
           </div>
@@ -247,8 +247,8 @@ export function MenuOrderClient({
                 className="flex items-center justify-between rounded-xl bg-white px-3 py-2 text-xs shadow-2xs"
               >
                 <div>
-                  <span className="font-semibold text-stone-900">{order.guestName}: </span>
-                  <span className="text-stone-600">
+                  <span className="font-semibold text-slate-900">{order.guestName}: </span>
+                  <span className="text-slate-600">
                     {order.items.map((i) => `${i.quantity}x ${i.name}`).join(", ")}
                   </span>
                 </div>
@@ -258,7 +258,7 @@ export function MenuOrderClient({
                   </span>
                   <Link
                     href={`/track/${order.id}`}
-                    className="inline-flex items-center gap-0.5 rounded-full bg-indigo-50 px-2 py-0.5 font-semibold text-indigo-700 hover:bg-indigo-100"
+                    className="inline-flex items-center gap-0.5 rounded-full bg-emerald-50 px-2 py-0.5 font-semibold text-emerald-900 hover:bg-emerald-100"
                   >
                     Track
                     <ExternalLink className="h-2.5 w-2.5" />
@@ -269,11 +269,11 @@ export function MenuOrderClient({
           </div>
 
           {canPayOnline && runningTableBill > 0 && (
-            <div className="mt-3 border-t border-indigo-200/80 pt-3">
+            <div className="mt-3 border-t border-emerald-200/80 pt-3">
               <button
                 type="button"
                 onClick={() => setShowPayBox((v) => !v)}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 py-2.5 text-xs font-bold text-white hover:bg-indigo-700"
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-800 py-2.5 text-xs font-bold text-white hover:bg-emerald-900"
               >
                 <QrCode className="h-4 w-4" />
                 {showPayBox
@@ -299,12 +299,12 @@ export function MenuOrderClient({
                       <img
                         src={generatedQrUrl}
                         alt="Exact Amount UPI QR"
-                        className="h-44 w-44 rounded-lg border border-stone-200 p-1"
+                        className="h-44 w-44 rounded-lg border border-slate-200 p-1"
                       />
-                      <p className="mt-1.5 text-xs font-bold text-stone-900">
+                      <p className="mt-1.5 text-xs font-bold text-slate-900">
                         Scan to pay {formatPaiseToInr(runningTableBill)}
                       </p>
-                      {upiId && <p className="font-mono text-[11px] text-stone-500">{upiId}</p>}
+                      {upiId && <p className="font-mono text-[11px] text-slate-500">{upiId}</p>}
                     </div>
                   ) : (
                     paymentQrDataUrl && (
@@ -313,12 +313,12 @@ export function MenuOrderClient({
                         <img
                           src={paymentQrDataUrl}
                           alt={`${restaurantName} Payment QR`}
-                          className="max-h-56 w-auto rounded-lg border border-stone-200 object-contain p-1"
+                          className="max-h-56 w-auto rounded-lg border border-slate-200 object-contain p-1"
                         />
-                        <p className="mt-1.5 text-xs font-bold text-stone-900">
+                        <p className="mt-1.5 text-xs font-bold text-slate-900">
                           Scan &amp; pay {formatPaiseToInr(runningTableBill)}
                         </p>
-                        {upiId && <p className="font-mono text-[11px] text-stone-500">{upiId}</p>}
+                        {upiId && <p className="font-mono text-[11px] text-slate-500">{upiId}</p>}
                       </div>
                     )
                   )}
@@ -352,11 +352,11 @@ export function MenuOrderClient({
       )}
 
       {categories.size === 0 ? (
-        <p className="text-center text-sm text-stone-500">Menu items coming soon.</p>
+        <p className="text-center text-sm text-slate-500">Menu items coming soon.</p>
       ) : (
         Array.from(categories.entries()).map(([category, catItems]) => (
           <div key={category}>
-            <h2 className="mb-3 text-sm font-bold uppercase tracking-wider text-stone-500">
+            <h2 className="mb-3 text-sm font-bold uppercase tracking-wider text-slate-500">
               {category}
             </h2>
             <div className="space-y-3">
@@ -365,7 +365,7 @@ export function MenuOrderClient({
                 return (
                   <div
                     key={item.id}
-                    className="flex items-center justify-between gap-4 rounded-xl border border-stone-200 bg-white p-4 shadow-xs"
+                    className="flex items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-xs"
                   >
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2">
@@ -381,12 +381,12 @@ export function MenuOrderClient({
                             }`}
                           />
                         </span>
-                        <h3 className="font-semibold text-stone-900">{item.name}</h3>
+                        <h3 className="font-semibold text-slate-900">{item.name}</h3>
                       </div>
                       {item.description && (
-                        <p className="mt-1 text-xs text-stone-500">{item.description}</p>
+                        <p className="mt-1 text-xs text-slate-500">{item.description}</p>
                       )}
-                      <p className="mt-1.5 text-sm font-bold text-stone-900">
+                      <p className="mt-1.5 text-sm font-bold text-slate-900">
                         {formatPaiseToInr(item.pricePaise)}
                       </p>
                     </div>
@@ -397,13 +397,13 @@ export function MenuOrderClient({
                           <button
                             type="button"
                             onClick={() => updateQty(item.id, 1)}
-                            className="inline-flex items-center gap-1 rounded-xl border border-stone-300 bg-stone-50 px-3 py-1.5 text-xs font-semibold text-stone-900 hover:bg-stone-100"
+                            className="inline-flex items-center gap-1 rounded-xl border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-900 hover:bg-slate-100"
                           >
                             <Plus className="h-3.5 w-3.5" />
                             Add
                           </button>
                         ) : (
-                          <div className="inline-flex items-center gap-2 rounded-xl bg-stone-900 px-2 py-1 text-white">
+                          <div className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-2 py-1 text-white">
                             <button
                               type="button"
                               onClick={() => updateQty(item.id, -1)}
@@ -434,28 +434,28 @@ export function MenuOrderClient({
       {orderingEnabled && totalCount > 0 && (
         <form
           onSubmit={handlePlaceOrder}
-          className="sticky bottom-4 rounded-2xl border border-stone-300 bg-white p-4 shadow-lg"
+          className="sticky bottom-4 rounded-2xl border border-slate-300 bg-white p-4 shadow-lg"
         >
-          <div className="flex items-center justify-between border-b border-stone-100 pb-3">
-            <div className="flex items-center gap-2 font-bold text-stone-900">
+          <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div className="flex items-center gap-2 font-bold text-slate-900">
               <ShoppingBag className="h-4 w-4 text-amber-600" />
               <span>
                 {totalCount} {totalCount === 1 ? "Item" : "Items"}
               </span>
             </div>
-            <span className="text-base font-bold text-stone-900">
+            <span className="text-base font-bold text-slate-900">
               {formatPaiseToInr(cartTotalPaise)}
             </span>
           </div>
 
-          <div className="mt-3 grid grid-cols-2 gap-1.5 rounded-xl bg-stone-100 p-1">
+          <div className="mt-3 grid grid-cols-2 gap-1.5 rounded-xl bg-slate-100 p-1">
             <button
               type="button"
               onClick={() => setOrderType("DINE_IN")}
               className={`flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-bold transition ${
                 orderType === "DINE_IN"
-                  ? "bg-stone-900 text-white"
-                  : "text-stone-600 hover:text-stone-900"
+                  ? "bg-slate-900 text-white"
+                  : "text-slate-600 hover:text-slate-900"
               }`}
             >
               <UtensilsCrossed className="h-3.5 w-3.5" />
@@ -466,8 +466,8 @@ export function MenuOrderClient({
               onClick={() => setOrderType("DELIVERY")}
               className={`flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-bold transition ${
                 orderType === "DELIVERY"
-                  ? "bg-indigo-600 text-white"
-                  : "text-stone-600 hover:text-stone-900"
+                  ? "bg-emerald-800 text-white"
+                  : "text-slate-600 hover:text-slate-900"
               }`}
             >
               <Bike className="h-3.5 w-3.5" />
@@ -482,14 +482,14 @@ export function MenuOrderClient({
               value={guestName}
               onChange={(e) => setGuestName(e.target.value)}
               placeholder="Your name (e.g. Aarav)"
-              className="rounded-xl border border-stone-300 px-3 py-2 text-xs outline-none focus:border-amber-500"
+              className="rounded-xl border border-slate-300 px-3 py-2 text-xs outline-none focus:border-amber-500"
             />
             <input
               type="text"
               value={couponCode}
               onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
               placeholder="Coupon code (optional)"
-              className="rounded-xl border border-stone-300 px-3 py-2 font-mono text-xs uppercase outline-none focus:border-amber-500"
+              className="rounded-xl border border-slate-300 px-3 py-2 font-mono text-xs uppercase outline-none focus:border-amber-500"
             />
           </div>
 
@@ -501,7 +501,7 @@ export function MenuOrderClient({
                 value={customerPhone}
                 onChange={(e) => setCustomerPhone(e.target.value)}
                 placeholder="10-digit mobile number for delivery updates"
-                className="w-full rounded-xl border border-indigo-200 bg-indigo-50/40 px-3 py-2 text-xs outline-none focus:border-indigo-500"
+                className="w-full rounded-xl border border-emerald-200 bg-emerald-50/40 px-3 py-2 text-xs outline-none focus:border-emerald-700"
               />
               <input
                 type="text"
@@ -509,7 +509,7 @@ export function MenuOrderClient({
                 value={deliveryAddress}
                 onChange={(e) => setDeliveryAddress(e.target.value)}
                 placeholder="Full delivery address (flat, street, landmark)"
-                className="w-full rounded-xl border border-indigo-200 bg-indigo-50/40 px-3 py-2 text-xs outline-none focus:border-indigo-500"
+                className="w-full rounded-xl border border-emerald-200 bg-emerald-50/40 px-3 py-2 text-xs outline-none focus:border-emerald-700"
               />
             </div>
           )}
@@ -518,7 +518,7 @@ export function MenuOrderClient({
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             placeholder="Cooking notes (e.g. less sugar, extra hot)"
-            className="mt-2 w-full rounded-xl border border-stone-300 px-3 py-2 text-xs outline-none focus:border-amber-500"
+            className="mt-2 w-full rounded-xl border border-slate-300 px-3 py-2 text-xs outline-none focus:border-amber-500"
           />
 
           {error && (
@@ -530,7 +530,7 @@ export function MenuOrderClient({
           <button
             type="submit"
             disabled={submitting}
-            className="mt-3 w-full rounded-xl bg-stone-900 py-2.5 text-sm font-semibold text-white hover:bg-stone-800 disabled:opacity-60"
+            className="mt-3 w-full rounded-xl bg-slate-900 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-60"
           >
             {submitting ? "Sending to Kitchen..." : `Place Order (${formatPaiseToInr(cartTotalPaise)})`}
           </button>

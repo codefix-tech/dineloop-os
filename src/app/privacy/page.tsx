@@ -10,7 +10,7 @@ export default function PrivacyPage() {
     <main className="mx-auto max-w-3xl px-6 py-14 text-slate-800">
       <Link
         href="/"
-        className="inline-flex items-center gap-1.5 text-xs font-bold text-indigo-600 hover:underline"
+        className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-800 hover:underline"
       >
         <ArrowLeft className="h-3.5 w-3.5" />
         Back to Home

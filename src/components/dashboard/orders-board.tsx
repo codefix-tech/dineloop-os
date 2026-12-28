@@ -237,8 +237,8 @@ export function OrdersBoard({
     <div className="space-y-8">
       <div className="flex flex-wrap items-center justify-between gap-4 print:hidden">
         <div>
-          <h1 className="text-2xl font-bold text-stone-900">Kitchen Display (KDS) &amp; Table Bills</h1>
-          <p className="text-sm text-stone-500">
+          <h1 className="text-2xl font-bold text-slate-900">Kitchen Display (KDS) &amp; Table Bills</h1>
+          <p className="text-sm text-slate-500">
             Live prep timers, kitchen tickets, and multi-mode table bill settlement.
           </p>
         </div>
@@ -246,7 +246,7 @@ export function OrdersBoard({
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-stone-300 bg-white px-3.5 py-2 text-xs font-semibold text-stone-700 hover:bg-stone-100"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100"
           >
             <Printer className="h-3.5 w-3.5" />
             Print KOTs
@@ -254,7 +254,7 @@ export function OrdersBoard({
           <button
             type="button"
             onClick={() => void refresh()}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-stone-300 bg-white px-3.5 py-2 text-xs font-semibold text-stone-700 hover:bg-stone-100"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`} />
             Refresh
@@ -264,7 +264,7 @@ export function OrdersBoard({
 
       {sessions.length > 0 && (
         <section className="space-y-3 print:hidden">
-          <h2 className="text-xs font-bold uppercase tracking-wider text-stone-500">
+          <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500">
             Open Table Bills ({sessions.length})
           </h2>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -274,11 +274,11 @@ export function OrdersBoard({
               return (
                 <div
                   key={s.id}
-                  className="flex flex-col justify-between gap-3 rounded-2xl border border-stone-200 bg-white p-4 shadow-xs"
+                  className="flex flex-col justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs"
                 >
                   <div className="flex items-center justify-between">
-                    <p className="font-bold text-stone-900">{s.table?.label ?? "Walk-In"}</p>
-                    <p className="text-sm font-bold text-stone-900">{formatPaiseToInr(bill)}</p>
+                    <p className="font-bold text-slate-900">{s.table?.label ?? "Walk-In"}</p>
+                    <p className="text-sm font-bold text-slate-900">{formatPaiseToInr(bill)}</p>
                   </div>
                   <div className="flex items-center gap-2">
                     <select
@@ -289,7 +289,7 @@ export function OrdersBoard({
                           [s.id]: e.target.value as "UPI" | "CASH" | "CARD",
                         }))
                       }
-                      className="rounded-xl border border-stone-300 bg-stone-50 px-2.5 py-1.5 text-xs font-semibold text-stone-700 outline-none"
+                      className="rounded-xl border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-xs font-semibold text-slate-700 outline-none"
                     >
                       <option value="UPI">UPI</option>
                       <option value="CASH">Cash</option>
@@ -306,13 +306,13 @@ export function OrdersBoard({
                   </div>
 
                   {tables.length > 1 && (
-                    <div className="flex items-center gap-1.5 border-t border-stone-100 pt-2">
+                    <div className="flex items-center gap-1.5 border-t border-slate-100 pt-2">
                       <select
                         value={shiftTarget[s.id] ?? ""}
                         onChange={(e) =>
                           setShiftTarget((prev) => ({ ...prev, [s.id]: e.target.value }))
                         }
-                        className="flex-1 rounded-lg border border-stone-200 bg-stone-50 px-2 py-1 text-[11px] font-medium text-stone-700 outline-none"
+                        className="flex-1 rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] font-medium text-slate-700 outline-none"
                       >
                         <option value="">Shift / merge table...</option>
                         {tables
@@ -327,7 +327,7 @@ export function OrdersBoard({
                         type="button"
                         disabled={!shiftTarget[s.id]}
                         onClick={() => void shiftTableSession(s.id)}
-                        className="inline-flex items-center gap-1 rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-[11px] font-bold text-indigo-700 hover:bg-indigo-100 disabled:opacity-40"
+                        className="inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-900 hover:bg-emerald-100 disabled:opacity-40"
                       >
                         <ArrowRightLeft className="h-3 w-3" />
                         Shift
@@ -342,12 +342,12 @@ export function OrdersBoard({
       )}
 
       <section className="space-y-3">
-        <h2 className="text-xs font-bold uppercase tracking-wider text-stone-500">
+        <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500">
           Kitchen Order Tickets ({orders.length})
         </h2>
         {orders.length === 0 ? (
-          <div className="rounded-2xl border border-stone-200 bg-white p-10 text-center text-sm text-stone-500">
-            <ChefHat className="mx-auto h-8 w-8 text-stone-300" />
+          <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center text-sm text-slate-500">
+            <ChefHat className="mx-auto h-8 w-8 text-slate-300" />
             <p className="mt-2">No active kitchen orders right now.</p>
           </div>
         ) : (
@@ -358,7 +358,7 @@ export function OrdersBoard({
               const mins = getElapsedMinutes(order.createdAt, nowMs);
               const timerColor =
                 order.status === "SERVED" || order.status === "DELIVERED"
-                  ? "bg-stone-100 text-stone-600"
+                  ? "bg-slate-100 text-slate-600"
                   : mins >= 15
                     ? "bg-red-100 text-red-700"
                     : mins >= 10
@@ -372,13 +372,13 @@ export function OrdersBoard({
               return (
                 <div
                   key={order.id}
-                  className="flex flex-col justify-between rounded-2xl border border-stone-200 bg-white p-5 shadow-xs break-inside-avoid"
+                  className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-xs break-inside-avoid"
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2">
                       <span
                         className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold text-white ${
-                          isDelivery ? "bg-indigo-600" : "bg-stone-900"
+                          isDelivery ? "bg-emerald-800" : "bg-slate-900"
                         }`}
                       >
                         {isDelivery && <Bike className="h-3 w-3" />}
@@ -397,9 +397,9 @@ export function OrdersBoard({
                           order.status === "SERVED" || order.status === "DELIVERED"
                             ? "bg-emerald-50 text-emerald-700"
                             : order.status === "OUT_FOR_DELIVERY"
-                              ? "bg-sky-50 text-sky-700"
+                              ? "bg-emerald-50 text-emerald-700"
                               : order.status === "READY"
-                                ? "bg-indigo-50 text-indigo-700"
+                                ? "bg-emerald-50 text-emerald-900"
                                 : "bg-amber-50 text-amber-800"
                         }`}
                       >
@@ -407,18 +407,18 @@ export function OrdersBoard({
                       </span>
                     </div>
 
-                    <p className="mt-2.5 text-sm font-semibold text-stone-900">
+                    <p className="mt-2.5 text-sm font-semibold text-slate-900">
                       Guest: {order.guestName}
                     </p>
 
                     {isDelivery && order.deliveryAddress && (
-                      <p className="mt-1 flex items-start gap-1 text-xs text-stone-600">
-                        <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-indigo-500" />
+                      <p className="mt-1 flex items-start gap-1 text-xs text-slate-600">
+                        <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-700" />
                         <span>{order.deliveryAddress}</span>
                       </p>
                     )}
 
-                    <ul className="mt-3 space-y-1 border-t border-stone-100 pt-3 text-sm text-stone-700">
+                    <ul className="mt-3 space-y-1 border-t border-slate-100 pt-3 text-sm text-slate-700">
                       {order.items.map((item) => (
                         <li key={item.id} className="flex justify-between">
                           <span>
@@ -429,7 +429,7 @@ export function OrdersBoard({
                     </ul>
 
                     {order.notes && (
-                      <p className="mt-2 rounded-lg bg-stone-50 px-2.5 py-1.5 text-xs text-stone-600">
+                      <p className="mt-2 rounded-lg bg-slate-50 px-2.5 py-1.5 text-xs text-slate-600">
                         Note: {order.notes}
                       </p>
                     )}
@@ -440,15 +440,15 @@ export function OrdersBoard({
                     )}
 
                     {isDelivery && order.status !== "DELIVERED" && order.status !== "CANCELLED" && (
-                      <div className="mt-3 space-y-1.5 rounded-xl border border-indigo-100 bg-indigo-50/50 p-2.5 print:hidden">
+                      <div className="mt-3 space-y-1.5 rounded-xl border border-emerald-100 bg-emerald-50/50 p-2.5 print:hidden">
                         <div className="flex items-center justify-between">
-                          <p className="text-[10px] font-bold uppercase tracking-wider text-indigo-800">
+                          <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-900">
                             Assign Rider
                           </p>
                           <button
                             type="button"
                             onClick={() => setShowAddRider((v) => !v)}
-                            className="inline-flex items-center gap-0.5 text-[10px] font-bold text-indigo-700 hover:underline"
+                            className="inline-flex items-center gap-0.5 text-[10px] font-bold text-emerald-900 hover:underline"
                           >
                             <UserPlus className="h-3 w-3" />
                             Save Rider
@@ -475,7 +475,7 @@ export function OrdersBoard({
                             />
                             <button
                               type="submit"
-                              className="col-span-2 rounded bg-indigo-600 py-1 text-[10px] font-bold text-white"
+                              className="col-span-2 rounded bg-emerald-800 py-1 text-[10px] font-bold text-white"
                             >
                               Add to Dropdown
                             </button>
@@ -494,7 +494,7 @@ export function OrdersBoard({
                                 }));
                               }
                             }}
-                            className="w-full rounded-lg border border-indigo-200 bg-white px-2 py-1 text-[11px] font-medium text-slate-700 outline-none"
+                            className="w-full rounded-lg border border-emerald-200 bg-white px-2 py-1 text-[11px] font-medium text-slate-700 outline-none"
                           >
                             <option value="">Pick saved delivery rider...</option>
                             {riders.map((r) => (
@@ -516,7 +516,7 @@ export function OrdersBoard({
                               }))
                             }
                             placeholder="Rider name"
-                            className="rounded-lg border border-indigo-200 bg-white px-2 py-1 text-[11px] outline-none"
+                            className="rounded-lg border border-emerald-200 bg-white px-2 py-1 text-[11px] outline-none"
                           />
                           <input
                             type="tel"
@@ -528,14 +528,14 @@ export function OrdersBoard({
                               }))
                             }
                             placeholder="Rider phone"
-                            className="rounded-lg border border-indigo-200 bg-white px-2 py-1 text-[11px] outline-none"
+                            className="rounded-lg border border-emerald-200 bg-white px-2 py-1 text-[11px] outline-none"
                           />
                         </div>
                         <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
                           <button
                             type="button"
                             onClick={() => void saveRiderInfo(order.id)}
-                            className="text-[11px] font-semibold text-indigo-700 hover:underline"
+                            className="text-[11px] font-semibold text-emerald-900 hover:underline"
                           >
                             Save Rider
                           </button>
@@ -543,7 +543,7 @@ export function OrdersBoard({
                             <button
                               type="button"
                               onClick={() => copyTrackingLink(order.id, "rider")}
-                              className="inline-flex items-center gap-1 text-[11px] font-semibold text-sky-700 hover:text-sky-900"
+                              className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 hover:text-emerald-900"
                               title="Send this GPS link to the rider's phone"
                             >
                               {copiedId === `rider-${order.id}` ? (
@@ -556,7 +556,7 @@ export function OrdersBoard({
                             <button
                               type="button"
                               onClick={() => copyTrackingLink(order.id, "track")}
-                              className="inline-flex items-center gap-1 text-[11px] font-semibold text-stone-700 hover:text-stone-900"
+                              className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-700 hover:text-slate-900"
                             >
                               {copiedId === `track-${order.id}` ? (
                                 <Check className="h-3 w-3 text-emerald-600" />
@@ -569,7 +569,7 @@ export function OrdersBoard({
                               href={`/track/${order.id}`}
                               target="_blank"
                               rel="noreferrer"
-                              className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-indigo-700 hover:underline"
+                              className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-emerald-900 hover:underline"
                             >
                               Track
                               <ExternalLink className="h-3 w-3" />
@@ -580,15 +580,15 @@ export function OrdersBoard({
                     )}
                   </div>
 
-                  <div className="mt-4 flex items-center justify-between border-t border-stone-100 pt-3">
-                    <span className="font-bold text-stone-900">
+                  <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3">
+                    <span className="font-bold text-slate-900">
                       {formatPaiseToInr(order.totalPaise)}
                     </span>
                     {action && (
                       <button
                         type="button"
                         onClick={() => void updateStatus(order.id, action.next)}
-                        className="rounded-xl bg-stone-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-stone-800 print:hidden"
+                        className="rounded-xl bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800 print:hidden"
                       >
                         {action.label}
                       </button>

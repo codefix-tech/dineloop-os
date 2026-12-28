@@ -221,7 +221,7 @@ export function OrderTracker({ initialOrder }: { initialOrder: TrackedOrder }) {
   const remainingMinutes = Math.max(1, etaMinutesTotal - elapsedMinutes);
 
   return (
-    <main className="min-h-screen bg-gradient-to-b from-slate-50 via-white to-indigo-50/40 px-4 py-6">
+    <main className="min-h-screen bg-gradient-to-b from-slate-50 via-white to-emerald-50/40 px-4 py-6">
       <div className="mx-auto max-w-md space-y-4">
         <div className="flex items-center justify-between">
           <Link
@@ -248,7 +248,7 @@ export function OrderTracker({ initialOrder }: { initialOrder: TrackedOrder }) {
               ? "bg-gradient-to-br from-rose-600 to-red-700"
               : order.status === "DELIVERED" || order.status === "SERVED"
                 ? "bg-gradient-to-br from-emerald-600 to-teal-700"
-                : "bg-gradient-to-br from-indigo-600 via-violet-600 to-indigo-700"
+                : "bg-gradient-to-br from-emerald-800 via-emerald-600 to-emerald-900"
           }`}
         >
           <div className="flex items-start justify-between gap-3">
@@ -298,7 +298,7 @@ export function OrderTracker({ initialOrder }: { initialOrder: TrackedOrder }) {
           order.riderLat !== undefined &&
           order.riderLng !== null &&
           order.riderLng !== undefined && (
-            <section className="overflow-hidden rounded-2xl border border-sky-200 bg-white shadow-xs">
+            <section className="overflow-hidden rounded-2xl border border-emerald-200 bg-white shadow-xs">
               <div className="flex items-center justify-between border-b border-slate-100 px-4 py-2.5">
                 <div className="flex items-center gap-2 text-xs font-bold text-slate-900">
                   <span className="inline-flex h-2 w-2 animate-pulse rounded-full bg-emerald-500" />
@@ -308,7 +308,7 @@ export function OrderTracker({ initialOrder }: { initialOrder: TrackedOrder }) {
                   href={`https://www.google.com/maps/search/?api=1&query=${order.riderLat},${order.riderLng}`}
                   target="_blank"
                   rel="noreferrer"
-                  className="text-[11px] font-bold text-indigo-600 hover:underline"
+                  className="text-[11px] font-bold text-emerald-800 hover:underline"
                 >
                   Open Maps
                 </a>
@@ -376,7 +376,7 @@ export function OrderTracker({ initialOrder }: { initialOrder: TrackedOrder }) {
                         isDone
                           ? "border-emerald-600 bg-emerald-600 text-white"
                           : isCurrent
-                            ? "border-indigo-600 bg-indigo-50 text-indigo-600 ring-4 ring-indigo-100"
+                            ? "border-emerald-800 bg-emerald-50 text-emerald-800 ring-4 ring-emerald-100"
                             : "border-slate-200 bg-slate-50 text-slate-400"
                       }`}
                     >
@@ -390,7 +390,7 @@ export function OrderTracker({ initialOrder }: { initialOrder: TrackedOrder }) {
                       >
                         {step.label}
                         {isCurrent && (
-                          <span className="ml-2 inline-block rounded-full bg-indigo-100 px-2 py-0.5 text-[10px] font-bold text-indigo-700">
+                          <span className="ml-2 inline-block rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-900">
                             NOW
                           </span>
                         )}
@@ -409,7 +409,7 @@ export function OrderTracker({ initialOrder }: { initialOrder: TrackedOrder }) {
           <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs space-y-3">
             {order.deliveryAddress && (
               <div className="flex items-start gap-2.5 text-xs">
-                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-indigo-600" />
+                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-emerald-800" />
                 <div>
                   <p className="font-bold text-slate-900">Delivering to</p>
                   <p className="text-slate-600">{order.deliveryAddress}</p>

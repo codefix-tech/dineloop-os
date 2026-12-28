@@ -19,11 +19,11 @@ export default async function DashboardLayout({ children }: { children: React.Re
       process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || env.RAZORPAY_KEY_ID || "";
 
     return (
-      <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-white to-orange-50 px-4 py-8 sm:px-6">
+      <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-emerald-50/40 px-4 py-8 sm:px-6">
         <div className="mx-auto max-w-5xl space-y-6">
           <header className="flex items-center justify-between rounded-2xl border border-slate-200 bg-white px-5 py-3.5 shadow-xs">
             <div className="flex items-center gap-3">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 via-violet-600 to-orange-500 text-white">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-900 to-emerald-800 text-white">
                 <UtensilsCrossed className="h-4 w-4" />
               </div>
               <div>
@@ -66,18 +66,18 @@ export default async function DashboardLayout({ children }: { children: React.Re
       className="relative flex min-h-screen text-slate-900"
       style={{
         background:
-          "radial-gradient(circle at 0% 0%, rgba(199,210,254,0.35), transparent 40%), radial-gradient(circle at 100% 100%, rgba(254,215,170,0.30), transparent 42%), #f8fafc",
+          "radial-gradient(circle at 0% 0%, rgba(6,78,59,0.06), transparent 40%), radial-gradient(circle at 100% 100%, rgba(217,119,6,0.05), transparent 42%), #f8fafc",
       }}
     >
       {/* Clean Sidebar */}
       <aside className="relative z-10 hidden w-64 shrink-0 flex-col border-r border-slate-200/80 bg-white/95 shadow-[4px_0_24px_rgba(31,38,135,0.03)] md:flex print:hidden">
         <div className="flex h-16 items-center gap-3 border-b border-slate-100/80 px-5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 via-violet-600 to-orange-500 text-white shadow-md shadow-indigo-500/25">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-900 to-emerald-800 text-white shadow-md shadow-emerald-900/15">
             <UtensilsCrossed className="h-4 w-4" />
           </div>
           <div>
             <p className="text-sm font-extrabold tracking-tight text-slate-900">
-              DineLoop <span className="bg-gradient-to-r from-indigo-600 to-orange-500 bg-clip-text text-transparent">OS</span>
+              DineLoop <span className="bg-gradient-to-r from-emerald-800 to-orange-500 bg-clip-text text-transparent">OS</span>
             </p>
             <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
               POS &amp; Retention
@@ -99,7 +99,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
           </div>
           <div className="flex items-center justify-between px-1 text-[11px]">
             <span className="font-semibold text-slate-400">Access Role</span>
-            <span className="rounded-full bg-indigo-50 px-2 py-0.5 font-extrabold text-indigo-700">
+            <span className="rounded-full bg-emerald-50 px-2 py-0.5 font-extrabold text-emerald-900">
               {session.role}
             </span>
           </div>
@@ -112,7 +112,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
         <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-slate-200/80 bg-white/95 px-4 shadow-[0_2px_12px_rgba(15,23,42,0.03)] sm:px-6 print:hidden">
           <div className="flex items-center gap-2.5 md:hidden">
             <MobileNavDrawer role={session.role} plan={currentPlan} />
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-600 to-violet-600 text-white shadow-xs">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-emerald-900 to-emerald-800 text-white shadow-xs">
               <UtensilsCrossed className="h-4 w-4" />
             </div>
             <span className="font-extrabold text-slate-900">DineLoop</span>
@@ -136,7 +136,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
             {canAccessModule(currentPlan, "POS") ? (
               <Link
                 href="/dashboard/pos"
-                className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-indigo-600 via-violet-600 to-orange-500 px-3.5 py-2 text-xs font-bold text-white shadow-md shadow-indigo-500/20 transition hover:opacity-95 sm:px-4"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-emerald-900 to-emerald-800 px-3.5 py-2 text-xs font-bold text-white shadow-md shadow-emerald-900/15 transition hover:opacity-95 sm:px-4"
               >
                 <MonitorSmartphone className="h-3.5 w-3.5" />
                 <span>POS</span>
@@ -144,7 +144,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
             ) : (
               <Link
                 href="/dashboard/campaigns"
-                className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-indigo-600 via-violet-600 to-orange-500 px-3.5 py-2 text-xs font-bold text-white shadow-md shadow-indigo-500/20 transition hover:opacity-95 sm:px-4"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-emerald-900 to-emerald-800 px-3.5 py-2 text-xs font-bold text-white shadow-md shadow-emerald-900/15 transition hover:opacity-95 sm:px-4"
               >
                 <MessageSquareHeart className="h-3.5 w-3.5" />
                 <span>Campaigns</span>

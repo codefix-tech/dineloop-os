@@ -6,7 +6,7 @@ const appUrl = (process.env.NEXT_PUBLIC_APP_URL || "https://dineloop.store").rep
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#4f46e5",
+  themeColor: "#064e3b",
 };
 
 export const metadata: Metadata = {
@@ -68,7 +68,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en-IN">
-      <body className="min-h-screen bg-stone-50 text-stone-900 antialiased">
+      <body className="min-h-screen bg-slate-50 text-slate-900 antialiased">
         {children}
       </body>
     </html>

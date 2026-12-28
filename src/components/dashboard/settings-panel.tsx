@@ -155,13 +155,13 @@ export function SettingsPanel({
       <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <Settings className="h-5 w-5 text-indigo-600" />
+            <Settings className="h-5 w-5 text-emerald-800" />
             <h2 className="text-lg font-bold text-slate-900">Restaurant Profile</h2>
           </div>
           <Link
             href={`/r/${restaurant.slug}`}
             target="_blank"
-            className="inline-flex items-center gap-1 rounded-lg bg-indigo-50 px-2.5 py-1 text-xs font-bold text-indigo-700 hover:bg-indigo-100"
+            className="inline-flex items-center gap-1 rounded-lg bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-900 hover:bg-emerald-100"
           >
             /r/{restaurant.slug}
             <ExternalLink className="h-3 w-3" />
@@ -176,7 +176,7 @@ export function SettingsPanel({
               disabled={!canEditSettings}
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-indigo-500 disabled:bg-slate-100"
+              className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-700 disabled:bg-slate-100"
             />
           </div>
 
@@ -189,7 +189,7 @@ export function SettingsPanel({
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 placeholder="+91 98765 43210"
-                className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-indigo-500 disabled:bg-slate-100"
+                className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-700 disabled:bg-slate-100"
               />
             </div>
             <div>
@@ -202,7 +202,7 @@ export function SettingsPanel({
                 value={gstNumber}
                 onChange={(e) => setGstNumber(e.target.value.toUpperCase())}
                 placeholder="22AAAAA0000A1Z5"
-                className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 font-mono text-sm uppercase outline-none focus:border-indigo-500 disabled:bg-slate-100"
+                className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 font-mono text-sm uppercase outline-none focus:border-emerald-700 disabled:bg-slate-100"
               />
             </div>
           </div>
@@ -215,7 +215,7 @@ export function SettingsPanel({
               value={address}
               onChange={(e) => setAddress(e.target.value)}
               placeholder="Shop 4, Indiranagar, Bengaluru"
-              className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-indigo-500 disabled:bg-slate-100"
+              className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-700 disabled:bg-slate-100"
             />
           </div>
 
@@ -229,7 +229,7 @@ export function SettingsPanel({
               value={upiId}
               onChange={(e) => setUpiId(e.target.value.toLowerCase())}
               placeholder="brewhouse@ybl"
-              className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 font-mono text-sm outline-none focus:border-indigo-500 disabled:bg-slate-100"
+              className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 font-mono text-sm outline-none focus:border-emerald-700 disabled:bg-slate-100"
             />
             <p className="mt-1 text-[11px] text-slate-500">
               Used to generate exact-amount UPI QR codes in POS. Money goes directly to your bank.
@@ -292,7 +292,7 @@ export function SettingsPanel({
                 disabled={!canEditSettings}
                 value={timezone}
                 onChange={(e) => setTimezone(e.target.value)}
-                className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-indigo-500 disabled:bg-slate-100"
+                className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-700 disabled:bg-slate-100"
               />
             </div>
             <div>
@@ -305,7 +305,7 @@ export function SettingsPanel({
                 value={whatsappPhoneId}
                 onChange={(e) => setWhatsappPhoneId(e.target.value)}
                 placeholder="Meta Cloud API ID"
-                className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-indigo-500 disabled:bg-slate-100"
+                className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-700 disabled:bg-slate-100"
               />
             </div>
           </div>
@@ -326,7 +326,7 @@ export function SettingsPanel({
           {canEditSettings && (
             <button
               type="submit"
-              className="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-bold text-white hover:bg-indigo-700"
+              className="rounded-xl bg-emerald-800 px-4 py-2 text-sm font-bold text-white hover:bg-emerald-900"
             >
               Save Profile
             </button>
@@ -336,7 +336,7 @@ export function SettingsPanel({
 
       <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
         <div className="flex items-center gap-2">
-          <UserPlus className="h-5 w-5 text-indigo-600" />
+          <UserPlus className="h-5 w-5 text-emerald-800" />
           <h2 className="text-lg font-bold text-slate-900">Team &amp; Staff Logins</h2>
         </div>
 
@@ -366,7 +366,7 @@ export function SettingsPanel({
                 value={staffName}
                 onChange={(e) => setStaffName(e.target.value)}
                 placeholder="Full name"
-                className="rounded-xl border border-slate-300 px-3 py-2 text-xs outline-none focus:border-indigo-500"
+                className="rounded-xl border border-slate-300 px-3 py-2 text-xs outline-none focus:border-emerald-700"
               />
               <input
                 type="email"
@@ -374,7 +374,7 @@ export function SettingsPanel({
                 value={staffEmail}
                 onChange={(e) => setStaffEmail(e.target.value)}
                 placeholder="staff@brewhouse.in"
-                className="rounded-xl border border-slate-300 px-3 py-2 text-xs outline-none focus:border-indigo-500"
+                className="rounded-xl border border-slate-300 px-3 py-2 text-xs outline-none focus:border-emerald-700"
               />
             </div>
             <div className="grid gap-2 sm:grid-cols-2">
@@ -385,12 +385,12 @@ export function SettingsPanel({
                 value={staffPassword}
                 onChange={(e) => setStaffPassword(e.target.value)}
                 placeholder="Password (min 6 chars)"
-                className="rounded-xl border border-slate-300 px-3 py-2 text-xs outline-none focus:border-indigo-500"
+                className="rounded-xl border border-slate-300 px-3 py-2 text-xs outline-none focus:border-emerald-700"
               />
               <select
                 value={staffRole}
                 onChange={(e) => setStaffRole(e.target.value as "STAFF" | "MANAGER")}
-                className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-indigo-500"
+                className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-emerald-700"
               >
                 <option value="STAFF">STAFF (Kitchen / Counter)</option>
                 <option value="MANAGER">MANAGER</option>

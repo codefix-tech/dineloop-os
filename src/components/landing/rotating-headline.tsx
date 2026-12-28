@@ -7,32 +7,32 @@ const PHRASES = [
   {
     text: "Cafés & Bakeries",
     icon: Coffee,
-    gradient: "from-orange-500 to-amber-500",
-    ring: "border-orange-200/80 shadow-orange-500/10",
+    gradient: "from-amber-600 to-amber-500",
+    ring: "border-amber-200/80 shadow-amber-600/10",
   },
   {
     text: "Fine Dine",
     icon: UtensilsCrossed,
-    gradient: "from-indigo-600 to-violet-600",
-    ring: "border-indigo-200/80 shadow-indigo-500/10",
+    gradient: "from-emerald-900 to-emerald-800",
+    ring: "border-emerald-200/80 shadow-emerald-900/10",
   },
   {
     text: "QSR & Takeaways",
     icon: Store,
-    gradient: "from-emerald-500 to-teal-500",
-    ring: "border-emerald-200/80 shadow-emerald-500/10",
+    gradient: "from-emerald-800 to-emerald-700",
+    ring: "border-emerald-200/80 shadow-emerald-800/10",
   },
   {
     text: "Cloud Kitchens",
     icon: Flame,
-    gradient: "from-rose-500 to-orange-500",
-    ring: "border-rose-200/80 shadow-rose-500/10",
+    gradient: "from-slate-800 to-slate-700",
+    ring: "border-slate-200/80 shadow-slate-900/10",
   },
   {
     text: "Repeat Growth",
     icon: TrendingUp,
-    gradient: "from-indigo-600 to-orange-500",
-    ring: "border-violet-200/80 shadow-indigo-500/15",
+    gradient: "from-emerald-900 to-amber-600",
+    ring: "border-emerald-200/80 shadow-emerald-900/10",
   },
 ];
 

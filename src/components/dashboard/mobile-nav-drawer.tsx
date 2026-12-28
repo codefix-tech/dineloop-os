@@ -38,11 +38,11 @@ export function MobileNavDrawer({
           <aside className="relative z-10 flex h-full w-72 max-w-[82vw] flex-col bg-white/95 shadow-2xl backdrop-blur-2xl">
             <div className="flex h-16 items-center justify-between border-b border-slate-100 px-5">
               <div className="flex items-center gap-2.5">
-                <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 via-violet-600 to-orange-500 text-white shadow-sm">
+                <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-900 to-emerald-800 text-white shadow-sm">
                   <UtensilsCrossed className="h-4 w-4" />
                 </div>
                 <span className="text-sm font-extrabold text-slate-900">
-                  DineLoop <span className="text-indigo-600">OS</span>
+                  DineLoop <span className="text-emerald-800">OS</span>
                 </span>
               </div>
               <button
@@ -62,7 +62,7 @@ export function MobileNavDrawer({
             <div className="space-y-2 border-t border-slate-100 p-4">
               <div className="flex items-center justify-between px-1 text-[11px]">
                 <span className="font-semibold text-slate-400">Access Role</span>
-                <span className="rounded-full bg-indigo-50 px-2 py-0.5 font-extrabold text-indigo-700">
+                <span className="rounded-full bg-emerald-50 px-2 py-0.5 font-extrabold text-emerald-900">
                   {role}
                 </span>
               </div>

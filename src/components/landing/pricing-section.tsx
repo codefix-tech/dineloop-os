@@ -7,7 +7,7 @@ export function PricingSection() {
     <section id="pricing" className="relative z-10 py-16">
       <div className="mx-auto max-w-6xl px-6">
         <div className="mx-auto max-w-2xl text-center">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-200/80 bg-indigo-50/90 px-3.5 py-1 text-xs font-extrabold uppercase tracking-wider text-indigo-700">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200/80 bg-emerald-50/90 px-3.5 py-1 text-xs font-extrabold uppercase tracking-wider text-emerald-900">
             Simple Pricing
           </span>
           <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
@@ -26,7 +26,7 @@ export function PricingSection() {
                 key={plan.id}
                 className={`flex flex-col justify-between rounded-3xl border p-6 transition ${
                   isPopular
-                    ? "border-indigo-300 bg-white shadow-xl shadow-indigo-500/10 ring-1 ring-indigo-200"
+                    ? "border-emerald-300 bg-white shadow-xl shadow-emerald-900/10 ring-1 ring-emerald-200"
                     : "border-white/90 bg-white/92 shadow-sm"
                 }`}
               >
@@ -37,7 +37,7 @@ export function PricingSection() {
                       <span
                         className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
                           isPopular
-                            ? "bg-indigo-600 text-white"
+                            ? "bg-emerald-800 text-white"
                             : "bg-slate-100 text-slate-700"
                         }`}
                       >
@@ -92,7 +92,7 @@ export function PricingSection() {
                   ) : plan.comingSoon ? (
                     <Link
                       href={`/register?plan=${plan.id}`}
-                      className="block w-full rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 py-2.5 text-center text-xs font-bold text-white shadow-md hover:opacity-95"
+                      className="block w-full rounded-xl bg-gradient-to-r from-emerald-900 to-emerald-800 py-2.5 text-center text-xs font-bold text-white shadow-md hover:opacity-95"
                     >
                       Join Early Access
                     </Link>
@@ -101,7 +101,7 @@ export function PricingSection() {
                       href={`/register?plan=${plan.id}`}
                       className={`block w-full rounded-xl py-2.5 text-center text-xs font-bold transition ${
                         isPopular
-                          ? "bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-md hover:opacity-95"
+                          ? "bg-gradient-to-r from-emerald-900 to-emerald-800 text-white shadow-md hover:opacity-95"
                           : "border border-slate-300 bg-white text-slate-900 hover:bg-slate-50"
                       }`}
                     >

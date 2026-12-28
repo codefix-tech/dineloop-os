@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 const PAYMENT_STYLES: Record<string, { bar: string; badge: string }> = {
   UPI: { bar: "from-emerald-500 to-teal-400", badge: "bg-emerald-50 text-emerald-700" },
   CASH: { bar: "from-orange-500 to-amber-400", badge: "bg-orange-50 text-orange-700" },
-  CARD: { bar: "from-indigo-600 to-violet-500", badge: "bg-indigo-50 text-indigo-700" },
+  CARD: { bar: "from-emerald-800 to-emerald-500", badge: "bg-emerald-50 text-emerald-900" },
   UNPAID: { bar: "from-slate-400 to-slate-300", badge: "bg-slate-100 text-slate-600" },
 };
 
@@ -68,21 +68,21 @@ export default async function DashboardReportsPage() {
       label: "Total Orders",
       value: String(orders.length),
       icon: ShoppingBag,
-      pedestal: "from-orange-500 to-amber-500 shadow-orange-500/25",
+      pedestal: "from-amber-600 to-amber-500 shadow-amber-600/15",
       tint: "from-orange-50/80 to-white/90 border-orange-100/80",
     },
     {
       label: "GST Collected",
       value: formatPaiseToInr(taxPaise),
       icon: Receipt,
-      pedestal: "from-indigo-600 to-violet-600 shadow-indigo-500/25",
-      tint: "from-indigo-50/80 to-white/90 border-indigo-100/80",
+      pedestal: "from-emerald-900 to-emerald-800 shadow-emerald-900/15",
+      tint: "from-emerald-50/80 to-white/90 border-emerald-100/80",
     },
     {
       label: "Discounts Given",
       value: formatPaiseToInr(discountPaise),
       icon: TrendingUp,
-      pedestal: "from-rose-500 to-pink-500 shadow-rose-500/25",
+      pedestal: "from-slate-800 to-slate-700 shadow-slate-900/10",
       tint: "from-rose-50/80 to-white/90 border-rose-100/80",
     },
   ];
@@ -90,7 +90,7 @@ export default async function DashboardReportsPage() {
   return (
     <main className="mx-auto max-w-6xl space-y-6 px-6 py-8">
       <div className="flex items-center gap-3">
-        <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-600 to-sky-500 text-white shadow-md shadow-indigo-500/25">
+        <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-900 to-emerald-800 text-white shadow-md shadow-emerald-900/15">
           <BarChart3 className="h-5 w-5" />
         </div>
         <div>
@@ -176,7 +176,7 @@ export default async function DashboardReportsPage() {
                   <div key={d.name}>
                     <div className="mb-1 flex items-center justify-between text-xs">
                       <span className="flex items-center gap-2 font-bold text-slate-800">
-                        <span className="flex h-5 w-5 items-center justify-center rounded-md bg-indigo-50 text-[10px] font-extrabold text-indigo-700">
+                        <span className="flex h-5 w-5 items-center justify-center rounded-md bg-emerald-50 text-[10px] font-extrabold text-emerald-900">
                           {idx + 1}
                         </span>
                         {d.name}
@@ -187,7 +187,7 @@ export default async function DashboardReportsPage() {
                     </div>
                     <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
                       <div
-                        className="h-full rounded-full bg-gradient-to-r from-indigo-600 via-violet-500 to-orange-400"
+                        className="h-full rounded-full bg-gradient-to-r from-emerald-800 via-emerald-500 to-orange-400"
                         style={{ width: `${widthPct}%` }}
                       />
                     </div>

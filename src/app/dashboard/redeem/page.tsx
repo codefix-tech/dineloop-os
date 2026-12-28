@@ -34,12 +34,12 @@ export default function RedeemCouponPage() {
 
   return (
     <main className="mx-auto max-w-lg px-6 py-12">
-      <div className="relative overflow-hidden rounded-3xl border border-white/85 bg-white/85 p-8 shadow-xl shadow-indigo-900/5 backdrop-blur-xl">
-        <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-violet-200/40 blur-2xl" />
+      <div className="relative overflow-hidden rounded-3xl border border-white/85 bg-white/85 p-8 shadow-xl shadow-slate-900/5 backdrop-blur-xl">
+        <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-emerald-200/40 blur-2xl" />
 
         <div className="relative">
           <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-600 to-fuchsia-600 text-white shadow-md shadow-violet-500/25">
+            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-900 to-emerald-800 text-white shadow-md shadow-emerald-500/25">
               <TicketCheck className="h-5 w-5" />
             </div>
             <div>
@@ -59,14 +59,14 @@ export default function RedeemCouponPage() {
                 value={code}
                 onChange={(e) => setCode(e.target.value.toUpperCase())}
                 placeholder="e.g. WLCM-7X9K2M"
-                className="mt-1.5 w-full rounded-2xl border border-slate-200 bg-slate-50/70 px-4 py-3.5 text-center font-mono text-xl font-bold uppercase tracking-widest text-slate-900 outline-none transition focus:border-violet-500 focus:bg-white focus:ring-2 focus:ring-violet-100"
+                className="mt-1.5 w-full rounded-2xl border border-slate-200 bg-slate-50/70 px-4 py-3.5 text-center font-mono text-xl font-bold uppercase tracking-widest text-slate-900 outline-none transition focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-100"
               />
             </div>
 
             <button
               type="submit"
               disabled={loading}
-              className="flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-violet-600 to-fuchsia-600 py-3.5 text-sm font-bold text-white shadow-md shadow-violet-500/25 transition hover:from-violet-700 hover:to-fuchsia-700 disabled:opacity-60"
+              className="flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-900 to-emerald-800 py-3.5 text-sm font-bold text-white shadow-md shadow-emerald-500/25 transition hover:from-emerald-700 hover:to-emerald-700 disabled:opacity-60"
             >
               <Sparkles className="h-4 w-4" />
               {loading ? "Verifying..." : "Verify & Redeem Coupon"}

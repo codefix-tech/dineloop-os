@@ -143,11 +143,11 @@ export function RiderGpsClient({ order }: { order: RiderOrderInfo }) {
       <div className="mx-auto max-w-md space-y-4">
         <header className="flex items-center justify-between rounded-2xl border border-white/10 bg-white/5 p-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-indigo-600 text-white">
+            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-emerald-800 text-white">
               <Bike className="h-6 w-6" />
             </div>
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-wider text-indigo-300">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-300">
                 Rider GPS App • {order.restaurantName}
               </p>
               <h1 className="text-base font-extrabold">
@@ -160,7 +160,7 @@ export function RiderGpsClient({ order }: { order: RiderOrderInfo }) {
               status === "DELIVERED"
                 ? "bg-emerald-500/20 text-emerald-300"
                 : sharing
-                  ? "bg-sky-500/20 text-sky-300"
+                  ? "bg-emerald-500/20 text-emerald-300"
                   : "bg-white/10 text-slate-300"
             }`}
           >
@@ -198,7 +198,7 @@ export function RiderGpsClient({ order }: { order: RiderOrderInfo }) {
               href={googleMapsNavUrl}
               target="_blank"
               rel="noreferrer"
-              className="flex w-full items-center justify-center gap-2 rounded-xl border border-sky-400/40 bg-sky-500/15 py-2.5 text-xs font-bold text-sky-200"
+              className="flex w-full items-center justify-center gap-2 rounded-xl border border-emerald-400/40 bg-emerald-500/15 py-2.5 text-xs font-bold text-emerald-200"
             >
               <Navigation className="h-4 w-4" />
               Navigate in Google Maps
@@ -238,7 +238,7 @@ export function RiderGpsClient({ order }: { order: RiderOrderInfo }) {
               <button
                 type="button"
                 onClick={startSharing}
-                className="flex w-full items-center justify-center gap-2 rounded-2xl bg-indigo-600 py-4 text-sm font-extrabold text-white shadow-lg shadow-indigo-600/30"
+                className="flex w-full items-center justify-center gap-2 rounded-2xl bg-emerald-800 py-4 text-sm font-extrabold text-white shadow-lg shadow-emerald-800/30"
               >
                 <Radio className="h-5 w-5" />
                 Start Live GPS Tracking

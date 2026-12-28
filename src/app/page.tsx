@@ -34,11 +34,11 @@ const MODULES = [
 ];
 
 const FORMATS = [
-  { name: "Cafés & Bakeries", icon: Coffee, glow: "from-orange-500 to-amber-500 shadow-orange-500/25" },
-  { name: "Fine Dine", icon: UtensilsCrossed, glow: "from-indigo-600 to-violet-600 shadow-indigo-600/25" },
+  { name: "Cafés & Bakeries", icon: Coffee, glow: "from-amber-600 to-amber-500 shadow-amber-600/15" },
+  { name: "Fine Dine", icon: UtensilsCrossed, glow: "from-emerald-900 to-emerald-800 shadow-emerald-800/25" },
   { name: "QSR & Takeaways", icon: Store, glow: "from-emerald-500 to-teal-500 shadow-emerald-500/25" },
-  { name: "Cloud Kitchens", icon: Flame, glow: "from-rose-500 to-pink-500 shadow-rose-500/25" },
-  { name: "Multi-Outlet Chains", icon: Building2, glow: "from-sky-500 to-blue-600 shadow-sky-500/25" },
+  { name: "Cloud Kitchens", icon: Flame, glow: "from-slate-800 to-slate-700 shadow-slate-900/10" },
+  { name: "Multi-Outlet Chains", icon: Building2, glow: "from-emerald-800 to-emerald-700 shadow-emerald-900/15" },
 ];
 
 const JSON_LD = {
@@ -62,7 +62,7 @@ const JSON_LD = {
 
 export default function HomePage() {
   return (
-    <div className="relative min-h-screen overflow-x-clip bg-gradient-to-br from-indigo-50 via-white to-orange-50 pt-20 text-slate-900">
+    <div className="relative min-h-screen overflow-x-clip bg-gradient-to-br from-slate-50 via-white to-emerald-50/40 pt-20 text-slate-900">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }}
@@ -77,7 +77,7 @@ export default function HomePage() {
       <section className="relative z-10 py-10 sm:py-14 lg:py-20">
         <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 sm:gap-12 sm:px-6 lg:grid-cols-12">
           <div className="lg:col-span-6">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/90 bg-white/85 px-3.5 py-1.5 text-xs font-bold text-indigo-700 shadow-xs">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/90 bg-white/85 px-3.5 py-1.5 text-xs font-bold text-emerald-900 shadow-xs">
               <Sparkles className="h-3.5 w-3.5 text-orange-500" />
               Unified Tech Platform for Restaurant Growth
             </span>
@@ -97,7 +97,7 @@ export default function HomePage() {
             <div className="mt-8 flex flex-wrap gap-3">
               <Link
                 href="/login"
-                className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-indigo-600/25 transition hover:-translate-y-0.5 hover:from-indigo-700 hover:to-violet-700"
+                className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-900 to-emerald-800 px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-emerald-800/25 transition hover:-translate-y-0.5 hover:from-emerald-900 hover:to-emerald-700"
               >
                 Open Owner POS &amp; CRM
                 <ArrowRight className="h-4 w-4" />
@@ -200,20 +200,20 @@ export default function HomePage() {
       {/* Luminous Glass CTA Banner */}
       <section className="relative z-10 py-16">
         <div className="mx-auto max-w-6xl px-6">
-          <div className="relative overflow-hidden rounded-3xl border border-white/40 bg-gradient-to-r from-indigo-600 via-violet-600 to-orange-500 p-8 text-white shadow-2xl shadow-indigo-600/20 sm:p-12">
+          <div className="relative overflow-hidden rounded-3xl border border-white/40 bg-gradient-to-r from-emerald-900 to-emerald-800 p-8 text-white shadow-2xl shadow-emerald-900/15 sm:p-12">
             <div className="pointer-events-none absolute -right-12 -top-12 h-56 w-56 rounded-full bg-white/15 blur-2xl" />
             <div className="relative flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-center">
               <div>
                 <h2 className="text-2xl font-extrabold sm:text-3xl">
                   Ready to run your restaurant on DineLoop OS?
                 </h2>
-                <p className="mt-2 text-sm text-indigo-100">
+                <p className="mt-2 text-sm text-emerald-100">
                   Sign in with the demo owner account or scan a table QR to experience the full flow.
                 </p>
               </div>
               <Link
                 href="/login"
-                className="shrink-0 rounded-2xl border border-white/80 bg-white/95 px-6 py-3.5 text-sm font-extrabold text-indigo-700 shadow-lg transition hover:-translate-y-0.5 hover:bg-white"
+                className="shrink-0 rounded-2xl border border-white/80 bg-white/95 px-6 py-3.5 text-sm font-extrabold text-emerald-900 shadow-lg transition hover:-translate-y-0.5 hover:bg-white"
               >
                 Launch Dashboard
               </Link>

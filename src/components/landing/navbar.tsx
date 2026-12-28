@@ -263,8 +263,8 @@ export function LandingNavbar() {
     const isActive = openMenu === key;
     return `inline-flex items-center gap-1 rounded-xl px-3.5 py-2 text-sm font-semibold transition-all duration-200 ${
       isActive
-        ? "bg-white/90 text-indigo-700 shadow-[0_4px_16px_rgba(79,70,229,0.18),inset_0_1px_0_rgba(255,255,255,1)] ring-1 ring-indigo-200/80"
-        : "text-slate-700 hover:bg-white/75 hover:text-indigo-700 hover:shadow-[0_2px_10px_rgba(79,70,229,0.12)]"
+        ? "bg-white/90 text-emerald-900 shadow-[0_4px_16px_rgba(79,70,229,0.18),inset_0_1px_0_rgba(255,255,255,1)] ring-1 ring-emerald-200/80"
+        : "text-slate-700 hover:bg-white/75 hover:text-emerald-900 hover:shadow-[0_2px_10px_rgba(79,70,229,0.12)]"
     }`;
   }
 
@@ -293,11 +293,11 @@ export function LandingNavbar() {
           onClick={() => setOpenMenu(null)}
           className="flex shrink-0 items-center gap-2.5"
         >
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white shadow-md shadow-indigo-600/30">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-900 to-emerald-800 text-white shadow-md shadow-emerald-800/30">
             <UtensilsCrossed className="h-4 w-4" />
           </div>
           <span className="text-lg font-extrabold tracking-tight text-slate-900">
-            DineLoop <span className="text-indigo-600">OS</span>
+            DineLoop <span className="text-emerald-800">OS</span>
           </span>
         </Link>
 
@@ -313,7 +313,7 @@ export function LandingNavbar() {
             Products
             <ChevronDown
               className={`h-3.5 w-3.5 transition-transform duration-200 ${
-                openMenu === "products" ? "rotate-180 text-indigo-600" : ""
+                openMenu === "products" ? "rotate-180 text-emerald-800" : ""
               }`}
             />
           </button>
@@ -328,7 +328,7 @@ export function LandingNavbar() {
             Solutions
             <ChevronDown
               className={`h-3.5 w-3.5 transition-transform duration-200 ${
-                openMenu === "solutions" ? "rotate-180 text-indigo-600" : ""
+                openMenu === "solutions" ? "rotate-180 text-emerald-800" : ""
               }`}
             />
           </button>
@@ -356,7 +356,7 @@ export function LandingNavbar() {
             Resources
             <ChevronDown
               className={`h-3.5 w-3.5 transition-transform duration-200 ${
-                openMenu === "resources" ? "rotate-180 text-indigo-600" : ""
+                openMenu === "resources" ? "rotate-180 text-emerald-800" : ""
               }`}
             />
           </button>
@@ -371,7 +371,7 @@ export function LandingNavbar() {
             Company
             <ChevronDown
               className={`h-3.5 w-3.5 transition-transform duration-200 ${
-                openMenu === "company" ? "rotate-180 text-indigo-600" : ""
+                openMenu === "company" ? "rotate-180 text-emerald-800" : ""
               }`}
             />
           </button>
@@ -381,13 +381,13 @@ export function LandingNavbar() {
         <div className="hidden items-center gap-2.5 lg:flex">
           <Link
             href="/dashboard/pos"
-            className="rounded-xl border border-white/80 bg-white/75 px-3.5 py-2 text-xs font-bold text-slate-800 shadow-xs backdrop-blur-md transition hover:border-indigo-300 hover:bg-white hover:text-indigo-700"
+            className="rounded-xl border border-white/80 bg-white/75 px-3.5 py-2 text-xs font-bold text-slate-800 shadow-xs backdrop-blur-md transition hover:border-emerald-300 hover:bg-white hover:text-emerald-900"
           >
             Try the POS
           </Link>
           <Link
             href="/login"
-            className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-2 text-xs font-bold text-white shadow-md shadow-indigo-600/30 transition hover:from-indigo-700 hover:to-violet-700"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-emerald-900 to-emerald-800 px-4 py-2 text-xs font-bold text-white shadow-md shadow-emerald-800/30 transition hover:from-emerald-900 hover:to-emerald-700"
           >
             Launch Portal
             <ArrowRight className="h-3.5 w-3.5" />
@@ -418,12 +418,12 @@ export function LandingNavbar() {
                   onClick={() => setActiveCategory(cat.id)}
                   className={`flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-left transition ${
                     cat.id === activeCategory
-                      ? "bg-white/95 text-indigo-700 shadow-sm ring-1 ring-indigo-200/70"
+                      ? "bg-white/95 text-emerald-900 shadow-sm ring-1 ring-emerald-200/70"
                       : "text-slate-700 hover:bg-white/60"
                   }`}
                 >
                   <div className="flex items-center gap-2.5">
-                    <span className="text-[11px] font-extrabold text-indigo-500">{cat.num}</span>
+                    <span className="text-[11px] font-extrabold text-emerald-700">{cat.num}</span>
                     <span className="text-sm font-bold">{cat.label}</span>
                   </div>
                   <ArrowRight className="h-3.5 w-3.5 opacity-60" />
@@ -441,7 +441,7 @@ export function LandingNavbar() {
                   <a
                     href="#journey"
                     onClick={() => setOpenMenu(null)}
-                    className="inline-flex items-center gap-1 text-xs font-bold text-indigo-600 hover:underline"
+                    className="inline-flex items-center gap-1 text-xs font-bold text-emerald-800 hover:underline"
                   >
                     One order, start to finish
                     <ArrowRight className="h-3 w-3" />
@@ -456,13 +456,13 @@ export function LandingNavbar() {
                         key={item.title}
                         href={item.href}
                         onClick={() => setOpenMenu(null)}
-                        className="group flex items-start gap-3 rounded-2xl border border-white/80 bg-white/65 p-3.5 shadow-2xs backdrop-blur-md transition hover:border-indigo-200 hover:bg-white/95 hover:shadow-md"
+                        className="group flex items-start gap-3 rounded-2xl border border-white/80 bg-white/65 p-3.5 shadow-2xs backdrop-blur-md transition hover:border-emerald-200 hover:bg-white/95 hover:shadow-md"
                       >
-                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white shadow-sm">
+                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-900 to-emerald-800 text-white shadow-sm">
                           <Icon className="h-4 w-4" />
                         </div>
                         <div>
-                          <p className="text-sm font-bold text-slate-900 group-hover:text-indigo-700">
+                          <p className="text-sm font-bold text-slate-900 group-hover:text-emerald-900">
                             {item.title}
                           </p>
                           <p className="mt-0.5 text-xs text-slate-600">{item.desc}</p>
@@ -473,7 +473,7 @@ export function LandingNavbar() {
                 </div>
               </div>
 
-              <div className="mt-5 flex items-center justify-between rounded-2xl border border-white/80 bg-gradient-to-r from-indigo-500/10 to-orange-500/10 px-4 py-2.5 text-xs backdrop-blur-md">
+              <div className="mt-5 flex items-center justify-between rounded-2xl border border-white/80 bg-gradient-to-r from-emerald-700/10 to-orange-500/10 px-4 py-2.5 text-xs backdrop-blur-md">
                 <span className="inline-flex items-center gap-1.5 font-bold text-slate-800">
                   <Sparkles className="h-3.5 w-3.5 text-orange-500" />
                   DineLoop × WhatsApp Cloud API — automated birthday &amp; win-back offers
@@ -481,7 +481,7 @@ export function LandingNavbar() {
                 <Link
                   href="/r/brew-house-cafe"
                   onClick={() => setOpenMenu(null)}
-                  className="font-extrabold text-indigo-700 hover:underline"
+                  className="font-extrabold text-emerald-900 hover:underline"
                 >
                   Preview Guest QR →
                 </Link>
@@ -509,7 +509,7 @@ export function LandingNavbar() {
                       onClick={() => setOpenMenu(null)}
                       className="group flex items-center gap-3 rounded-2xl border border-white/80 bg-white/65 p-3 backdrop-blur-md transition hover:border-orange-200 hover:bg-white/95 hover:shadow-sm"
                     >
-                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-orange-500 to-amber-500 text-white shadow-xs">
+                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-amber-600 to-amber-500 text-white shadow-xs">
                         <Icon className="h-4 w-4" />
                       </div>
                       <div>
@@ -557,12 +557,12 @@ export function LandingNavbar() {
                   key={item.title}
                   href={item.href}
                   onClick={() => setOpenMenu(null)}
-                  className="group rounded-2xl border border-white/80 bg-white/65 p-4 backdrop-blur-md transition hover:border-indigo-200 hover:bg-white/95 hover:shadow-md"
+                  className="group rounded-2xl border border-white/80 bg-white/65 p-4 backdrop-blur-md transition hover:border-emerald-200 hover:bg-white/95 hover:shadow-md"
                 >
                   <div className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-teal-500 text-white shadow-xs">
                     <Icon className="h-4 w-4" />
                   </div>
-                  <p className="mt-3 text-sm font-bold text-slate-900 group-hover:text-indigo-700">
+                  <p className="mt-3 text-sm font-bold text-slate-900 group-hover:text-emerald-900">
                     {item.title}
                   </p>
                   <p className="mt-1 text-xs text-slate-600">{item.desc}</p>
@@ -584,10 +584,10 @@ export function LandingNavbar() {
                   key={res.title}
                   href={res.href}
                   onClick={() => setOpenMenu(null)}
-                  className="group rounded-2xl border border-white/80 bg-white/65 p-4 backdrop-blur-md transition hover:border-indigo-200 hover:bg-white/95 hover:shadow-md"
+                  className="group rounded-2xl border border-white/80 bg-white/65 p-4 backdrop-blur-md transition hover:border-emerald-200 hover:bg-white/95 hover:shadow-md"
                 >
-                  <Icon className="h-5 w-5 text-indigo-600" />
-                  <p className="mt-2.5 text-sm font-bold text-slate-900 group-hover:text-indigo-700">
+                  <Icon className="h-5 w-5 text-emerald-800" />
+                  <p className="mt-2.5 text-sm font-bold text-slate-900 group-hover:text-emerald-900">
                     {res.title}
                   </p>
                   <p className="mt-1 text-xs text-slate-600">{res.desc}</p>
@@ -607,9 +607,9 @@ export function LandingNavbar() {
                 key={item.title}
                 href={item.href}
                 onClick={() => setOpenMenu(null)}
-                className="group rounded-2xl border border-white/80 bg-white/65 p-4 backdrop-blur-md transition hover:border-indigo-200 hover:bg-white/95 hover:shadow-md"
+                className="group rounded-2xl border border-white/80 bg-white/65 p-4 backdrop-blur-md transition hover:border-emerald-200 hover:bg-white/95 hover:shadow-md"
               >
-                <p className="text-sm font-bold text-slate-900 group-hover:text-indigo-700">
+                <p className="text-sm font-bold text-slate-900 group-hover:text-emerald-900">
                   {item.title}
                 </p>
                 <p className="mt-1 text-xs text-slate-600">{item.desc}</p>
@@ -664,7 +664,7 @@ export function LandingNavbar() {
               <Link
                 href="/login"
                 onClick={() => setMobileOpen(false)}
-                className="flex-1 rounded-xl bg-indigo-600 py-2.5 text-center text-xs font-bold text-white"
+                className="flex-1 rounded-xl bg-emerald-800 py-2.5 text-center text-xs font-bold text-white"
               >
                 Launch Portal
               </Link>

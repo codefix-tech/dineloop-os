@@ -2,11 +2,13 @@ import { describe, expect, it } from "vitest";
 import { canAccessModule, isHrefUnlocked, PLANS_BY_ID } from "@/lib/plans";
 
 describe("Subscription plan access", () => {
-  it("gives RETENTION plan access to CRM, campaigns, redeem, and tables only", () => {
+  it("gives RETENTION plan access to CRM, campaigns, redeem, tables, and menu only", () => {
     expect(canAccessModule("RETENTION", "CRM")).toBe(true);
     expect(canAccessModule("RETENTION", "CAMPAIGNS")).toBe(true);
     expect(canAccessModule("RETENTION", "REDEEM")).toBe(true);
     expect(canAccessModule("RETENTION", "TABLES")).toBe(true);
+    expect(canAccessModule("RETENTION", "MENU")).toBe(true);
+    expect(isHrefUnlocked("RETENTION", "/dashboard/menu")).toBe(true);
     expect(canAccessModule("RETENTION", "POS")).toBe(false);
     expect(canAccessModule("RETENTION", "KDS")).toBe(false);
     expect(canAccessModule("RETENTION", "CASH")).toBe(false);
@@ -21,7 +23,7 @@ describe("Subscription plan access", () => {
   });
 
   it("has expected INR pricing tiers", () => {
-    expect(PLANS_BY_ID.RETENTION.monthlyPriceInr).toBe(1);
+    expect(PLANS_BY_ID.RETENTION.monthlyPriceInr).toBe(999);
     expect(PLANS_BY_ID.FULL_POS.monthlyPriceInr).toBeNull();
     expect(PLANS_BY_ID.FULL_POS.priceLabel).toBe("Coming Soon");
     expect(PLANS_BY_ID.CUSTOM.monthlyPriceInr).toBeNull();

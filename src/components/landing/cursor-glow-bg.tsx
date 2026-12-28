@@ -66,10 +66,10 @@ export function CursorGlowBg() {
       className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
       style={{
         backgroundImage: [
-          "radial-gradient(620px circle at 10% 8%, rgba(99, 102, 241, 0.16), transparent 65%)",
-          "radial-gradient(640px circle at 92% 28%, rgba(249, 115, 22, 0.14), transparent 65%)",
-          "radial-gradient(560px circle at 38% 92%, rgba(16, 185, 129, 0.13), transparent 65%)",
-          "radial-gradient(rgba(79, 70, 229, 0.11) 1px, transparent 1px)",
+          "radial-gradient(620px circle at 10% 8%, rgba(6, 78, 59, 0.08), transparent 65%)",
+          "radial-gradient(640px circle at 92% 28%, rgba(217, 119, 6, 0.06), transparent 65%)",
+          "radial-gradient(560px circle at 38% 92%, rgba(6, 95, 70, 0.06), transparent 65%)",
+          "radial-gradient(rgba(15, 23, 42, 0.06) 1px, transparent 1px)",
         ].join(", "),
         backgroundSize: "100% 100%, 100% 100%, 100% 100%, 28px 28px",
       }}
@@ -80,7 +80,7 @@ export function CursorGlowBg() {
         className="hidden h-[480px] w-[480px] rounded-full opacity-0 transition-opacity duration-300 will-change-transform md:block"
         style={{
           background:
-            "radial-gradient(circle, rgba(99,102,241,0.16) 0%, rgba(249,115,22,0.08) 42%, transparent 72%)",
+            "radial-gradient(circle, rgba(6,78,59,0.09) 0%, rgba(217,119,6,0.05) 42%, transparent 72%)",
         }}
       />
     </div>

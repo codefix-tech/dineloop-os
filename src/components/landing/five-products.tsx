@@ -17,7 +17,7 @@ const SCREENS = [
     previewItems: [
       { left: "Table 1 • Available", right: "Green", badge: "bg-emerald-100 text-emerald-700" },
       { left: "Table 2 • Occupied", right: "₹1,240", badge: "bg-amber-100 text-amber-800" },
-      { left: "CGST 2.5% + SGST 2.5%", right: "Auto", badge: "bg-indigo-100 text-indigo-700" },
+      { left: "CGST 2.5% + SGST 2.5%", right: "Auto", badge: "bg-emerald-100 text-emerald-900" },
     ],
   },
   {
@@ -32,7 +32,7 @@ const SCREENS = [
     previewItems: [
       { left: "Table 4 • 2x Cold Brew", right: "2m • PREPARING", badge: "bg-amber-100 text-amber-800" },
       { left: "Table 1 • Truffle Croissant", right: "6m • READY", badge: "bg-emerald-100 text-emerald-700" },
-      { left: "Takeaway • Iced Latte", right: "0m • PENDING", badge: "bg-indigo-100 text-indigo-700" },
+      { left: "Takeaway • Iced Latte", right: "0m • PENDING", badge: "bg-emerald-100 text-emerald-900" },
     ],
   },
   {
@@ -46,7 +46,7 @@ const SCREENS = [
     cta: "Preview Guest QR",
     previewItems: [
       { left: "Shared Table Cart", right: "Live Sync", badge: "bg-emerald-100 text-emerald-700" },
-      { left: "Hinglish Menu AI", right: "Veg / Cold Brew", badge: "bg-violet-100 text-violet-700" },
+      { left: "Hinglish Menu AI", right: "Veg / Cold Brew", badge: "bg-emerald-100 text-emerald-700" },
       { left: "Welcome Coupon", right: "WLCM-10% OFF", badge: "bg-orange-100 text-orange-700" },
     ],
   },
@@ -62,7 +62,7 @@ const SCREENS = [
     previewItems: [
       { left: "Birthday Sweep (9:00 AM IST)", right: "20% OFF", badge: "bg-rose-100 text-rose-700" },
       { left: "30-Day Inactive Win-Back", right: "15% OFF", badge: "bg-amber-100 text-amber-800" },
-      { left: "Atomic Coupon Redeemer", right: "Single-Use", badge: "bg-indigo-100 text-indigo-700" },
+      { left: "Atomic Coupon Redeemer", right: "Single-Use", badge: "bg-emerald-100 text-emerald-900" },
     ],
   },
   {
@@ -76,8 +76,8 @@ const SCREENS = [
     cta: "Open Reports",
     previewItems: [
       { left: "UPI Settlements", right: "₹18,200", badge: "bg-emerald-100 text-emerald-700" },
-      { left: "Cash & Card", right: "₹10,250", badge: "bg-sky-100 text-sky-700" },
-      { left: "GST Collected (5%)", right: "₹1,355", badge: "bg-indigo-100 text-indigo-700" },
+      { left: "Cash & Card", right: "₹10,250", badge: "bg-emerald-100 text-emerald-700" },
+      { left: "GST Collected (5%)", right: "₹1,355", badge: "bg-emerald-100 text-emerald-900" },
     ],
   },
 ];
@@ -91,7 +91,7 @@ export function FiveProducts() {
     <section id="five-products" className="relative z-10 py-14">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="text-center">
-          <span className="text-xs font-bold uppercase tracking-widest text-indigo-600">
+          <span className="text-xs font-bold uppercase tracking-widest text-emerald-800">
             Five Products
           </span>
           <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-slate-900">
@@ -114,7 +114,7 @@ export function FiveProducts() {
                 onClick={() => setActiveId(s.id)}
                 className={`inline-flex items-center gap-2 rounded-2xl border px-4 py-2.5 text-xs font-extrabold transition ${
                   isActive
-                    ? "border-indigo-500 bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-md shadow-indigo-600/20"
+                    ? "border-emerald-700 bg-gradient-to-r from-emerald-900 to-emerald-800 text-white shadow-md shadow-emerald-900/15"
                     : "border-white/80 bg-white/80 text-slate-700 hover:bg-white"
                 }`}
               >
@@ -129,14 +129,14 @@ export function FiveProducts() {
         {/* Screen Detail Glass Card */}
         <div className="mt-8 grid items-center gap-6 rounded-3xl border border-white/90 bg-white/88 p-5 shadow-[0_20px_50px_rgba(31,38,135,0.06),inset_0_1px_0_rgba(255,255,255,0.95)] sm:gap-8 sm:p-8 lg:grid-cols-12">
           <div className="lg:col-span-6">
-            <div className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-600 to-orange-500 text-white shadow-md">
+            <div className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-800 to-orange-500 text-white shadow-md">
               <Icon className="h-5 w-5" />
             </div>
             <h3 className="mt-4 text-2xl font-extrabold text-slate-900">{current.headline}</h3>
             <p className="mt-3 text-sm leading-relaxed text-slate-600">{current.desc}</p>
             <Link
               href={current.href}
-              className="mt-6 inline-flex items-center gap-2 rounded-2xl bg-indigo-600 px-5 py-3 text-xs font-bold text-white shadow-md shadow-indigo-600/20 transition hover:bg-indigo-700"
+              className="mt-6 inline-flex items-center gap-2 rounded-2xl bg-emerald-800 px-5 py-3 text-xs font-bold text-white shadow-md shadow-emerald-900/15 transition hover:bg-emerald-900"
             >
               {current.cta}
               <ArrowRight className="h-3.5 w-3.5" />

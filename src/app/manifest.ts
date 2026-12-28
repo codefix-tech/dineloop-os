@@ -8,8 +8,8 @@ export default function manifest(): MetadataRoute.Manifest {
       "Smart cloud POS billing, Table QR ordering, Kitchen Display (KDS), live delivery tracking & WhatsApp guest retention.",
     start_url: "/",
     display: "standalone",
-    background_color: "#ffffff",
-    theme_color: "#4f46e5",
+    background_color: "#f8fafc",
+    theme_color: "#064e3b",
     lang: "en-IN",
   };
 }

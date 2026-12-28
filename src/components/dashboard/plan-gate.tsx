@@ -16,7 +16,7 @@ export function PlanGate({
 
   return (
     <main className="mx-auto flex max-w-2xl flex-col items-center justify-center px-6 py-20 text-center">
-      <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600 shadow-xs">
+      <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-800 shadow-xs">
         <Lock className="h-7 w-7" />
       </div>
       <span className="mt-4 inline-flex items-center gap-1 rounded-full bg-amber-50 px-3 py-1 text-xs font-bold text-amber-800">
@@ -35,7 +35,7 @@ export function PlanGate({
       <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
         <Link
           href="/dashboard/billing"
-          className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-5 py-2.5 text-sm font-bold text-white shadow-md hover:opacity-95"
+          className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-900 to-emerald-800 px-5 py-2.5 text-sm font-bold text-white shadow-md hover:opacity-95"
         >
           View Plans &amp; Upgrade
           <ArrowRight className="h-4 w-4" />

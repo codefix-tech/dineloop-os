@@ -152,7 +152,7 @@ export function MenuManager({ items: initialItems }: { items: MenuItemRow[] }) {
             value={category}
             onChange={(e) => setCategory(e.target.value)}
             placeholder="Category (e.g. Pizza)"
-            className="rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-indigo-500"
+            className="rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-700"
           />
           <input
             type="text"
@@ -160,7 +160,7 @@ export function MenuManager({ items: initialItems }: { items: MenuItemRow[] }) {
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="Dish name"
-            className="rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-indigo-500 sm:col-span-2"
+            className="rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-700 sm:col-span-2"
           />
           <input
             type="number"
@@ -170,7 +170,7 @@ export function MenuManager({ items: initialItems }: { items: MenuItemRow[] }) {
             value={priceRupees}
             onChange={(e) => setPriceRupees(e.target.value)}
             placeholder="Price (₹)"
-            className="rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-indigo-500"
+            className="rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-700"
           />
         </div>
         <div className="flex flex-wrap items-center gap-3">
@@ -179,7 +179,7 @@ export function MenuManager({ items: initialItems }: { items: MenuItemRow[] }) {
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder="Short description / ingredients (shown on QR menu & used by AI assistant)"
-            className="min-w-[240px] flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-indigo-500"
+            className="min-w-[240px] flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-700"
           />
           <label className="flex items-center gap-1.5 text-xs font-semibold text-slate-700">
             <input
@@ -192,7 +192,7 @@ export function MenuManager({ items: initialItems }: { items: MenuItemRow[] }) {
           <button
             type="submit"
             disabled={saving}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-bold text-white hover:bg-indigo-700 disabled:opacity-60"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-800 px-4 py-2 text-sm font-bold text-white hover:bg-emerald-900 disabled:opacity-60"
           >
             <Plus className="h-4 w-4" />
             {saving ? "Adding..." : "Add Item"}
@@ -228,7 +228,7 @@ export function MenuManager({ items: initialItems }: { items: MenuItemRow[] }) {
                 const isEditing = editingId === item.id;
                 if (isEditing) {
                   return (
-                    <tr key={item.id} className="bg-indigo-50/40">
+                    <tr key={item.id} className="bg-emerald-50/40">
                       <td className="px-4 py-3 space-y-1.5">
                         <input
                           type="text"
@@ -349,7 +349,7 @@ export function MenuManager({ items: initialItems }: { items: MenuItemRow[] }) {
                           type="button"
                           onClick={() => startEdit(item)}
                           title="Edit item"
-                          className="rounded-lg p-1.5 text-slate-500 hover:bg-indigo-50 hover:text-indigo-600"
+                          className="rounded-lg p-1.5 text-slate-500 hover:bg-emerald-50 hover:text-emerald-800"
                         >
                           <Pencil className="h-4 w-4" />
                         </button>

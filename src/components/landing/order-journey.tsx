@@ -12,7 +12,7 @@ const STEPS = [
     badge: "Table 4 • Shared Cart",
     metric: "₹820 Subtotal",
     icon: QrCode,
-    color: "from-orange-500 to-amber-500",
+    color: "from-amber-600 to-amber-500",
   },
   {
     num: "02",
@@ -22,7 +22,7 @@ const STEPS = [
     badge: "POS Floor Plan",
     metric: "Occupied • ₹861",
     icon: MonitorSmartphone,
-    color: "from-indigo-600 to-violet-600",
+    color: "from-emerald-900 to-emerald-800",
   },
   {
     num: "03",
@@ -32,7 +32,7 @@ const STEPS = [
     badge: "KOT #1042",
     metric: "PREPARING • 2m",
     icon: ChefHat,
-    color: "from-rose-500 to-pink-500",
+    color: "from-slate-800 to-slate-700",
   },
   {
     num: "04",
@@ -52,7 +52,7 @@ const STEPS = [
     badge: "INV-261226-A4K9",
     metric: "PAID via UPI",
     icon: Receipt,
-    color: "from-sky-500 to-blue-600",
+    color: "from-emerald-800 to-emerald-700",
   },
   {
     num: "06",
@@ -72,7 +72,7 @@ const STEPS = [
     badge: "Live Analytics",
     metric: "₹28,450 Today",
     icon: BarChart3,
-    color: "from-violet-600 to-indigo-600",
+    color: "from-emerald-600 to-emerald-800",
   },
 ];
 
@@ -96,7 +96,7 @@ export function OrderJourney() {
       <div className="mx-auto max-w-6xl px-6">
         <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
           <div>
-            <span className="text-xs font-bold uppercase tracking-widest text-indigo-600">
+            <span className="text-xs font-bold uppercase tracking-widest text-emerald-800">
               End-to-End Flow
             </span>
             <h2 className="mt-1 text-3xl font-extrabold tracking-tight text-slate-900">
@@ -112,9 +112,9 @@ export function OrderJourney() {
             onClick={() => setPlaying((p) => !p)}
             className="inline-flex items-center gap-2 rounded-2xl border border-white/90 bg-white/88 px-4 py-2 text-xs font-extrabold text-slate-800 shadow-sm transition hover:bg-white"
           >
-            {playing ? <Pause className="h-3.5 w-3.5 text-indigo-600" /> : <Play className="h-3.5 w-3.5 text-emerald-600" />}
+            {playing ? <Pause className="h-3.5 w-3.5 text-emerald-800" /> : <Play className="h-3.5 w-3.5 text-emerald-600" />}
             {playing ? "Pause Journey" : "Play Journey"}
-            <span className="ml-1 rounded-full bg-indigo-50 px-2 py-0.5 text-[11px] text-indigo-700">
+            <span className="ml-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] text-emerald-900">
               {current.num} / 07
             </span>
           </button>
@@ -133,7 +133,7 @@ export function OrderJourney() {
                 }}
                 className={`flex items-center gap-3 rounded-2xl border px-3.5 py-2.5 text-left transition ${
                   idx === active
-                    ? "border-indigo-300 bg-white/95 shadow-md shadow-indigo-600/10"
+                    ? "border-emerald-300 bg-white/95 shadow-md shadow-emerald-800/10"
                     : "border-white/70 bg-white/45 text-slate-600 hover:bg-white/70"
                 }`}
               >
@@ -161,7 +161,7 @@ export function OrderJourney() {
                   >
                     <Icon className="h-6 w-6" />
                   </span>
-                  <span className="rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1 text-xs font-bold text-indigo-700">
+                  <span className="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-900">
                     Step {current.num} • {current.tag}
                   </span>
                 </div>

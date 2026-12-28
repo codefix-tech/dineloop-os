@@ -205,18 +205,18 @@ export function RegisterForm({
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-gradient-to-br from-indigo-50 via-white to-orange-50 px-4 py-10 sm:px-6">
-      <div className="w-full max-w-lg rounded-3xl border border-slate-200 bg-white p-6 shadow-xl shadow-indigo-900/5 sm:p-8">
+    <main className="flex min-h-screen items-center justify-center bg-gradient-to-br from-slate-50 via-white to-emerald-50/40 px-4 py-10 sm:px-6">
+      <div className="w-full max-w-lg rounded-3xl border border-slate-200 bg-white p-6 shadow-xl shadow-slate-900/5 sm:p-8">
         <Link
           href="/"
-          className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-indigo-600"
+          className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-emerald-800"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           Back to Home
         </Link>
 
         <div className="mt-5 flex items-center gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-900 to-emerald-800 text-white">
             <UtensilsCrossed className="h-5 w-5" />
           </div>
           <div>
@@ -233,8 +233,8 @@ export function RegisterForm({
 
         {awaitingEmailStep ? (
           <div className="mt-6 space-y-4">
-            <div className="rounded-2xl border border-indigo-100 bg-indigo-50/70 p-4 text-center">
-              <Mail className="mx-auto h-7 w-7 text-indigo-600" />
+            <div className="rounded-2xl border border-emerald-100 bg-emerald-50/70 p-4 text-center">
+              <Mail className="mx-auto h-7 w-7 text-emerald-800" />
               <p className="mt-2 text-xs font-medium text-slate-700">
                 Enter the 6-digit OTP from your inbox to finish creating <strong>{restaurantName}</strong>.
               </p>
@@ -250,7 +250,7 @@ export function RegisterForm({
                 setEmailOtp((p) => ({ ...p, code: e.target.value.replace(/\D/g, ""), error: null }))
               }
               placeholder="000000"
-              className="w-full rounded-2xl border border-slate-300 px-4 py-3.5 text-center font-mono text-2xl font-bold tracking-[0.4em] outline-none focus:border-indigo-500"
+              className="w-full rounded-2xl border border-slate-300 px-4 py-3.5 text-center font-mono text-2xl font-bold tracking-[0.4em] outline-none focus:border-emerald-700"
             />
 
             {emailOtp.error && (
@@ -288,7 +288,7 @@ export function RegisterForm({
                 type="button"
                 disabled={emailOtp.loading}
                 onClick={() => void sendOtp("EMAIL")}
-                className="font-bold text-indigo-600 hover:underline disabled:opacity-60"
+                className="font-bold text-emerald-800 hover:underline disabled:opacity-60"
               >
                 Resend OTP
               </button>
@@ -297,13 +297,13 @@ export function RegisterForm({
         ) : (
           <form onSubmit={handleSubmit} className="mt-6 space-y-4">
             {/* Plan Selector */}
-            <div className="rounded-2xl border border-indigo-100 bg-indigo-50/50 p-3.5">
+            <div className="rounded-2xl border border-emerald-100 bg-emerald-50/50 p-3.5">
               <div className="flex items-center justify-between">
-                <label className="flex items-center gap-1.5 text-xs font-bold text-indigo-950">
+                <label className="flex items-center gap-1.5 text-xs font-bold text-emerald-950">
                   <Crown className="h-3.5 w-3.5 text-amber-500" />
                   Selected Subscription Plan
                 </label>
-                <span className="text-[11px] font-semibold text-indigo-700">
+                <span className="text-[11px] font-semibold text-emerald-900">
                   Change anytime in Billing
                 </span>
               </div>
@@ -317,14 +317,14 @@ export function RegisterForm({
                       onClick={() => setSelectedPlan(p.id)}
                       className={`rounded-xl border px-2.5 py-2 text-left transition ${
                         active
-                          ? "border-indigo-600 bg-indigo-600 text-white shadow-xs"
-                          : "border-slate-200 bg-white text-slate-700 hover:border-indigo-300"
+                          ? "border-emerald-800 bg-emerald-800 text-white shadow-xs"
+                          : "border-slate-200 bg-white text-slate-700 hover:border-emerald-300"
                       }`}
                     >
                       <p className="truncate text-[11px] font-bold">{p.name}</p>
                       <p
                         className={`text-[10px] font-semibold ${
-                          active ? "text-indigo-100" : "text-slate-500"
+                          active ? "text-emerald-100" : "text-slate-500"
                         }`}
                       >
                         {p.monthlyPriceInr !== null
@@ -346,7 +346,7 @@ export function RegisterForm({
                   value={restaurantName}
                   onChange={(e) => setRestaurantName(e.target.value)}
                   placeholder="e.g. Spice Garden Cafe"
-                  className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-indigo-500"
+                  className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-700"
                 />
               </div>
               <div>
@@ -357,7 +357,7 @@ export function RegisterForm({
                   value={ownerName}
                   onChange={(e) => setOwnerName(e.target.value)}
                   placeholder="e.g. Rohan Mehta"
-                  className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-indigo-500"
+                  className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-700"
                 />
               </div>
             </div>
@@ -381,7 +381,7 @@ export function RegisterForm({
                   if (emailOtp.sent) setEmailOtp(INITIAL_OTP);
                 }}
                 placeholder="owner@spicegarden.in"
-                className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-indigo-500 disabled:bg-slate-100"
+                className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-emerald-700 disabled:bg-slate-100"
               />
               {emailOtp.error && (
                 <p className="mt-1.5 text-[11px] font-medium text-red-600">{emailOtp.error}</p>
@@ -409,7 +409,7 @@ export function RegisterForm({
                     if (phoneOtp.sent) setPhoneOtp(INITIAL_OTP);
                   }}
                   placeholder="9876543210"
-                  className="flex-1 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-indigo-500 disabled:bg-slate-100"
+                  className="flex-1 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-emerald-700 disabled:bg-slate-100"
                 />
                 {!phoneOtp.verified && phone.trim().length > 0 && (
                   <button
@@ -460,7 +460,7 @@ export function RegisterForm({
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Min 6 characters"
-                  className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-indigo-500"
+                  className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-700"
                 />
               </div>
               <div>
@@ -472,7 +472,7 @@ export function RegisterForm({
                   value={gstNumber}
                   onChange={(e) => setGstNumber(e.target.value.toUpperCase())}
                   placeholder="22AAAAA0000A1Z5"
-                  className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 font-mono text-sm uppercase outline-none focus:border-indigo-500"
+                  className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 font-mono text-sm uppercase outline-none focus:border-emerald-700"
                 />
               </div>
             </div>
@@ -486,7 +486,7 @@ export function RegisterForm({
                 value={address}
                 onChange={(e) => setAddress(e.target.value)}
                 placeholder="Shop 4, Indiranagar, Bengaluru"
-                className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-indigo-500"
+                className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-700"
               />
             </div>
 
@@ -499,7 +499,7 @@ export function RegisterForm({
             <button
               type="submit"
               disabled={loading}
-              className="w-full rounded-xl bg-indigo-600 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-indigo-700 disabled:opacity-60"
+              className="w-full rounded-xl bg-emerald-800 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-900 disabled:opacity-60"
             >
               {loading ? "Sending Verification Code..." : "Create Restaurant & Verify Email"}
             </button>
@@ -508,7 +508,7 @@ export function RegisterForm({
 
         <p className="mt-5 text-center text-xs text-slate-500">
           Already registered?{" "}
-          <Link href="/login" className="font-bold text-indigo-600 hover:underline">
+          <Link href="/login" className="font-bold text-emerald-800 hover:underline">
             Sign in here
           </Link>
         </p>

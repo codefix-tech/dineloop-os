@@ -9,11 +9,11 @@ interface PageProps {
 }
 
 const AVATAR_GRADIENTS = [
-  "from-indigo-500 to-violet-500",
-  "from-orange-500 to-amber-500",
+  "from-emerald-800 to-emerald-700",
+  "from-amber-600 to-amber-500",
   "from-emerald-500 to-teal-500",
-  "from-rose-500 to-pink-500",
-  "from-sky-500 to-blue-500",
+  "from-slate-800 to-slate-700",
+  "from-emerald-500 to-blue-500",
 ];
 
 export default async function CustomersPage({ searchParams }: PageProps) {
@@ -47,7 +47,7 @@ export default async function CustomersPage({ searchParams }: PageProps) {
     <main className="mx-auto max-w-6xl space-y-6 px-6 py-8">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-500 to-blue-600 text-white shadow-md shadow-sky-500/25">
+          <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-800 to-emerald-700 text-white shadow-md shadow-emerald-900/15">
             <Users className="h-5 w-5" />
           </div>
           <div>
@@ -66,12 +66,12 @@ export default async function CustomersPage({ searchParams }: PageProps) {
               name="q"
               defaultValue={query}
               placeholder="Search name or phone..."
-              className="rounded-xl border border-slate-200 bg-white/90 py-2 pl-9 pr-3 text-sm shadow-2xs outline-none focus:border-indigo-500"
+              className="rounded-xl border border-slate-200 bg-white/90 py-2 pl-9 pr-3 text-sm shadow-2xs outline-none focus:border-emerald-700"
             />
           </div>
           <button
             type="submit"
-            className="rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-2 text-sm font-bold text-white shadow-sm hover:from-indigo-700 hover:to-violet-700"
+            className="rounded-xl bg-gradient-to-r from-emerald-900 to-emerald-800 px-4 py-2 text-sm font-bold text-white shadow-sm hover:from-emerald-900 hover:to-emerald-700"
           >
             Search
           </button>
@@ -99,7 +99,7 @@ export default async function CustomersPage({ searchParams }: PageProps) {
               </tr>
             ) : (
               customers.map((c, idx) => (
-                <tr key={c.id} className="transition hover:bg-indigo-50/40">
+                <tr key={c.id} className="transition hover:bg-emerald-50/40">
                   <td className="px-5 py-3.5">
                     <div className="flex items-center gap-2.5">
                       <span
@@ -115,7 +115,7 @@ export default async function CustomersPage({ searchParams }: PageProps) {
                     {c.dob ? c.dob.toISOString().slice(0, 10) : "—"}
                   </td>
                   <td className="px-5 py-3.5">
-                    <span className="rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-bold text-indigo-700">
+                    <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-bold text-emerald-900">
                       {c.visitCount}
                     </span>
                   </td>

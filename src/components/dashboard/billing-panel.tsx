@@ -136,7 +136,7 @@ export function BillingPanel({
           name: "DineLoop OS",
           description: `${planName} (${billingCycle === "MONTHLY" ? "Monthly" : "Yearly"})`,
           order_id: orderData.order_id,
-          theme: { color: "#4f46e5" },
+          theme: { color: "#064e3b" },
           config: {
             display: {
               blocks: {
@@ -288,7 +288,7 @@ export function BillingPanel({
             type="button"
             onClick={() => setBillingCycle("YEARLY")}
             className={`rounded-lg px-3.5 py-1.5 transition ${
-              billingCycle === "YEARLY" ? "bg-white text-indigo-700 shadow-2xs" : "text-slate-500"
+              billingCycle === "YEARLY" ? "bg-white text-emerald-900 shadow-2xs" : "text-slate-500"
             }`}
           >
             Yearly <span className="text-emerald-600">(Save 17%)</span>
@@ -297,7 +297,7 @@ export function BillingPanel({
       </div>
 
       {autoCheckoutPlan && !message && (
-        <p className="rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-2.5 text-sm font-medium text-indigo-900">
+        <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm font-medium text-emerald-950">
           Account created! Complete your Razorpay payment below to activate your{" "}
           <strong>{PLAN_LIST.find((p) => p.id === autoCheckoutPlan)?.name}</strong> subscription.
         </p>
@@ -329,7 +329,7 @@ export function BillingPanel({
                 isCurrent
                   ? "border-emerald-400 bg-emerald-50/40 ring-2 ring-emerald-200"
                   : isPopular
-                    ? "border-indigo-300 bg-white shadow-lg shadow-indigo-500/10"
+                    ? "border-emerald-300 bg-white shadow-lg shadow-emerald-900/10"
                     : "border-slate-200 bg-white shadow-xs"
               }`}
             >
@@ -345,7 +345,7 @@ export function BillingPanel({
                       Payment Pending
                     </span>
                   ) : plan.badge ? (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2.5 py-0.5 text-[10px] font-bold text-indigo-700">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold text-emerald-900">
                       <Sparkles className="h-3 w-3" />
                       {plan.badge}
                     </span>
@@ -410,8 +410,8 @@ export function BillingPanel({
                       isCurrent && !canPayOnline
                         ? "bg-emerald-600 text-white"
                         : isPopular
-                          ? "bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-md hover:opacity-95"
-                          : "bg-indigo-600 text-white shadow-sm hover:bg-indigo-700"
+                          ? "bg-gradient-to-r from-emerald-900 to-emerald-800 text-white shadow-md hover:opacity-95"
+                          : "bg-emerald-800 text-white shadow-sm hover:bg-emerald-900"
                     }`}
                   >
                     {canPayOnline && <CreditCard className="h-3.5 w-3.5" />}

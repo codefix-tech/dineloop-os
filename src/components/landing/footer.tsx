@@ -35,11 +35,11 @@ export function LandingFooter() {
           {/* Brand Column */}
           <div className="lg:col-span-4">
             <Link href="/" className="inline-flex items-center gap-2.5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 via-violet-600 to-orange-500 text-white shadow-md shadow-indigo-500/25">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-900 to-emerald-800 text-white shadow-md shadow-emerald-900/15">
                 <UtensilsCrossed className="h-4 w-4" />
               </div>
               <span className="text-lg font-extrabold tracking-tight text-slate-900">
-                DineLoop <span className="text-indigo-600">OS</span>
+                DineLoop <span className="text-emerald-800">OS</span>
               </span>
             </Link>
 
@@ -52,7 +52,7 @@ export function LandingFooter() {
                 <ShieldCheck className="h-3.5 w-3.5" />
                 5% GST Ready
               </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-200 bg-indigo-50/90 px-3 py-1 text-[11px] font-bold text-indigo-700">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50/90 px-3 py-1 text-[11px] font-bold text-emerald-900">
                 <MessageSquareHeart className="h-3.5 w-3.5" />
                 WhatsApp Cloud API
               </span>
@@ -74,7 +74,7 @@ export function LandingFooter() {
                   <li key={link.label}>
                     <Link
                       href={link.href}
-                      className="text-slate-600 transition hover:text-indigo-600"
+                      className="text-slate-600 transition hover:text-emerald-800"
                     >
                       {link.label}
                     </Link>
@@ -92,7 +92,7 @@ export function LandingFooter() {
                   <li key={link.label}>
                     <Link
                       href={link.href}
-                      className="text-slate-600 transition hover:text-indigo-600"
+                      className="text-slate-600 transition hover:text-emerald-800"
                     >
                       {link.label}
                     </Link>
@@ -110,7 +110,7 @@ export function LandingFooter() {
                   <li key={link.label}>
                     <Link
                       href={link.href}
-                      className="text-slate-600 transition hover:text-indigo-600"
+                      className="text-slate-600 transition hover:text-emerald-800"
                     >
                       {link.label}
                     </Link>
@@ -135,10 +135,10 @@ export function LandingFooter() {
               All Systems Operational
               <ArrowUpRight className="h-3 w-3" />
             </Link>
-            <Link href="/privacy" className="font-medium hover:text-indigo-600">
+            <Link href="/privacy" className="font-medium hover:text-emerald-800">
               Privacy
             </Link>
-            <Link href="/terms" className="font-medium hover:text-indigo-600">
+            <Link href="/terms" className="font-medium hover:text-emerald-800">
               Terms
             </Link>
           </div>

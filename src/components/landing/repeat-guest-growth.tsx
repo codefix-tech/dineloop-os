@@ -11,14 +11,14 @@ import {
 
 const GROWTH_BARS = [
   { label: "Week 1 • First QR Scan & 10% Welcome", pct: 92, color: "from-orange-500 to-amber-400", stat: "92% opt-in" },
-  { label: "Day 15 • Automated Reminder Nudge", pct: 68, color: "from-indigo-500 to-violet-500", stat: "68% open" },
-  { label: "Birthday • Auto 20% OFF WhatsApp", pct: 78, color: "from-rose-500 to-pink-500", stat: "78% redeemed" },
+  { label: "Day 15 • Automated Reminder Nudge", pct: 68, color: "from-emerald-800 to-emerald-700", stat: "68% open" },
+  { label: "Birthday • Auto 20% OFF WhatsApp", pct: 78, color: "from-slate-800 to-slate-700", stat: "78% redeemed" },
   { label: "Day 30 • Win-Back Comeback Coupon", pct: 46, color: "from-emerald-500 to-teal-400", stat: "46% return" },
 ];
 
 const GROWTH_STATS = [
   { label: "Repeat Walk-Ins", value: "+42%", sub: "Within 45 days", icon: Repeat, color: "text-emerald-600 bg-emerald-50" },
-  { label: "Campaign ROI", value: "3.2x", sub: "Avg coupon return", icon: TrendingUp, color: "text-indigo-600 bg-indigo-50" },
+  { label: "Campaign ROI", value: "3.2x", sub: "Avg coupon return", icon: TrendingUp, color: "text-emerald-800 bg-emerald-50" },
   { label: "Birthday Redemptions", value: "78%", sub: "Auto WhatsApp wish", icon: Gift, color: "text-rose-600 bg-rose-50" },
 ];
 
@@ -39,14 +39,14 @@ export function RepeatGuestGrowth() {
           <div className="relative grid items-center gap-10 lg:grid-cols-12">
             {/* Left copy + KPIs */}
             <div className="lg:col-span-6">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-violet-200 bg-violet-50 px-3 py-1 text-xs font-extrabold text-violet-700">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-extrabold text-emerald-700">
                 <Sparkles className="h-3.5 w-3.5" />
                 Repeat Guest Growth Engine
               </span>
 
               <h2 className="mt-4 text-3xl font-black tracking-tight text-slate-900 sm:text-4xl">
                 Turn First-Time Walk-Ins Into{" "}
-                <span className="bg-gradient-to-r from-indigo-600 via-fuchsia-600 to-orange-500 bg-clip-text text-transparent">
+                <span className="bg-gradient-to-r from-emerald-800 via-emerald-600 to-orange-500 bg-clip-text text-transparent">
                   Weekly Regulars
                 </span>
               </h2>
@@ -77,7 +77,7 @@ export function RepeatGuestGrowth() {
               <div className="mt-6 flex flex-wrap gap-3">
                 <Link
                   href="/dashboard/campaigns"
-                  className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 px-5 py-3 text-xs font-bold text-white shadow-md shadow-indigo-600/25 transition hover:-translate-y-0.5 hover:from-indigo-700 hover:to-violet-700"
+                  className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-900 to-emerald-800 px-5 py-3 text-xs font-bold text-white shadow-md shadow-emerald-800/25 transition hover:-translate-y-0.5 hover:from-emerald-900 hover:to-emerald-700"
                 >
                   <MessageSquareHeart className="h-4 w-4" />
                   Launch WhatsApp CRM
@@ -122,7 +122,7 @@ export function RepeatGuestGrowth() {
                   ))}
                 </div>
 
-                <div className="mt-6 flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-gradient-to-r from-indigo-50 via-white to-emerald-50 px-4 py-3 text-xs">
+                <div className="mt-6 flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-gradient-to-r from-emerald-50 via-white to-emerald-50 px-4 py-3 text-xs">
                   <span className="font-semibold text-slate-600">Avg extra repeat revenue / cafe</span>
                   <span className="text-sm font-black text-emerald-700">₹48,000+ / mo</span>
                 </div>

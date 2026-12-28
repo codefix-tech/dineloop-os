@@ -34,28 +34,28 @@ const NAV_GROUPS: Array<{ title: string; items: NavItem[] }> = [
   {
     title: "Operations",
     items: [
-      { href: "/dashboard", label: "Overview", icon: LayoutDashboard, activeBg: "from-indigo-600 to-violet-600 shadow-indigo-500/25", iconTint: "text-indigo-500", roles: ["OWNER", "MANAGER", "STAFF"] },
-      { href: "/dashboard/pos", label: "POS Billing", icon: MonitorSmartphone, activeBg: "from-orange-500 to-amber-500 shadow-orange-500/25", iconTint: "text-orange-500", roles: ["OWNER", "MANAGER", "STAFF"] },
-      { href: "/dashboard/orders", label: "Kitchen (KDS)", icon: ChefHat, activeBg: "from-rose-500 to-pink-500 shadow-rose-500/25", iconTint: "text-rose-500", roles: ["OWNER", "MANAGER", "STAFF"] },
-      { href: "/dashboard/tables", label: "Tables & QRs", icon: QrCode, activeBg: "from-emerald-500 to-teal-500 shadow-emerald-500/25", iconTint: "text-emerald-500", roles: ["OWNER", "MANAGER", "STAFF"] },
+      { href: "/dashboard", label: "Overview", icon: LayoutDashboard, activeBg: "from-emerald-900 to-emerald-800 shadow-emerald-900/15", iconTint: "text-emerald-800", roles: ["OWNER", "MANAGER", "STAFF"] },
+      { href: "/dashboard/pos", label: "POS Billing", icon: MonitorSmartphone, activeBg: "from-emerald-900 to-emerald-800 shadow-emerald-900/15", iconTint: "text-emerald-800", roles: ["OWNER", "MANAGER", "STAFF"] },
+      { href: "/dashboard/orders", label: "Kitchen (KDS)", icon: ChefHat, activeBg: "from-emerald-900 to-emerald-800 shadow-emerald-900/15", iconTint: "text-emerald-800", roles: ["OWNER", "MANAGER", "STAFF"] },
+      { href: "/dashboard/tables", label: "Tables & QRs", icon: QrCode, activeBg: "from-emerald-900 to-emerald-800 shadow-emerald-900/15", iconTint: "text-emerald-800", roles: ["OWNER", "MANAGER", "STAFF"] },
     ],
   },
   {
     title: "Menu & CRM",
     items: [
-      { href: "/dashboard/menu", label: "Menu Catalog", icon: UtensilsCrossed, activeBg: "from-amber-500 to-orange-500 shadow-amber-500/25", iconTint: "text-amber-500", roles: ["OWNER", "MANAGER", "STAFF"] },
-      { href: "/dashboard/customers", label: "Guests CRM", icon: Users, activeBg: "from-sky-500 to-blue-600 shadow-sky-500/25", iconTint: "text-sky-500", roles: ["OWNER", "MANAGER"] },
-      { href: "/dashboard/campaigns", label: "Campaigns", icon: MessageSquareHeart, activeBg: "from-emerald-500 to-teal-600 shadow-emerald-500/25", iconTint: "text-emerald-600", roles: ["OWNER", "MANAGER"] },
-      { href: "/dashboard/redeem", label: "Redeem Coupon", icon: TicketCheck, activeBg: "from-violet-600 to-fuchsia-600 shadow-violet-500/25", iconTint: "text-violet-500", roles: ["OWNER", "MANAGER", "STAFF"] },
+      { href: "/dashboard/menu", label: "Menu Catalog", icon: UtensilsCrossed, activeBg: "from-emerald-900 to-emerald-800 shadow-emerald-900/15", iconTint: "text-emerald-800", roles: ["OWNER", "MANAGER", "STAFF"] },
+      { href: "/dashboard/customers", label: "Guests CRM", icon: Users, activeBg: "from-emerald-900 to-emerald-800 shadow-emerald-900/15", iconTint: "text-emerald-800", roles: ["OWNER", "MANAGER"] },
+      { href: "/dashboard/campaigns", label: "Campaigns", icon: MessageSquareHeart, activeBg: "from-emerald-900 to-emerald-800 shadow-emerald-900/15", iconTint: "text-emerald-800", roles: ["OWNER", "MANAGER"] },
+      { href: "/dashboard/redeem", label: "Redeem Coupon", icon: TicketCheck, activeBg: "from-emerald-900 to-emerald-800 shadow-emerald-900/15", iconTint: "text-emerald-800", roles: ["OWNER", "MANAGER", "STAFF"] },
     ],
   },
   {
     title: "Business",
     items: [
-      { href: "/dashboard/cash", label: "Cash Drawer", icon: Wallet, activeBg: "from-emerald-600 to-teal-600 shadow-emerald-500/25", iconTint: "text-emerald-600", roles: ["OWNER", "MANAGER"] },
-      { href: "/dashboard/reports", label: "Sales Reports", icon: BarChart3, activeBg: "from-indigo-600 to-sky-500 shadow-indigo-500/25", iconTint: "text-indigo-500", roles: ["OWNER", "MANAGER"] },
-      { href: "/dashboard/billing", label: "Plans & Billing", icon: CreditCard, activeBg: "from-amber-500 to-orange-500 shadow-amber-500/25", iconTint: "text-amber-600", roles: ["OWNER", "MANAGER"] },
-      { href: "/dashboard/settings", label: "Settings", icon: Settings, activeBg: "from-slate-700 to-slate-900 shadow-slate-500/25", iconTint: "text-slate-500", roles: ["OWNER", "MANAGER"] },
+      { href: "/dashboard/cash", label: "Cash Drawer", icon: Wallet, activeBg: "from-emerald-900 to-emerald-800 shadow-emerald-900/15", iconTint: "text-emerald-800", roles: ["OWNER", "MANAGER"] },
+      { href: "/dashboard/reports", label: "Sales Reports", icon: BarChart3, activeBg: "from-emerald-900 to-emerald-800 shadow-emerald-900/15", iconTint: "text-emerald-800", roles: ["OWNER", "MANAGER"] },
+      { href: "/dashboard/billing", label: "Plans & Billing", icon: CreditCard, activeBg: "from-emerald-900 to-emerald-800 shadow-emerald-900/15", iconTint: "text-emerald-800", roles: ["OWNER", "MANAGER"] },
+      { href: "/dashboard/settings", label: "Settings", icon: Settings, activeBg: "from-emerald-900 to-emerald-800 shadow-emerald-900/15", iconTint: "text-emerald-800", roles: ["OWNER", "MANAGER"] },
     ],
   },
 ];
