@@ -96,9 +96,9 @@ export function OptInCard({ restaurantSlug, restaurantName, tableToken }: OptInC
   }
 
   return (
-    <div className="rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-50/80 via-white to-amber-50/40 p-5 shadow-xs">
+    <div className="w-full min-w-0 rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-50/80 via-white to-amber-50/40 p-4 shadow-xs sm:p-5">
       <div className="flex items-center gap-2 text-emerald-950">
-        <Gift className="h-5 w-5 text-amber-600" />
+        <Gift className="h-5 w-5 shrink-0 text-amber-600" />
         <h2 className="text-base font-bold">Unlock 10% OFF + Birthday Treats</h2>
       </div>
       <p className="mt-1 text-xs text-slate-600">
@@ -106,7 +106,7 @@ export function OptInCard({ restaurantSlug, restaurantName, tableToken }: OptInC
       </p>
 
       <form onSubmit={handleSubmit} className="mt-4 space-y-3">
-        <div>
+        <div className="min-w-0">
           <label className="block text-xs font-medium text-slate-700">Your Name</label>
           <input
             type="text"
@@ -114,12 +114,12 @@ export function OptInCard({ restaurantSlug, restaurantName, tableToken }: OptInC
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="e.g. Aarav"
-            className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-emerald-700"
+            className="mt-1 w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 py-2 text-base outline-none focus:border-emerald-700 sm:text-sm"
           />
         </div>
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <div>
+          <div className="min-w-0">
             <label className="block text-xs font-medium text-slate-700">WhatsApp Number</label>
             <input
               type="tel"
@@ -127,11 +127,11 @@ export function OptInCard({ restaurantSlug, restaurantName, tableToken }: OptInC
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               placeholder="9876543210"
-              className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-emerald-700"
+              className="mt-1 w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 py-2 text-base outline-none focus:border-emerald-700 sm:text-sm"
             />
           </div>
 
-          <div>
+          <div className="min-w-0">
             <label className="block text-xs font-medium text-slate-700">
               Birthday <span className="text-slate-400">(for free treat)</span>
             </label>
@@ -139,7 +139,7 @@ export function OptInCard({ restaurantSlug, restaurantName, tableToken }: OptInC
               type="date"
               value={dob}
               onChange={(e) => setDob(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-emerald-700"
+              className="mt-1 w-full min-w-0 appearance-none rounded-xl border border-slate-300 bg-white px-3 py-2 text-base outline-none focus:border-emerald-700 sm:text-sm"
             />
           </div>
         </div>

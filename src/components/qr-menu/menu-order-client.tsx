@@ -271,15 +271,15 @@ export function MenuOrderClient({
             {tableOrders.map((order) => (
               <div
                 key={order.id}
-                className="flex items-center justify-between rounded-xl bg-white px-3 py-2 text-xs shadow-2xs"
+                className="flex flex-col gap-2 rounded-xl bg-white px-3 py-2.5 text-xs shadow-2xs sm:flex-row sm:items-center sm:justify-between"
               >
-                <div>
+                <div className="min-w-0 flex-1">
                   <span className="font-semibold text-slate-900">{order.guestName}: </span>
-                  <span className="text-slate-600">
+                  <span className="break-words text-slate-600">
                     {order.items.map((i) => `${i.quantity}x ${i.name}`).join(", ")}
                   </span>
                 </div>
-                <div className="ml-2 flex shrink-0 items-center gap-1.5">
+                <div className="flex shrink-0 items-center gap-1.5 self-start sm:ml-2 sm:self-auto">
                   <span className="rounded-full bg-amber-100 px-2 py-0.5 font-semibold text-amber-800">
                     {order.status.replaceAll("_", " ")}
                   </span>
@@ -380,19 +380,19 @@ export function MenuOrderClient({
 
       {items.length > 0 && (
         <div className="space-y-2.5">
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="relative flex-1 min-w-[180px]">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+            <div className="relative min-w-0 flex-1">
               <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
               <input
                 type="search"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search dishes, coffee, snacks..."
-                className="w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-3 text-xs outline-none focus:border-emerald-700"
+                className="w-full min-w-0 rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-3 text-base outline-none focus:border-emerald-700 sm:text-xs"
               />
             </div>
 
-            <div className="inline-flex rounded-xl border border-slate-200 bg-white p-0.5 text-[11px] font-bold">
+            <div className="inline-flex w-full shrink-0 rounded-xl border border-slate-200 bg-white p-0.5 text-xs font-bold sm:w-auto sm:text-[11px]">
               {(
                 [
                   { id: "ALL", label: "All" },
@@ -404,7 +404,7 @@ export function MenuOrderClient({
                   key={opt.id}
                   type="button"
                   onClick={() => setDietFilter(opt.id)}
-                  className={`rounded-lg px-2.5 py-1.5 transition ${
+                  className={`flex-1 rounded-lg px-2.5 py-1.5 transition sm:flex-none ${
                     dietFilter === opt.id
                       ? "bg-emerald-900 text-white"
                       : "text-slate-600 hover:text-slate-900"
@@ -417,13 +417,13 @@ export function MenuOrderClient({
           </div>
 
           {allCategories.length > 2 && (
-            <div className="flex flex-wrap gap-1.5">
+            <div className="flex gap-1.5 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
               {allCategories.map((cat) => (
                 <button
                   key={cat}
                   type="button"
                   onClick={() => setSelectedCategory(cat)}
-                  className={`rounded-full px-3 py-1 text-[11px] font-semibold transition ${
+                  className={`shrink-0 rounded-full px-3 py-1 text-[11px] font-semibold transition ${
                     selectedCategory === cat
                       ? "bg-emerald-900 text-white"
                       : "border border-slate-200 bg-white text-slate-600 hover:border-emerald-300"
@@ -447,13 +447,13 @@ export function MenuOrderClient({
             <h2 className="mb-3 text-sm font-bold uppercase tracking-wider text-slate-500">
               {category}
             </h2>
-            <div className="space-y-3">
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
               {catItems.map((item) => {
                 const qty = cart[item.id] ?? 0;
                 return (
                   <div
                     key={item.id}
-                    className="flex items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-xs"
+                    className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-3.5 shadow-xs sm:gap-4 sm:p-4"
                   >
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2">
@@ -469,10 +469,10 @@ export function MenuOrderClient({
                             }`}
                           />
                         </span>
-                        <h3 className="font-semibold text-slate-900">{item.name}</h3>
+                        <h3 className="truncate font-semibold text-slate-900">{item.name}</h3>
                       </div>
                       {item.description && (
-                        <p className="mt-1 text-xs text-slate-500">{item.description}</p>
+                        <p className="mt-1 line-clamp-2 text-xs text-slate-500">{item.description}</p>
                       )}
                       <p className="mt-1.5 text-sm font-bold text-slate-900">
                         {formatPaiseToInr(item.pricePaise)}
@@ -522,7 +522,7 @@ export function MenuOrderClient({
       {orderingEnabled && totalCount > 0 && (
         <form
           onSubmit={handlePlaceOrder}
-          className="sticky bottom-4 rounded-2xl border border-slate-300 bg-white p-4 shadow-lg"
+          className="sticky bottom-3 max-h-[78dvh] overflow-y-auto rounded-2xl border border-slate-300 bg-white p-4 shadow-lg sm:bottom-4"
         >
           <div className="flex items-center justify-between border-b border-slate-100 pb-3">
             <div className="flex items-center gap-2 font-bold text-slate-900">
@@ -563,21 +563,21 @@ export function MenuOrderClient({
             </button>
           </div>
 
-          <div className="mt-3 grid gap-2 sm:grid-cols-2">
+          <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
             <input
               type="text"
               required
               value={guestName}
               onChange={(e) => setGuestName(e.target.value)}
               placeholder="Your name (e.g. Aarav)"
-              className="rounded-xl border border-slate-300 px-3 py-2 text-xs outline-none focus:border-amber-500"
+              className="w-full min-w-0 rounded-xl border border-slate-300 px-3 py-2 text-base outline-none focus:border-amber-500 sm:text-xs"
             />
             <input
               type="text"
               value={couponCode}
               onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
               placeholder="Coupon code (optional)"
-              className="rounded-xl border border-slate-300 px-3 py-2 font-mono text-xs uppercase outline-none focus:border-amber-500"
+              className="w-full min-w-0 rounded-xl border border-slate-300 px-3 py-2 font-mono text-base uppercase outline-none focus:border-amber-500 sm:text-xs"
             />
           </div>
 
@@ -589,7 +589,7 @@ export function MenuOrderClient({
                 value={customerPhone}
                 onChange={(e) => setCustomerPhone(e.target.value)}
                 placeholder="10-digit mobile number for delivery updates"
-                className="w-full rounded-xl border border-emerald-200 bg-emerald-50/40 px-3 py-2 text-xs outline-none focus:border-emerald-700"
+                className="w-full min-w-0 rounded-xl border border-emerald-200 bg-emerald-50/40 px-3 py-2 text-base outline-none focus:border-emerald-700 sm:text-xs"
               />
               <input
                 type="text"
@@ -597,7 +597,7 @@ export function MenuOrderClient({
                 value={deliveryAddress}
                 onChange={(e) => setDeliveryAddress(e.target.value)}
                 placeholder="Full delivery address (flat, street, landmark)"
-                className="w-full rounded-xl border border-emerald-200 bg-emerald-50/40 px-3 py-2 text-xs outline-none focus:border-emerald-700"
+                className="w-full min-w-0 rounded-xl border border-emerald-200 bg-emerald-50/40 px-3 py-2 text-base outline-none focus:border-emerald-700 sm:text-xs"
               />
             </div>
           )}
@@ -606,7 +606,7 @@ export function MenuOrderClient({
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             placeholder="Cooking notes (e.g. less sugar, extra hot)"
-            className="mt-2 w-full rounded-xl border border-slate-300 px-3 py-2 text-xs outline-none focus:border-amber-500"
+            className="mt-2 w-full min-w-0 rounded-xl border border-slate-300 px-3 py-2 text-base outline-none focus:border-amber-500 sm:text-xs"
           />
 
           {error && (

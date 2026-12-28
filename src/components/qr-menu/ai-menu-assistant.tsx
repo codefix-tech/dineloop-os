@@ -34,9 +34,9 @@ export function AiMenuAssistant({ restaurantSlug }: { restaurantSlug: string }) 
   }
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+    <div className="w-full min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
       <div className="flex items-center gap-2 text-slate-900">
-        <Bot className="h-4 w-4 text-emerald-800" />
+        <Bot className="h-4 w-4 shrink-0 text-emerald-800" />
         <h2 className="text-sm font-bold">Ask Menu AI (English / Hinglish)</h2>
       </div>
 
@@ -68,12 +68,12 @@ export function AiMenuAssistant({ restaurantSlug }: { restaurantSlug: string }) 
           value={question}
           onChange={(e) => setQuestion(e.target.value)}
           placeholder="Ask about spice, veg, or coffee..."
-          className="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-700"
+          className="min-w-0 flex-1 rounded-xl border border-slate-300 px-3 py-2 text-base outline-none focus:border-emerald-700 sm:text-sm"
         />
         <button
           type="submit"
           disabled={loading}
-          className="inline-flex items-center justify-center rounded-xl bg-emerald-900 px-3.5 py-2 text-white transition hover:bg-emerald-800 disabled:opacity-60"
+          className="inline-flex shrink-0 items-center justify-center rounded-xl bg-emerald-900 px-3.5 py-2 text-white transition hover:bg-emerald-800 disabled:opacity-60"
         >
           <Send className="h-4 w-4" />
         </button>

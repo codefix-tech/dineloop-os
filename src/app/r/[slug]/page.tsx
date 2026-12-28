@@ -37,35 +37,39 @@ export default async function PublicQrMenuPage({ params, searchParams }: PagePro
   const activeTable = Array.isArray(restaurant.tables) ? restaurant.tables[0] : undefined;
 
   return (
-    <main className="mx-auto max-w-xl px-4 pb-24 pt-6">
-      <header className="flex items-center justify-between border-b border-slate-200 pb-4">
-        <div className="flex items-center gap-3">
-          <BrandMark className="h-11 w-11 shrink-0 shadow-xs" />
-          <div>
-            <h1 className="text-xl font-bold text-slate-900">{restaurant.name}</h1>
+    <main className="mx-auto w-full max-w-4xl overflow-x-hidden px-3 pb-28 pt-4 sm:px-6 sm:pt-6">
+      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
+        <div className="flex min-w-0 items-center gap-3">
+          <BrandMark className="h-10 w-10 shrink-0 shadow-xs sm:h-11 sm:w-11" />
+          <div className="min-w-0">
+            <h1 className="truncate text-lg font-bold text-slate-900 sm:text-xl">
+              {restaurant.name}
+            </h1>
             <p className="text-xs text-slate-500">Digital Menu, Ordering &amp; Rewards</p>
           </div>
         </div>
         {activeTable && (
-          <span className="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-900">
+          <span className="shrink-0 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-900">
             {activeTable.label}
           </span>
         )}
       </header>
 
-      <section className="mt-5">
-        <OptInCard
-          restaurantSlug={restaurant.slug}
-          restaurantName={restaurant.name}
-          tableToken={activeTable?.qrToken}
-        />
-      </section>
+      <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-start">
+        <section className="lg:col-span-7">
+          <OptInCard
+            restaurantSlug={restaurant.slug}
+            restaurantName={restaurant.name}
+            tableToken={activeTable?.qrToken}
+          />
+        </section>
 
-      <section className="mt-4">
-        <AiMenuAssistant restaurantSlug={restaurant.slug} />
-      </section>
+        <section className="lg:col-span-5">
+          <AiMenuAssistant restaurantSlug={restaurant.slug} />
+        </section>
+      </div>
 
-      <section className="mt-8">
+      <section className="mt-6 sm:mt-8">
         <MenuOrderClient
           restaurantSlug={restaurant.slug}
           restaurantName={restaurant.name}
