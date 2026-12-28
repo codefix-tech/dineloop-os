@@ -123,47 +123,90 @@ async function extractWithGemini(base64: string, mimeType: string): Promise<stri
   return text;
 }
 
+const GROQ_PREFERRED_VISION_MODELS = [
+  "meta-llama/llama-4-scout-17b-16e-instruct",
+  "meta-llama/llama-4-maverick-17b-128e-instruct",
+  "llama-3.2-90b-vision-preview",
+  "llama-3.2-11b-vision-preview",
+];
+
+async function getAvailableGroqVisionModels(): Promise<string[]> {
+  try {
+    const res = await fetch("https://api.groq.com/openai/v1/models", {
+      headers: { Authorization: `Bearer ${env.GROQ_API_KEY}` },
+    });
+    if (!res.ok) return GROQ_PREFERRED_VISION_MODELS;
+    const data = (await res.json()) as { data?: Array<{ id?: string }> };
+    const availableIds = new Set(
+      (data.data ?? []).map((m) => m.id).filter((id): id is string => Boolean(id))
+    );
+
+    const prioritized = GROQ_PREFERRED_VISION_MODELS.filter((id) => availableIds.has(id));
+    const otherVision = Array.from(availableIds).filter(
+      (id) =>
+        !prioritized.includes(id) &&
+        /(vision|llama-4|pixtral|llava)/i.test(id)
+    );
+    return [...prioritized, ...otherVision];
+  } catch {
+    return GROQ_PREFERRED_VISION_MODELS;
+  }
+}
+
 async function extractWithGroq(base64: string, mimeType: string): Promise<string> {
-  const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${env.GROQ_API_KEY}`,
-    },
-    body: JSON.stringify({
-      model: "meta-llama/llama-4-scout-17b-16e-instruct",
-      temperature: 0.2,
-      max_tokens: 4096,
-      messages: [
-        {
-          role: "user",
-          content: [
-            { type: "text", text: EXTRACTION_PROMPT },
-            {
-              type: "image_url",
-              image_url: {
-                url: `data:${mimeType};base64,${base64}`,
+  const models = await getAvailableGroqVisionModels();
+  if (models.length === 0) {
+    throw new Error(
+      "Your Groq API key does not have a vision model enabled. Please add GEMINI_API_KEY in Vercel environment variables (supports both Menu Photos and PDFs)."
+    );
+  }
+
+  let lastError = "Groq vision extraction failed.";
+  for (const model of models) {
+    const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${env.GROQ_API_KEY}`,
+      },
+      body: JSON.stringify({
+        model,
+        temperature: 0.2,
+        max_tokens: 4096,
+        messages: [
+          {
+            role: "user",
+            content: [
+              { type: "text", text: EXTRACTION_PROMPT },
+              {
+                type: "image_url",
+                image_url: {
+                  url: `data:${mimeType};base64,${base64}`,
+                },
               },
-            },
-          ],
-        },
-      ],
-    }),
-  });
+            ],
+          },
+        ],
+      }),
+    });
 
-  if (!res.ok) {
-    const errText = await res.text().catch(() => "");
-    throw new Error(`Groq vision extraction failed (${res.status}): ${errText.slice(0, 200)}`);
+    if (!res.ok) {
+      const errText = await res.text().catch(() => "");
+      lastError = `Groq vision (${model}) failed (${res.status}): ${errText.slice(0, 200)}`;
+      if (res.status === 404 || res.status === 400) {
+        continue;
+      }
+      throw new Error(lastError);
+    }
+
+    const data = (await res.json()) as {
+      choices?: Array<{ message?: { content?: string } }>;
+    };
+    const text = data.choices?.[0]?.message?.content;
+    if (text) return text;
   }
 
-  const data = (await res.json()) as {
-    choices?: Array<{ message?: { content?: string } }>;
-  };
-  const text = data.choices?.[0]?.message?.content;
-  if (!text) {
-    throw new Error("Groq vision returned an empty response.");
-  }
-  return text;
+  throw new Error(lastError);
 }
 
 /**
