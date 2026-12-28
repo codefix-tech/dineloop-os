@@ -1,8 +1,7 @@
-import crypto from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { db } from "@/server/db";
-import { env } from "@/lib/env";
+import { isRazorpayConfigured, verifyRazorpayPaymentSignature } from "@/lib/razorpay";
 import { requireApiSession } from "@/server/auth";
 
 const updatePlanSchema = z.object({
@@ -11,21 +10,6 @@ const updatePlanSchema = z.object({
   razorpayPaymentId: z.string().optional(),
   razorpaySignature: z.string().optional(),
 });
-
-function verifyRazorpaySignature(params: {
-  orderId: string;
-  paymentId: string;
-  signature: string;
-  secret: string;
-}): boolean {
-  const expected = crypto
-    .createHmac("sha256", params.secret)
-    .update(`${params.orderId}|${params.paymentId}`)
-    .digest("hex");
-  const a = Buffer.from(expected, "hex");
-  const b = Buffer.from(params.signature, "hex");
-  return a.length === b.length && crypto.timingSafeEqual(a, b);
-}
 
 export async function PATCH(req: NextRequest) {
   const auth = await requireApiSession(["OWNER"]);
@@ -44,9 +28,7 @@ export async function PATCH(req: NextRequest) {
   }
 
   const isPaidUpgrade = parsed.data.plan !== "RETENTION";
-  const razorpayConfigured = Boolean(env.RAZORPAY_KEY_ID && env.RAZORPAY_KEY_SECRET);
-
-  if (isPaidUpgrade && razorpayConfigured) {
+  if (isPaidUpgrade && isRazorpayConfigured()) {
     const { razorpayOrderId, razorpayPaymentId, razorpaySignature } = parsed.data;
     if (!razorpayOrderId || !razorpayPaymentId || !razorpaySignature) {
       return NextResponse.json(
@@ -55,11 +37,10 @@ export async function PATCH(req: NextRequest) {
       );
     }
 
-    const valid = verifyRazorpaySignature({
+    const valid = verifyRazorpayPaymentSignature({
       orderId: razorpayOrderId,
       paymentId: razorpayPaymentId,
       signature: razorpaySignature,
-      secret: env.RAZORPAY_KEY_SECRET!,
     });
     if (!valid) {
       return NextResponse.json({ error: "Invalid Razorpay payment signature" }, { status: 400 });

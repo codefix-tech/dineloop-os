@@ -2,8 +2,30 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Check, Crown, Sparkles, MessageCircle } from "lucide-react";
+import Script from "next/script";
+import { Check, Crown, Sparkles, MessageCircle, CreditCard } from "lucide-react";
 import { PLAN_LIST, type SubscriptionPlanId } from "@/lib/plans";
+
+interface RazorpaySuccessResponse {
+  razorpay_payment_id: string;
+  razorpay_order_id: string;
+  razorpay_signature: string;
+}
+
+interface RazorpayFailedResponse {
+  error?: { description?: string; reason?: string };
+}
+
+interface RazorpayInstance {
+  open(): void;
+  on(event: "payment.failed", handler: (res: RazorpayFailedResponse) => void): void;
+}
+
+declare global {
+  interface Window {
+    Razorpay?: new (options: Record<string, unknown>) => RazorpayInstance;
+  }
+}
 
 export function BillingPanel({
   currentPlan: initialPlan,
@@ -21,8 +43,114 @@ export function BillingPanel({
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  async function payWithRazorpay(planId: SubscriptionPlanId, amountRupees: number) {
+    const keyId = process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID;
+    if (!keyId) {
+      setError("Razorpay public key is not configured yet.");
+      return;
+    }
+    if (!window.Razorpay) {
+      setError("Payment gateway is still loading. Please try again in a second.");
+      return;
+    }
+
+    setError(null);
+    setMessage(null);
+    setUpdatingId(planId);
+
+    try {
+      const amountPaise = Math.round(amountRupees * 100);
+      const orderRes = await fetch("/api/create-order", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          amount: amountPaise,
+          currency: "INR",
+          plan: planId,
+        }),
+      });
+      const orderData = (await orderRes.json()) as {
+        order_id?: string;
+        amount?: number;
+        currency?: string;
+        error?: string;
+      };
+
+      if (!orderRes.ok || !orderData.order_id) {
+        setError(orderData.error || "Could not start Razorpay checkout.");
+        setUpdatingId(null);
+        return;
+      }
+
+      const planName = PLAN_LIST.find((p) => p.id === planId)?.name ?? planId;
+
+      const rzp = new window.Razorpay({
+        key: keyId,
+        amount: orderData.amount,
+        currency: orderData.currency ?? "INR",
+        name: "DineLoop OS",
+        description: `${planName} (${billingCycle === "MONTHLY" ? "Monthly" : "Yearly"})`,
+        order_id: orderData.order_id,
+        theme: { color: "#4f46e5" },
+        modal: {
+          ondismiss: () => {
+            setUpdatingId(null);
+            setError("Payment cancelled.");
+          },
+        },
+        handler: async (response: RazorpaySuccessResponse) => {
+          try {
+            const verifyRes = await fetch("/api/verify-payment", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                razorpay_order_id: response.razorpay_order_id,
+                razorpay_payment_id: response.razorpay_payment_id,
+                razorpay_signature: response.razorpay_signature,
+                plan: planId,
+              }),
+            });
+            const verifyData = (await verifyRes.json()) as { ok?: boolean; error?: string };
+            if (!verifyRes.ok || !verifyData.ok) {
+              setError(verifyData.error || "Payment verification failed.");
+              return;
+            }
+            setCurrentPlan(planId);
+            setMessage(
+              `Payment verified (${response.razorpay_payment_id})! ${planName} is now active.`,
+            );
+            router.refresh();
+          } catch {
+            setError("Network error while verifying payment.");
+          } finally {
+            setUpdatingId(null);
+          }
+        },
+      });
+
+      rzp.on("payment.failed", (res: RazorpayFailedResponse) => {
+        setUpdatingId(null);
+        setError(res.error?.description || "Payment failed. Please try another method.");
+      });
+
+      rzp.open();
+    } catch {
+      setUpdatingId(null);
+      setError("Network error while initiating payment.");
+    }
+  }
+
   async function selectPlan(planId: SubscriptionPlanId) {
     if (!isOwner || planId === currentPlan) return;
+    const plan = PLAN_LIST.find((p) => p.id === planId);
+    const amountRupees =
+      billingCycle === "MONTHLY" ? plan?.monthlyPriceInr : plan?.yearlyPriceInr;
+
+    if (amountRupees && amountRupees > 0 && process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID) {
+      await payWithRazorpay(planId, amountRupees);
+      return;
+    }
+
     setError(null);
     setMessage(null);
     setUpdatingId(planId);
@@ -32,13 +160,13 @@ export function BillingPanel({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ plan: planId }),
       });
-      const data = await res.json();
+      const data = (await res.json()) as { error?: string };
       if (!res.ok) {
         setError(data.error || "Could not switch plan");
         return;
       }
       setCurrentPlan(planId);
-      setMessage(`Plan updated to ${PLAN_LIST.find((p) => p.id === planId)?.name}.`);
+      setMessage(`Plan updated to ${plan?.name ?? planId}.`);
       router.refresh();
     } catch {
       setError("Network error while updating plan");
@@ -49,6 +177,8 @@ export function BillingPanel({
 
   return (
     <div className="space-y-6">
+      <Script src="https://checkout.razorpay.com/v1/checkout.js" strategy="lazyOnload" />
+
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
         <div>
           <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
@@ -173,9 +303,14 @@ export function BillingPanel({
                 ) : (
                   <button
                     type="button"
-                    disabled={!isOwner || isCurrent || updatingId === plan.id}
+                    disabled={
+                      !isOwner ||
+                      isCurrent ||
+                      plan.comingSoon ||
+                      updatingId === plan.id
+                    }
                     onClick={() => void selectPlan(plan.id)}
-                    className={`w-full rounded-xl py-2.5 text-xs font-bold transition disabled:cursor-not-allowed disabled:opacity-60 ${
+                    className={`flex w-full items-center justify-center gap-2 rounded-xl py-2.5 text-xs font-bold transition disabled:cursor-not-allowed disabled:opacity-60 ${
                       isCurrent
                         ? "bg-emerald-600 text-white"
                         : isPopular
@@ -183,13 +318,18 @@ export function BillingPanel({
                           : "border border-slate-300 bg-white text-slate-900 hover:bg-slate-50"
                     }`}
                   >
+                    {!isCurrent && price !== null && <CreditCard className="h-3.5 w-3.5" />}
                     {isCurrent
                       ? "Current Plan"
-                      : updatingId === plan.id
-                        ? "Updating..."
-                        : isOwner
-                          ? plan.ctaLabel
-                          : "Owner Only"}
+                      : plan.comingSoon
+                        ? "Coming Soon"
+                        : updatingId === plan.id
+                          ? "Opening Checkout..."
+                          : isOwner
+                            ? price !== null
+                              ? `Pay ₹${price.toLocaleString("en-IN")} with Razorpay`
+                              : plan.ctaLabel
+                            : "Owner Only"}
                   </button>
                 )}
               </div>
@@ -199,7 +339,7 @@ export function BillingPanel({
       </div>
 
       <p className="text-center text-xs text-slate-500">
-        Your dashboard automatically unlocks or locks modules based on your active plan. All prices exclude applicable GST.
+        Payments are secured via Razorpay Standard Checkout (UPI, Cards, Netbanking). All prices exclude applicable GST.
       </p>
     </div>
   );
