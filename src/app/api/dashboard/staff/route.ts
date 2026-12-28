@@ -31,30 +31,67 @@ export async function POST(req: NextRequest) {
   }
 
   const email = parsed.data.email.toLowerCase();
-  const user = await db.user.upsert({
+  const existingUser = await db.user.findUnique({
     where: { email },
-    update: {},
-    create: {
-      email,
-      name: parsed.data.name,
-      passwordHash: hashPassword(parsed.data.password),
+    include: {
+      memberships: { select: { restaurantId: true } },
     },
   });
 
-  const membership = await db.restaurantMember.upsert({
-    where: {
-      restaurantId_userId: {
+  if (existingUser) {
+    if (existingUser.id === session.userId) {
+      return NextResponse.json(
+        { error: "You cannot change your own OWNER role." },
+        { status: 400 },
+      );
+    }
+
+    const belongsToOtherRestaurant = existingUser.memberships.some(
+      (m) => m.restaurantId !== session.restaurantId,
+    );
+    if (belongsToOtherRestaurant) {
+      return NextResponse.json(
+        { error: "This email is already registered to another restaurant. Use a unique email for staff." },
+        { status: 409 },
+      );
+    }
+
+    const membership = await db.restaurantMember.upsert({
+      where: {
+        restaurantId_userId: {
+          restaurantId: session.restaurantId,
+          userId: existingUser.id,
+        },
+      },
+      update: { role: parsed.data.role },
+      create: {
+        restaurantId: session.restaurantId,
+        userId: existingUser.id,
+        role: parsed.data.role,
+      },
+      include: { user: { select: { id: true, name: true, email: true } } },
+    });
+
+    return NextResponse.json({ ok: true, member: membership }, { status: 200 });
+  }
+
+  const membership = await db.$transaction(async (tx) => {
+    const user = await tx.user.create({
+      data: {
+        email,
+        name: parsed.data.name,
+        passwordHash: hashPassword(parsed.data.password),
+      },
+    });
+
+    return tx.restaurantMember.create({
+      data: {
         restaurantId: session.restaurantId,
         userId: user.id,
+        role: parsed.data.role,
       },
-    },
-    update: { role: parsed.data.role },
-    create: {
-      restaurantId: session.restaurantId,
-      userId: user.id,
-      role: parsed.data.role,
-    },
-    include: { user: { select: { id: true, name: true, email: true } } },
+      include: { user: { select: { id: true, name: true, email: true } } },
+    });
   });
 
   return NextResponse.json({ ok: true, member: membership }, { status: 201 });
