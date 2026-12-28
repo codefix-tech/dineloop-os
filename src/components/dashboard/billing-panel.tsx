@@ -137,6 +137,28 @@ export function BillingPanel({
           description: `${planName} (${billingCycle === "MONTHLY" ? "Monthly" : "Yearly"})`,
           order_id: orderData.order_id,
           theme: { color: "#4f46e5" },
+          config: {
+            display: {
+              blocks: {
+                upi_apps: {
+                  name: "Pay using UPI App (PhonePe / GPay / Paytm)",
+                  instruments: [{ method: "upi", flows: ["intent"] }],
+                },
+                other: {
+                  name: "UPI ID, QR, Cards & Netbanking",
+                  instruments: [
+                    { method: "upi", flows: ["collect", "qr"] },
+                    { method: "card" },
+                    { method: "netbanking" },
+                  ],
+                },
+              },
+              sequence: ["block.upi_apps", "block.other"],
+              preferences: {
+                show_default_blocks: false,
+              },
+            },
+          },
           modal: {
             ondismiss: () => {
               setUpdatingId(null);
