@@ -7,6 +7,14 @@ import { db } from "@/server/db";
 
 export type MemberRole = SessionPayload["role"];
 
+export const getRestaurantPlan = cache(async (restaurantId: string) => {
+  const restaurant = await db.restaurant.findUnique({
+    where: { id: restaurantId },
+    select: { plan: true },
+  });
+  return restaurant?.plan ?? "FULL_POS";
+});
+
 export function hasRole(role: MemberRole, allowed?: MemberRole[]): boolean {
   if (!allowed || allowed.length === 0) return true;
   return allowed.includes(role);

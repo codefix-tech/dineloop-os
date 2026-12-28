@@ -1,11 +1,17 @@
 import { db } from "@/server/db";
-import { requireTenantSession } from "@/server/auth";
+import { requireTenantSession, getRestaurantPlan } from "@/server/auth";
+import { canAccessModule } from "@/lib/plans";
+import { PlanGate } from "@/components/dashboard/plan-gate";
 import { MenuManager } from "@/components/dashboard/menu-manager";
 
 export const dynamic = "force-dynamic";
 
 export default async function DashboardMenuPage() {
   const session = await requireTenantSession();
+  const plan = await getRestaurantPlan(session.restaurantId);
+  if (!canAccessModule(plan, "MENU")) {
+    return <PlanGate featureName="Menu Catalog" currentPlan={plan} requiredPlan="FULL_POS" />;
+  }
 
   const items = await db.menuItem.findMany({
     where: { restaurantId: session.restaurantId },

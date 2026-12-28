@@ -1,6 +1,8 @@
 import { IndianRupee, Receipt, ShoppingBag, TrendingUp, BarChart3 } from "lucide-react";
 import { db } from "@/server/db";
-import { requireTenantSession } from "@/server/auth";
+import { requireTenantSession, getRestaurantPlan } from "@/server/auth";
+import { canAccessModule } from "@/lib/plans";
+import { PlanGate } from "@/components/dashboard/plan-gate";
 import { formatPaiseToInr } from "@/lib/currency";
 
 export const dynamic = "force-dynamic";
@@ -14,6 +16,10 @@ const PAYMENT_STYLES: Record<string, { bar: string; badge: string }> = {
 
 export default async function DashboardReportsPage() {
   const session = await requireTenantSession(["OWNER", "MANAGER"]);
+  const plan = await getRestaurantPlan(session.restaurantId);
+  if (!canAccessModule(plan, "REPORTS")) {
+    return <PlanGate featureName="Sales & GST Reports" currentPlan={plan} requiredPlan="FULL_POS" />;
+  }
 
   const orders = await db.order.findMany({
     where: {

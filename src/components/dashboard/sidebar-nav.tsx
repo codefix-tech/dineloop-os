@@ -14,7 +14,10 @@ import {
   BarChart3,
   Settings,
   Wallet,
+  CreditCard,
+  Lock,
 } from "lucide-react";
+import { isHrefUnlocked, type SubscriptionPlanId } from "@/lib/plans";
 
 type Role = "OWNER" | "MANAGER" | "STAFF";
 
@@ -51,12 +54,19 @@ const NAV_GROUPS: Array<{ title: string; items: NavItem[] }> = [
     items: [
       { href: "/dashboard/cash", label: "Cash Drawer", icon: Wallet, activeBg: "from-emerald-600 to-teal-600 shadow-emerald-500/25", iconTint: "text-emerald-600", roles: ["OWNER", "MANAGER"] },
       { href: "/dashboard/reports", label: "Sales Reports", icon: BarChart3, activeBg: "from-indigo-600 to-sky-500 shadow-indigo-500/25", iconTint: "text-indigo-500", roles: ["OWNER", "MANAGER"] },
+      { href: "/dashboard/billing", label: "Plans & Billing", icon: CreditCard, activeBg: "from-amber-500 to-orange-500 shadow-amber-500/25", iconTint: "text-amber-600", roles: ["OWNER", "MANAGER"] },
       { href: "/dashboard/settings", label: "Settings", icon: Settings, activeBg: "from-slate-700 to-slate-900 shadow-slate-500/25", iconTint: "text-slate-500", roles: ["OWNER", "MANAGER"] },
     ],
   },
 ];
 
-export function SidebarNav({ role }: { role: Role }) {
+export function SidebarNav({
+  role,
+  plan = "FULL_POS",
+}: {
+  role: Role;
+  plan?: SubscriptionPlanId;
+}) {
   const pathname = usePathname();
 
   return (
@@ -73,6 +83,7 @@ export function SidebarNav({ role }: { role: Role }) {
             <div className="mt-2 space-y-1">
               {visibleItems.map((item) => {
                 const Icon = item.icon;
+                const unlocked = isHrefUnlocked(plan, item.href);
                 const isActive =
                   item.href === "/dashboard"
                     ? pathname === "/dashboard"
@@ -85,19 +96,22 @@ export function SidebarNav({ role }: { role: Role }) {
                     className={`group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-all duration-150 ${
                       isActive
                         ? `bg-gradient-to-r text-white shadow-md ${item.activeBg}`
-                        : "text-slate-600 hover:bg-white/90 hover:text-slate-900 hover:shadow-2xs"
+                        : unlocked
+                          ? "text-slate-600 hover:bg-white/90 hover:text-slate-900 hover:shadow-2xs"
+                          : "text-slate-400 hover:bg-slate-50 hover:text-slate-600"
                     }`}
                   >
                     <span
                       className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg transition ${
                         isActive
                           ? "bg-white/20 text-white"
-                          : `bg-slate-100/90 ${item.iconTint} group-hover:scale-105`
+                          : `bg-slate-100/90 ${unlocked ? item.iconTint : "text-slate-400"} group-hover:scale-105`
                       }`}
                     >
                       <Icon className="h-4 w-4" />
                     </span>
-                    <span className="truncate">{item.label}</span>
+                    <span className="flex-1 truncate">{item.label}</span>
+                    {!unlocked && <Lock className="h-3.5 w-3.5 shrink-0 text-slate-400" />}
                   </Link>
                 );
               })}

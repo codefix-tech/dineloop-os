@@ -4,10 +4,17 @@ import { useState } from "react";
 import { Menu, X, UtensilsCrossed } from "lucide-react";
 import { SidebarNav } from "@/components/dashboard/sidebar-nav";
 import { LogoutButton } from "@/components/dashboard/logout-button";
+import type { SubscriptionPlanId } from "@/lib/plans";
 
 type Role = "OWNER" | "MANAGER" | "STAFF";
 
-export function MobileNavDrawer({ role }: { role: Role }) {
+export function MobileNavDrawer({
+  role,
+  plan = "FULL_POS",
+}: {
+  role: Role;
+  plan?: SubscriptionPlanId;
+}) {
   const [open, setOpen] = useState(false);
 
   return (
@@ -49,7 +56,7 @@ export function MobileNavDrawer({ role }: { role: Role }) {
             </div>
 
             <div className="flex-1 overflow-y-auto" onClick={() => setOpen(false)}>
-              <SidebarNav role={role} />
+              <SidebarNav role={role} plan={plan} />
             </div>
 
             <div className="space-y-2 border-t border-slate-100 p-4">

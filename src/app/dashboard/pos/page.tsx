@@ -1,12 +1,18 @@
 import { notFound } from "next/navigation";
 import { db } from "@/server/db";
-import { requireTenantSession } from "@/server/auth";
+import { requireTenantSession, getRestaurantPlan } from "@/server/auth";
+import { canAccessModule } from "@/lib/plans";
+import { PlanGate } from "@/components/dashboard/plan-gate";
 import { PosTerminal } from "@/components/dashboard/pos-terminal";
 
 export const dynamic = "force-dynamic";
 
 export default async function DashboardPosPage() {
   const session = await requireTenantSession();
+  const plan = await getRestaurantPlan(session.restaurantId);
+  if (!canAccessModule(plan, "POS")) {
+    return <PlanGate featureName="POS Billing" currentPlan={plan} requiredPlan="FULL_POS" />;
+  }
 
   const [restaurant, tables, openSessions, menuItems] = await Promise.all([
     db.restaurant.findUnique({

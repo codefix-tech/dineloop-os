@@ -1,11 +1,17 @@
 import { db } from "@/server/db";
-import { requireTenantSession } from "@/server/auth";
+import { requireTenantSession, getRestaurantPlan } from "@/server/auth";
+import { canAccessModule } from "@/lib/plans";
+import { PlanGate } from "@/components/dashboard/plan-gate";
 import { CashDrawer, type CashSummary } from "@/components/dashboard/cash-drawer";
 
 export const dynamic = "force-dynamic";
 
 export default async function DashboardCashPage() {
   const session = await requireTenantSession(["OWNER", "MANAGER"]);
+  const plan = await getRestaurantPlan(session.restaurantId);
+  if (!canAccessModule(plan, "CASH")) {
+    return <PlanGate featureName="Expenses & Cash Drawer" currentPlan={plan} requiredPlan="FULL_POS" />;
+  }
   const since = new Date();
   since.setHours(0, 0, 0, 0);
 

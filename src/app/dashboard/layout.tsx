@@ -1,12 +1,15 @@
 import Link from "next/link";
 import { UtensilsCrossed, MonitorSmartphone, QrCode } from "lucide-react";
-import { requireTenantSession } from "@/server/auth";
+import { requireTenantSession, getRestaurantPlan } from "@/server/auth";
+import { PLANS_BY_ID } from "@/lib/plans";
 import { SidebarNav } from "@/components/dashboard/sidebar-nav";
 import { MobileNavDrawer } from "@/components/dashboard/mobile-nav-drawer";
 import { LogoutButton } from "@/components/dashboard/logout-button";
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const session = await requireTenantSession();
+  const currentPlan = await getRestaurantPlan(session.restaurantId);
+  const planMeta = PLANS_BY_ID[currentPlan];
 
   return (
     <div
@@ -32,9 +35,18 @@ export default async function DashboardLayout({ children }: { children: React.Re
           </div>
         </div>
 
-        <SidebarNav role={session.role} />
+        <SidebarNav role={session.role} plan={currentPlan} />
 
         <div className="space-y-2 border-t border-slate-100/80 p-4">
+          <div className="flex items-center justify-between px-1 text-[11px]">
+            <span className="font-semibold text-slate-400">Plan</span>
+            <Link
+              href="/dashboard/billing"
+              className="rounded-full bg-amber-50 px-2 py-0.5 font-extrabold text-amber-800 hover:bg-amber-100"
+            >
+              {planMeta.name}
+            </Link>
+          </div>
           <div className="flex items-center justify-between px-1 text-[11px]">
             <span className="font-semibold text-slate-400">Access Role</span>
             <span className="rounded-full bg-indigo-50 px-2 py-0.5 font-extrabold text-indigo-700">
@@ -49,7 +61,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
         {/* Lightweight Sticky Top Header */}
         <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-slate-200/80 bg-white/95 px-4 shadow-[0_2px_12px_rgba(15,23,42,0.03)] sm:px-6 print:hidden">
           <div className="flex items-center gap-2.5 md:hidden">
-            <MobileNavDrawer role={session.role} />
+            <MobileNavDrawer role={session.role} plan={currentPlan} />
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-600 to-violet-600 text-white shadow-xs">
               <UtensilsCrossed className="h-4 w-4" />
             </div>

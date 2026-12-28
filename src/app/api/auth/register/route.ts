@@ -22,6 +22,7 @@ const registerSchema = z.object({
   phone: optionalIndianPhoneSchema,
   address: z.string().trim().max(200).optional(),
   gstNumber: optionalGstinSchema,
+  plan: z.enum(["RETENTION", "FULL_POS", "CUSTOM"]).optional(),
 });
 
 function toSlug(name: string): string {
@@ -91,6 +92,7 @@ export async function POST(req: NextRequest) {
         phone: parsed.data.phone || null,
         address: parsed.data.address || null,
         gstNumber: parsed.data.gstNumber || null,
+        plan: parsed.data.plan ?? "FULL_POS",
         timezone: "Asia/Kolkata",
         tables: {
           create: [

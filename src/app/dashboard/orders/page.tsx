@@ -1,11 +1,17 @@
 import { db } from "@/server/db";
-import { requireTenantSession } from "@/server/auth";
+import { requireTenantSession, getRestaurantPlan } from "@/server/auth";
+import { canAccessModule } from "@/lib/plans";
+import { PlanGate } from "@/components/dashboard/plan-gate";
 import { OrdersBoard, type KotOrder, type OpenTableSession } from "@/components/dashboard/orders-board";
 
 export const dynamic = "force-dynamic";
 
 export default async function DashboardOrdersPage() {
   const session = await requireTenantSession();
+  const plan = await getRestaurantPlan(session.restaurantId);
+  if (!canAccessModule(plan, "KDS")) {
+    return <PlanGate featureName="Kitchen Display (KDS)" currentPlan={plan} requiredPlan="FULL_POS" />;
+  }
 
   const [orders, openSessions, tables, riders] = await Promise.all([
     db.order.findMany({

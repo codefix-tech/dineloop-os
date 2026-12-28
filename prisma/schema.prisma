@@ -13,6 +13,12 @@ enum MemberRole {
   STAFF
 }
 
+enum SubscriptionPlan {
+  RETENTION
+  FULL_POS
+  CUSTOM
+}
+
 enum CouponType {
   WELCOME
   BIRTHDAY
@@ -66,8 +72,9 @@ model Restaurant {
   upiId            String?
   paymentQrDataUrl String?
   timezone         String   @default("Asia/Kolkata")
-  whatsappPhoneId String?
-  isActive        Boolean  @default(true)
+  whatsappPhoneId  String?
+  plan             SubscriptionPlan @default(FULL_POS)
+  isActive         Boolean          @default(true)
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
 
