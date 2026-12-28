@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { UtensilsCrossed } from "lucide-react";
+import { BrandMark } from "@/components/brand-logo";
 import { db } from "@/server/db";
 import { canAccessModule } from "@/lib/plans";
 import { OptInCard } from "@/components/qr-menu/opt-in-card";
@@ -40,16 +40,14 @@ export default async function PublicQrMenuPage({ params, searchParams }: PagePro
     <main className="mx-auto max-w-xl px-4 pb-24 pt-6">
       <header className="flex items-center justify-between border-b border-slate-200 pb-4">
         <div className="flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-slate-900 text-amber-400">
-            <UtensilsCrossed className="h-5 w-5" />
-          </div>
+          <BrandMark className="h-11 w-11 shrink-0 shadow-xs" />
           <div>
             <h1 className="text-xl font-bold text-slate-900">{restaurant.name}</h1>
             <p className="text-xs text-slate-500">Digital Menu, Ordering &amp; Rewards</p>
           </div>
         </div>
         {activeTable && (
-          <span className="rounded-full bg-slate-200 px-3 py-1 text-xs font-semibold text-slate-800">
+          <span className="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-900">
             {activeTable.label}
           </span>
         )}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import QRCode from "qrcode";
@@ -15,6 +15,7 @@ import {
   ExternalLink,
   Bike,
   UtensilsCrossed,
+  Search,
 } from "lucide-react";
 import { formatPaiseToInr } from "@/lib/currency";
 import { buildUpiPaymentUri } from "@/lib/upi";
@@ -90,6 +91,9 @@ export function MenuOrderClient({
   const [tableOrders, setTableOrders] = useState<ActiveOrder[]>([]);
   const [showPayBox, setShowPayBox] = useState(false);
   const [generatedQrUrl, setGeneratedQrUrl] = useState<string | null>(null);
+  const [search, setSearch] = useState("");
+  const [dietFilter, setDietFilter] = useState<"ALL" | "VEG" | "NON_VEG">("ALL");
+  const [selectedCategory, setSelectedCategory] = useState<string>("ALL");
 
   const fetchTableOrders = useCallback(async () => {
     if (!tableToken) return;
@@ -190,8 +194,31 @@ export function MenuOrderClient({
     }
   }
 
+  const allCategories = useMemo(
+    () => ["ALL", ...Array.from(new Set(items.map((m) => m.category)))],
+    [items],
+  );
+
+  const filteredItems = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return items.filter((item) => {
+      if (dietFilter === "VEG" && !item.isVeg) return false;
+      if (dietFilter === "NON_VEG" && item.isVeg) return false;
+      if (selectedCategory !== "ALL" && item.category !== selectedCategory) return false;
+      if (
+        q &&
+        !item.name.toLowerCase().includes(q) &&
+        !item.category.toLowerCase().includes(q) &&
+        !(item.description ?? "").toLowerCase().includes(q)
+      ) {
+        return false;
+      }
+      return true;
+    });
+  }, [items, search, dietFilter, selectedCategory]);
+
   const categories = new Map<string, PublicMenuItem[]>();
-  for (const item of items) {
+  for (const item of filteredItems) {
     const list = categories.get(item.category) ?? [];
     list.push(item);
     categories.set(item.category, list);
@@ -351,8 +378,69 @@ export function MenuOrderClient({
         </div>
       )}
 
+      {items.length > 0 && (
+        <div className="space-y-2.5">
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="relative flex-1 min-w-[180px]">
+              <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+              <input
+                type="search"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search dishes, coffee, snacks..."
+                className="w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-3 text-xs outline-none focus:border-emerald-700"
+              />
+            </div>
+
+            <div className="inline-flex rounded-xl border border-slate-200 bg-white p-0.5 text-[11px] font-bold">
+              {(
+                [
+                  { id: "ALL", label: "All" },
+                  { id: "VEG", label: "Veg" },
+                  { id: "NON_VEG", label: "Non-Veg" },
+                ] as const
+              ).map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => setDietFilter(opt.id)}
+                  className={`rounded-lg px-2.5 py-1.5 transition ${
+                    dietFilter === opt.id
+                      ? "bg-emerald-900 text-white"
+                      : "text-slate-600 hover:text-slate-900"
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {allCategories.length > 2 && (
+            <div className="flex flex-wrap gap-1.5">
+              {allCategories.map((cat) => (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => setSelectedCategory(cat)}
+                  className={`rounded-full px-3 py-1 text-[11px] font-semibold transition ${
+                    selectedCategory === cat
+                      ? "bg-emerald-900 text-white"
+                      : "border border-slate-200 bg-white text-slate-600 hover:border-emerald-300"
+                  }`}
+                >
+                  {cat}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
       {categories.size === 0 ? (
-        <p className="text-center text-sm text-slate-500">Menu items coming soon.</p>
+        <p className="rounded-2xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-500">
+          {items.length === 0 ? "Menu items coming soon." : "No dishes match your filter."}
+        </p>
       ) : (
         Array.from(categories.entries()).map(([category, catItems]) => (
           <div key={category}>
@@ -530,7 +618,7 @@ export function MenuOrderClient({
           <button
             type="submit"
             disabled={submitting}
-            className="mt-3 w-full rounded-xl bg-slate-900 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-60"
+            className="mt-3 w-full rounded-xl bg-emerald-900 py-2.5 text-sm font-semibold text-white hover:bg-emerald-800 disabled:opacity-60"
           >
             {submitting ? "Sending to Kitchen..." : `Place Order (${formatPaiseToInr(cartTotalPaise)})`}
           </button>

@@ -34,7 +34,7 @@ export function findMatchingMenuItems(
     .filter((x) => x.score > 0)
     .sort((a, b) => b.score - a.score);
 
-  return (scored.length > 0 ? scored.map((s) => s.item) : pool).slice(0, 3);
+  return scored.map((s) => s.item).slice(0, 3);
 }
 
 export async function answerMenuQuestion(params: {
@@ -109,6 +109,17 @@ export async function answerMenuQuestion(params: {
   }
 
   const matches = findMatchingMenuItems(restaurant.menuItems, params.question);
+  if (matches.length === 0) {
+    const popular = restaurant.menuItems
+      .slice(0, 3)
+      .map((m) => `${m.name} (${formatPaiseToInr(m.pricePaise)})`)
+      .join(", ");
+    return {
+      answer: `We couldn't find an exact match for that on ${restaurant.name}'s menu. Currently available: ${popular}.`,
+      mode: "fallback",
+    };
+  }
+
   const formatted = matches
     .map((m) => `${m.name} (${formatPaiseToInr(m.pricePaise)})`)
     .join(", ");

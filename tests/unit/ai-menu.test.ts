@@ -36,4 +36,9 @@ describe("findMatchingMenuItems", () => {
     const matches = findMatchingMenuItems(SAMPLE_MENU, "hazelnut cold brew");
     expect(matches[0]?.name).toBe("Hazelnut Cold Brew");
   });
+
+  it("returns empty array when no menu items match specific keywords", () => {
+    const matches = findMatchingMenuItems(SAMPLE_MENU, "masala dosa");
+    expect(matches).toEqual([]);
+  });
 });

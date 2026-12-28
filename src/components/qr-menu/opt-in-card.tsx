@@ -96,8 +96,8 @@ export function OptInCard({ restaurantSlug, restaurantName, tableToken }: OptInC
   }
 
   return (
-    <div className="rounded-2xl border border-amber-200 bg-gradient-to-br from-amber-50 to-orange-50 p-5 shadow-sm">
-      <div className="flex items-center gap-2 text-amber-900">
+    <div className="rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-50/80 via-white to-amber-50/40 p-5 shadow-xs">
+      <div className="flex items-center gap-2 text-emerald-950">
         <Gift className="h-5 w-5 text-amber-600" />
         <h2 className="text-base font-bold">Unlock 10% OFF + Birthday Treats</h2>
       </div>
@@ -114,7 +114,7 @@ export function OptInCard({ restaurantSlug, restaurantName, tableToken }: OptInC
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="e.g. Aarav"
-            className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-amber-500"
+            className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-emerald-700"
           />
         </div>
 
@@ -127,7 +127,7 @@ export function OptInCard({ restaurantSlug, restaurantName, tableToken }: OptInC
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               placeholder="9876543210"
-              className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-amber-500"
+              className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-emerald-700"
             />
           </div>
 
@@ -139,7 +139,7 @@ export function OptInCard({ restaurantSlug, restaurantName, tableToken }: OptInC
               type="date"
               value={dob}
               onChange={(e) => setDob(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-amber-500"
+              className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-emerald-700"
             />
           </div>
         </div>
@@ -150,7 +150,7 @@ export function OptInCard({ restaurantSlug, restaurantName, tableToken }: OptInC
             checked={optedIn}
             onChange={(e) => setOptedIn(e.target.checked)}
             required
-            className="mt-0.5 rounded border-slate-300 text-amber-600 focus:ring-amber-500"
+            className="mt-0.5 rounded border-slate-300 text-emerald-800 focus:ring-emerald-700"
           />
           <span>I agree to receive offers and birthday wishes on WhatsApp from {restaurantName}.</span>
         </label>
@@ -164,7 +164,7 @@ export function OptInCard({ restaurantSlug, restaurantName, tableToken }: OptInC
         <button
           type="submit"
           disabled={loading}
-          className="flex w-full items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800 disabled:opacity-60"
+          className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-800 disabled:opacity-60"
         >
           <Sparkles className="h-4 w-4 text-amber-400" />
           {loading ? "Unlocking..." : "Claim Welcome Coupon"}
