@@ -66,12 +66,14 @@ export function BillingPanel({
   restaurantName,
   razorpayKeyId,
   autoCheckoutPlan,
+  subscriptionPending = false,
 }: {
   currentPlan: SubscriptionPlanId;
   isOwner: boolean;
   restaurantName: string;
   razorpayKeyId?: string;
   autoCheckoutPlan?: SubscriptionPlanId;
+  subscriptionPending?: boolean;
 }) {
   const router = useRouter();
   const [currentPlan, setCurrentPlan] = useState<SubscriptionPlanId>(initialPlan);
@@ -162,6 +164,9 @@ export function BillingPanel({
               setMessage(
                 `Payment verified (${response.razorpay_payment_id})! ${planName} is now active.`,
               );
+              if (subscriptionPending) {
+                router.push(planId === "RETENTION" ? "/dashboard/campaigns" : "/dashboard");
+              }
               router.refresh();
             } catch {
               setError("Network error while verifying payment.");
@@ -182,7 +187,7 @@ export function BillingPanel({
         setError("Network error while initiating payment.");
       }
     },
-    [billingCycle, effectiveKeyId, router],
+    [billingCycle, effectiveKeyId, router, subscriptionPending],
   );
 
   // Automatically open Razorpay modal when redirected from /register?plan=RETENTION
@@ -309,9 +314,13 @@ export function BillingPanel({
               <div>
                 <div className="flex items-center justify-between gap-2">
                   <h2 className="text-lg font-extrabold text-slate-900">{plan.name}</h2>
-                  {isCurrent ? (
+                  {isCurrent && !subscriptionPending ? (
                     <span className="rounded-full bg-emerald-600 px-2.5 py-0.5 text-[10px] font-bold uppercase text-white">
                       Active
+                    </span>
+                  ) : isCurrent && subscriptionPending ? (
+                    <span className="rounded-full bg-amber-500 px-2.5 py-0.5 text-[10px] font-bold uppercase text-white">
+                      Payment Pending
                     </span>
                   ) : plan.badge ? (
                     <span className="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2.5 py-0.5 text-[10px] font-bold text-indigo-700">

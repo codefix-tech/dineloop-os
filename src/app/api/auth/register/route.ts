@@ -93,6 +93,7 @@ export async function POST(req: NextRequest) {
         address: parsed.data.address || null,
         gstNumber: parsed.data.gstNumber || null,
         plan: parsed.data.plan ?? "FULL_POS",
+        subscriptionStatus: "PENDING_PAYMENT",
         timezone: "Asia/Kolkata",
         tables: {
           create: [

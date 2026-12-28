@@ -12,7 +12,9 @@ const updatePlanSchema = z.object({
 });
 
 export async function PATCH(req: NextRequest) {
-  const auth = await requireApiSession(["OWNER"]);
+  const auth = await requireApiSession(["OWNER"], undefined, {
+    allowPendingPayment: true,
+  });
   if (!auth.ok) return auth.response;
 
   let body: unknown;
@@ -27,12 +29,11 @@ export async function PATCH(req: NextRequest) {
     return NextResponse.json({ error: "Invalid subscription plan" }, { status: 400 });
   }
 
-  const isPaidUpgrade = parsed.data.plan !== "RETENTION";
-  if (isPaidUpgrade && isRazorpayConfigured()) {
+  if (isRazorpayConfigured()) {
     const { razorpayOrderId, razorpayPaymentId, razorpaySignature } = parsed.data;
     if (!razorpayOrderId || !razorpayPaymentId || !razorpaySignature) {
       return NextResponse.json(
-        { error: "Payment verification required to upgrade plan." },
+        { error: "Payment verification required before activating a plan." },
         { status: 402 },
       );
     }
@@ -49,9 +50,22 @@ export async function PATCH(req: NextRequest) {
 
   const updated = await db.restaurant.update({
     where: { id: auth.session.restaurantId },
-    data: { plan: parsed.data.plan },
-    select: { id: true, plan: true },
+    data: {
+      plan: parsed.data.plan,
+      ...(isRazorpayConfigured()
+        ? {
+            subscriptionStatus: "ACTIVE",
+            subscriptionPaidAt: new Date(),
+            lastPaymentId: parsed.data.razorpayPaymentId,
+          }
+        : {}),
+    },
+    select: { id: true, plan: true, subscriptionStatus: true },
   });
 
-  return NextResponse.json({ ok: true, plan: updated.plan });
+  return NextResponse.json({
+    ok: true,
+    plan: updated.plan,
+    subscriptionStatus: updated.subscriptionStatus,
+  });
 }

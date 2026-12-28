@@ -1,15 +1,65 @@
 import Link from "next/link";
-import { UtensilsCrossed, MonitorSmartphone, QrCode, MessageSquareHeart } from "lucide-react";
-import { requireTenantSession, getRestaurantPlan } from "@/server/auth";
+import { UtensilsCrossed, MonitorSmartphone, QrCode, MessageSquareHeart, Lock } from "lucide-react";
+import { requireTenantSession, getRestaurantSubscription } from "@/server/auth";
+import { env } from "@/lib/env";
 import { canAccessModule, PLANS_BY_ID } from "@/lib/plans";
+import { BillingPanel } from "@/components/dashboard/billing-panel";
 import { SidebarNav } from "@/components/dashboard/sidebar-nav";
 import { MobileNavDrawer } from "@/components/dashboard/mobile-nav-drawer";
 import { LogoutButton } from "@/components/dashboard/logout-button";
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const session = await requireTenantSession();
-  const currentPlan = await getRestaurantPlan(session.restaurantId);
+  const sub = await getRestaurantSubscription(session.restaurantId);
+  const currentPlan = sub.plan;
   const planMeta = PLANS_BY_ID[currentPlan];
+
+  if (sub.subscriptionStatus !== "ACTIVE") {
+    const razorpayKeyId =
+      process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || env.RAZORPAY_KEY_ID || "";
+
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-white to-orange-50 px-4 py-8 sm:px-6">
+        <div className="mx-auto max-w-5xl space-y-6">
+          <header className="flex items-center justify-between rounded-2xl border border-slate-200 bg-white px-5 py-3.5 shadow-xs">
+            <div className="flex items-center gap-3">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 via-violet-600 to-orange-500 text-white">
+                <UtensilsCrossed className="h-4 w-4" />
+              </div>
+              <div>
+                <p className="text-sm font-extrabold text-slate-900">DineLoop OS</p>
+                <p className="text-[11px] font-semibold text-amber-700">
+                  Payment Pending • {sub.name}
+                </p>
+              </div>
+            </div>
+            <div className="w-32">
+              <LogoutButton />
+            </div>
+          </header>
+
+          <div className="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950">
+            <Lock className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
+            <div>
+              <p className="font-bold">Complete payment to unlock your dashboard</p>
+              <p className="mt-0.5 text-xs text-amber-900/80">
+                Your <strong>{sub.name}</strong> workspace is created, but access stays locked until your subscription payment is verified via Razorpay.
+              </p>
+            </div>
+          </div>
+
+          <BillingPanel
+            currentPlan={currentPlan}
+            isOwner={session.role === "OWNER"}
+            restaurantName={sub.name}
+            razorpayKeyId={razorpayKeyId}
+            subscriptionPending={true}
+            autoCheckoutPlan={currentPlan}
+          />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div

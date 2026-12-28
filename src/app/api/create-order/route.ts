@@ -15,7 +15,9 @@ const createOrderSchema = z.object({
 });
 
 export async function POST(req: NextRequest) {
-  const auth = await requireApiSession(["OWNER", "MANAGER"]);
+  const auth = await requireApiSession(["OWNER", "MANAGER"], undefined, {
+    allowPendingPayment: true,
+  });
   if (!auth.ok) return auth.response;
 
   if (!isRazorpayConfigured()) {

@@ -8,12 +8,21 @@ import { db } from "@/server/db";
 
 export type MemberRole = SessionPayload["role"];
 
-export const getRestaurantPlan = cache(async (restaurantId: string) => {
+export const getRestaurantSubscription = cache(async (restaurantId: string) => {
   const restaurant = await db.restaurant.findUnique({
     where: { id: restaurantId },
-    select: { plan: true },
+    select: { name: true, plan: true, subscriptionStatus: true },
   });
-  return restaurant?.plan ?? "FULL_POS";
+  return {
+    name: restaurant?.name ?? "Restaurant",
+    plan: restaurant?.plan ?? "FULL_POS",
+    subscriptionStatus: restaurant?.subscriptionStatus ?? "ACTIVE",
+  };
+});
+
+export const getRestaurantPlan = cache(async (restaurantId: string) => {
+  const sub = await getRestaurantSubscription(restaurantId);
+  return sub.plan;
 });
 
 export function hasRole(role: MemberRole, allowed?: MemberRole[]): boolean {
@@ -75,6 +84,7 @@ export async function requireTenantSession(allowedRoles?: MemberRole[]): Promise
 export async function requireApiSession(
   allowedRoles?: MemberRole[],
   requiredModule?: PlanFeatureKey,
+  options?: { allowPendingPayment?: boolean },
 ): Promise<
   | { ok: true; session: SessionPayload }
   | { ok: false; response: NextResponse }
@@ -97,9 +107,22 @@ export async function requireApiSession(
     };
   }
 
+  const sub = await getRestaurantSubscription(verified.restaurantId);
+  if (!options?.allowPendingPayment && sub.subscriptionStatus !== "ACTIVE") {
+    return {
+      ok: false,
+      response: NextResponse.json(
+        {
+          error: "Payment required: please complete your subscription payment to access the dashboard.",
+          code: "SUBSCRIPTION_PAYMENT_REQUIRED",
+        },
+        { status: 402 },
+      ),
+    };
+  }
+
   if (requiredModule) {
-    const plan = await getRestaurantPlan(verified.restaurantId);
-    if (!canAccessModule(plan, requiredModule)) {
+    if (!canAccessModule(sub.plan, requiredModule)) {
       return {
         ok: false,
         response: NextResponse.json(

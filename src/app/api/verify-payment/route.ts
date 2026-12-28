@@ -12,7 +12,9 @@ const verifySchema = z.object({
 });
 
 export async function POST(req: NextRequest) {
-  const auth = await requireApiSession(["OWNER", "MANAGER"]);
+  const auth = await requireApiSession(["OWNER", "MANAGER"], undefined, {
+    allowPendingPayment: true,
+  });
   if (!auth.ok) return auth.response;
 
   if (!isRazorpayConfigured()) {
@@ -50,12 +52,15 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  if (parsed.data.plan && auth.session.role === "OWNER") {
-    await db.restaurant.update({
-      where: { id: auth.session.restaurantId },
-      data: { plan: parsed.data.plan },
-    });
-  }
+  await db.restaurant.update({
+    where: { id: auth.session.restaurantId },
+    data: {
+      ...(parsed.data.plan ? { plan: parsed.data.plan } : {}),
+      subscriptionStatus: "ACTIVE",
+      subscriptionPaidAt: new Date(),
+      lastPaymentId: parsed.data.razorpay_payment_id,
+    },
+  });
 
   return NextResponse.json({
     ok: true,
