@@ -77,9 +77,9 @@ export default function HomePage() {
       <section className="relative z-10 py-10 sm:py-14 lg:py-20">
         <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 sm:gap-12 sm:px-6 lg:grid-cols-12">
           <div className="lg:col-span-6">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/90 bg-white/85 px-3.5 py-1.5 text-xs font-bold text-emerald-900 shadow-xs">
-              <Sparkles className="h-3.5 w-3.5 text-orange-500" />
-              Unified Tech Platform for Restaurant Growth
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3.5 py-1.5 text-xs font-bold text-emerald-900">
+              <Sparkles className="h-3.5 w-3.5 text-amber-600" />
+              Restaurant POS, QR Ordering &amp; Guest Retention
             </span>
 
             <h1 className="mt-5 text-3xl font-extrabold tracking-[-0.035em] text-slate-900 sm:text-5xl lg:text-[3.5rem] lg:leading-[1.08]">
@@ -91,20 +91,20 @@ export default function HomePage() {
             </h1>
 
             <p className="mt-5 text-base leading-relaxed text-slate-600 sm:text-lg">
-              Run counter GST billing, live kitchen KOT displays, shared table QR ordering, and automated WhatsApp birthday comebacks from one bright glassmorphic workspace.
+              Serve faster and turn first-time diners into repeat regulars. Run 5% GST billing, live kitchen KOT displays, table QR ordering, rider GPS tracking, and automated WhatsApp offers from one unified system.
             </p>
 
             <div className="mt-8 flex flex-wrap gap-3">
               <Link
-                href="/login"
-                className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-900 to-emerald-800 px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-emerald-800/25 transition hover:-translate-y-0.5 hover:from-emerald-900 hover:to-emerald-700"
+                href="/register"
+                className="inline-flex items-center gap-2 rounded-2xl bg-emerald-900 px-6 py-3.5 text-sm font-bold text-white shadow-md shadow-emerald-900/15 transition hover:-translate-y-0.5 hover:bg-emerald-800"
               >
-                Open Owner POS &amp; CRM
+                Start Your Restaurant
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <Link
                 href="/r/brew-house-cafe"
-                className="inline-flex items-center gap-2 rounded-2xl border border-white/90 bg-white/88 px-6 py-3.5 text-sm font-bold text-slate-800 shadow-sm transition hover:-translate-y-0.5 hover:bg-white"
+                className="inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-6 py-3.5 text-sm font-bold text-slate-800 shadow-xs transition hover:-translate-y-0.5 hover:border-slate-300"
               >
                 Preview Guest Table QR
               </Link>
@@ -112,16 +112,20 @@ export default function HomePage() {
 
             <div className="mt-8 flex flex-wrap items-center gap-5 text-xs font-bold text-slate-600">
               <span className="flex items-center gap-1.5">
-                <CheckCircle2 className="h-4 w-4 text-emerald-500" />
-                5% GST Ready
+                <CheckCircle2 className="h-4 w-4 text-emerald-700" />
+                5% CGST/SGST Ready
               </span>
               <span className="flex items-center gap-1.5">
-                <CheckCircle2 className="h-4 w-4 text-emerald-500" />
-                UPI / Cash / Card
+                <CheckCircle2 className="h-4 w-4 text-emerald-700" />
+                Zero Hardware Cost
               </span>
               <span className="flex items-center gap-1.5">
-                <CheckCircle2 className="h-4 w-4 text-emerald-500" />
-                WhatsApp Cloud API
+                <CheckCircle2 className="h-4 w-4 text-emerald-700" />
+                Direct Bank UPI
+              </span>
+              <span className="flex items-center gap-1.5">
+                <CheckCircle2 className="h-4 w-4 text-emerald-700" />
+                WhatsApp Automation
               </span>
             </div>
           </div>
@@ -138,7 +142,7 @@ export default function HomePage() {
       {/* Every Module. One Platform. */}
       <section className="relative z-10 py-6">
         <div className="mx-auto max-w-6xl px-6">
-          <div className="rounded-3xl border border-white/90 bg-white/80 p-6 shadow-[0_8px_32px_rgba(31,38,135,0.05),inset_0_1px_0_rgba(255,255,255,0.9)]">
+          <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-xs">
             <p className="text-center text-xs font-bold uppercase tracking-widest text-slate-500">
               Every Module. Every App. One Platform.
             </p>
@@ -146,7 +150,7 @@ export default function HomePage() {
               {MODULES.map((m) => (
                 <span
                   key={m}
-                  className="rounded-xl border border-white/90 bg-white/80 px-3.5 py-1.5 text-xs font-bold text-slate-700 shadow-2xs"
+                  className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-1.5 text-xs font-bold text-slate-700"
                 >
                   {m}
                 </span>
@@ -168,7 +172,7 @@ export default function HomePage() {
       {/* Whatever You Serve, DineLoop Fits the Way You Run */}
       <section id="formats" className="relative z-10 py-10">
         <div className="mx-auto max-w-6xl px-6">
-          <div className="rounded-3xl border border-white/90 bg-white/80 p-8 shadow-[0_8px_32px_rgba(31,38,135,0.05),inset_0_1px_0_rgba(255,255,255,0.9)]">
+          <div className="rounded-3xl border border-slate-200 bg-white p-8 shadow-xs">
             <h2 className="text-center text-2xl font-extrabold text-slate-900">
               Whatever You Serve, DineLoop Fits the Way You Run.
             </h2>
@@ -178,7 +182,7 @@ export default function HomePage() {
                 return (
                   <div
                     key={fmt.name}
-                    className="inline-flex items-center gap-2.5 rounded-2xl border border-white/90 bg-white/92 px-4 py-2.5 text-sm font-bold text-slate-800 shadow-sm transition hover:-translate-y-0.5"
+                    className="inline-flex items-center gap-2.5 rounded-2xl border border-slate-200 bg-slate-50/70 px-4 py-2.5 text-sm font-bold text-slate-800 transition hover:-translate-y-0.5 hover:bg-white"
                   >
                     <span
                       className={`flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br text-white shadow-md ${fmt.glow}`}
@@ -197,26 +201,33 @@ export default function HomePage() {
       {/* Subscription Plans & Pricing */}
       <PricingSection />
 
-      {/* Luminous Glass CTA Banner */}
+      {/* Branded CTA Banner */}
       <section className="relative z-10 py-16">
         <div className="mx-auto max-w-6xl px-6">
-          <div className="relative overflow-hidden rounded-3xl border border-white/40 bg-gradient-to-r from-emerald-900 to-emerald-800 p-8 text-white shadow-2xl shadow-emerald-900/15 sm:p-12">
-            <div className="pointer-events-none absolute -right-12 -top-12 h-56 w-56 rounded-full bg-white/15 blur-2xl" />
+          <div className="relative overflow-hidden rounded-3xl bg-emerald-900 p-8 text-white shadow-xl shadow-emerald-900/15 sm:p-12">
             <div className="relative flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-center">
               <div>
                 <h2 className="text-2xl font-extrabold sm:text-3xl">
-                  Ready to run your restaurant on DineLoop OS?
+                  Ready to grow repeat guests on DineLoop OS?
                 </h2>
                 <p className="mt-2 text-sm text-emerald-100">
-                  Sign in with the demo owner account or scan a table QR to experience the full flow.
+                  Set up your restaurant in 30 seconds — print your table QRs, launch WhatsApp offers, and go live today.
                 </p>
               </div>
-              <Link
-                href="/login"
-                className="shrink-0 rounded-2xl border border-white/80 bg-white/95 px-6 py-3.5 text-sm font-extrabold text-emerald-900 shadow-lg transition hover:-translate-y-0.5 hover:bg-white"
-              >
-                Launch Dashboard
-              </Link>
+              <div className="flex shrink-0 flex-wrap gap-3">
+                <Link
+                  href="/register"
+                  className="rounded-2xl bg-amber-500 px-6 py-3.5 text-sm font-extrabold text-slate-950 shadow-md transition hover:-translate-y-0.5 hover:bg-amber-400"
+                >
+                  Register Your Outlet
+                </Link>
+                <Link
+                  href="/login"
+                  className="rounded-2xl border border-white/25 bg-white/10 px-5 py-3.5 text-sm font-bold text-white transition hover:bg-white/20"
+                >
+                  Owner Sign In
+                </Link>
+              </div>
             </div>
           </div>
         </div>

@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { UtensilsCrossed, ArrowLeft, CheckCircle2, Mail, Crown } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Mail, Crown } from "lucide-react";
+import { BrandMark } from "@/components/brand-logo";
 import { normalizeIndianPhoneE164 } from "@/lib/phone";
 import { isValidEmail, isValidGstin } from "@/lib/validators/common";
 import { PLAN_LIST, type SubscriptionPlanId } from "@/lib/plans";
@@ -216,9 +217,7 @@ export function RegisterForm({
         </Link>
 
         <div className="mt-5 flex items-center gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-900 to-emerald-800 text-white">
-            <UtensilsCrossed className="h-5 w-5" />
-          </div>
+          <BrandMark className="h-10 w-10 shrink-0 shadow-xs" />
           <div>
             <h1 className="text-xl font-extrabold text-slate-900">
               {awaitingEmailStep ? "Verify Your Email" : "Register Your Restaurant"}

@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { UtensilsCrossed, MonitorSmartphone, QrCode, MessageSquareHeart, Lock } from "lucide-react";
+import { MonitorSmartphone, QrCode, MessageSquareHeart, Lock } from "lucide-react";
+import { BrandLogo, BrandMark } from "@/components/brand-logo";
 import { requireTenantSession, getRestaurantSubscription } from "@/server/auth";
 import { env } from "@/lib/env";
 import { canAccessModule, PLANS_BY_ID } from "@/lib/plans";
@@ -23,11 +24,9 @@ export default async function DashboardLayout({ children }: { children: React.Re
         <div className="mx-auto max-w-5xl space-y-6">
           <header className="flex items-center justify-between rounded-2xl border border-slate-200 bg-white px-5 py-3.5 shadow-xs">
             <div className="flex items-center gap-3">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-900 to-emerald-800 text-white">
-                <UtensilsCrossed className="h-4 w-4" />
-              </div>
+              <BrandMark className="h-9 w-9" />
               <div>
-                <p className="text-sm font-extrabold text-slate-900">DineLoop OS</p>
+                <p className="font-display text-sm font-extrabold text-slate-900">DineLoop OS</p>
                 <p className="text-[11px] font-semibold text-amber-700">
                   Payment Pending • {sub.name}
                 </p>
@@ -70,19 +69,9 @@ export default async function DashboardLayout({ children }: { children: React.Re
       }}
     >
       {/* Clean Sidebar */}
-      <aside className="relative z-10 hidden w-64 shrink-0 flex-col border-r border-slate-200/80 bg-white/95 shadow-[4px_0_24px_rgba(31,38,135,0.03)] md:flex print:hidden">
-        <div className="flex h-16 items-center gap-3 border-b border-slate-100/80 px-5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-900 to-emerald-800 text-white shadow-md shadow-emerald-900/15">
-            <UtensilsCrossed className="h-4 w-4" />
-          </div>
-          <div>
-            <p className="text-sm font-extrabold tracking-tight text-slate-900">
-              DineLoop <span className="bg-gradient-to-r from-emerald-800 to-orange-500 bg-clip-text text-transparent">OS</span>
-            </p>
-            <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-              POS &amp; Retention
-            </p>
-          </div>
+      <aside className="relative z-10 hidden w-64 shrink-0 flex-col border-r border-slate-200/80 bg-white/95 shadow-[4px_0_24px_rgba(15,23,42,0.03)] md:flex print:hidden">
+        <div className="flex h-16 items-center border-b border-slate-100/80 px-5">
+          <BrandLogo href="/dashboard" size="md" subtitle="POS & Retention" />
         </div>
 
         <SidebarNav role={session.role} plan={currentPlan} />
@@ -112,10 +101,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
         <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-slate-200/80 bg-white/95 px-4 shadow-[0_2px_12px_rgba(15,23,42,0.03)] sm:px-6 print:hidden">
           <div className="flex items-center gap-2.5 md:hidden">
             <MobileNavDrawer role={session.role} plan={currentPlan} />
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-emerald-900 to-emerald-800 text-white shadow-xs">
-              <UtensilsCrossed className="h-4 w-4" />
-            </div>
-            <span className="font-extrabold text-slate-900">DineLoop</span>
+            <BrandLogo href="/dashboard" size="sm" />
           </div>
 
           <div className="hidden items-center gap-2 md:flex">

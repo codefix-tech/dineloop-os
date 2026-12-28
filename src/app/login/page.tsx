@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { UtensilsCrossed, ArrowLeft } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
+import { BrandMark } from "@/components/brand-logo";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -48,12 +49,10 @@ export default function LoginPage() {
         </Link>
 
         <div className="mt-5 flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-900 to-emerald-800 text-white">
-            <UtensilsCrossed className="h-5 w-5" />
-          </div>
+          <BrandMark className="h-10 w-10 shrink-0 shadow-xs" />
           <div>
             <h1 className="text-xl font-extrabold text-slate-900">Owner &amp; Staff Sign In</h1>
-            <p className="text-xs text-slate-500">DineLoop POS &amp; Retention Portal</p>
+            <p className="text-xs text-slate-500">DineLoop OS • Restaurant Portal</p>
           </div>
         </div>
 

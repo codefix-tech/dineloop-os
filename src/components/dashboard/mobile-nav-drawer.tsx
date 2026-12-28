@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Menu, X, UtensilsCrossed } from "lucide-react";
+import { Menu, X } from "lucide-react";
+import { BrandLogo } from "@/components/brand-logo";
 import { SidebarNav } from "@/components/dashboard/sidebar-nav";
 import { LogoutButton } from "@/components/dashboard/logout-button";
 import type { SubscriptionPlanId } from "@/lib/plans";
@@ -37,14 +38,7 @@ export function MobileNavDrawer({
 
           <aside className="relative z-10 flex h-full w-72 max-w-[82vw] flex-col bg-white/95 shadow-2xl backdrop-blur-2xl">
             <div className="flex h-16 items-center justify-between border-b border-slate-100 px-5">
-              <div className="flex items-center gap-2.5">
-                <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-900 to-emerald-800 text-white shadow-sm">
-                  <UtensilsCrossed className="h-4 w-4" />
-                </div>
-                <span className="text-sm font-extrabold text-slate-900">
-                  DineLoop <span className="text-emerald-800">OS</span>
-                </span>
-              </div>
+              <BrandLogo href={null} size="sm" />
               <button
                 type="button"
                 onClick={() => setOpen(false)}

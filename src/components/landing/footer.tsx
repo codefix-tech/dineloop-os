@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { UtensilsCrossed, ArrowUpRight, ShieldCheck, MessageSquareHeart, QrCode } from "lucide-react";
+import { ShieldCheck, MessageSquareHeart, QrCode, ArrowUpRight } from "lucide-react";
+import { BrandLogo } from "@/components/brand-logo";
 
 const PRODUCT_LINKS = [
   { label: "POS Billing & Floor Plan", href: "/dashboard/pos" },
@@ -34,14 +35,7 @@ export function LandingFooter() {
         <div className="grid gap-10 lg:grid-cols-12">
           {/* Brand Column */}
           <div className="lg:col-span-4">
-            <Link href="/" className="inline-flex items-center gap-2.5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-900 to-emerald-800 text-white shadow-md shadow-emerald-900/15">
-                <UtensilsCrossed className="h-4 w-4" />
-              </div>
-              <span className="text-lg font-extrabold tracking-tight text-slate-900">
-                DineLoop <span className="text-emerald-800">OS</span>
-              </span>
-            </Link>
+            <BrandLogo href="/" size="md" />
 
             <p className="mt-4 max-w-xs text-sm leading-relaxed text-slate-600">
               All-in-one restaurant operating system built for India — uniting counter GST billing, table QR ordering, kitchen KDS, and automated WhatsApp retention.
@@ -56,7 +50,7 @@ export function LandingFooter() {
                 <MessageSquareHeart className="h-3.5 w-3.5" />
                 WhatsApp Cloud API
               </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-orange-200 bg-orange-50/90 px-3 py-1 text-[11px] font-bold text-orange-700">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-[11px] font-bold text-amber-800">
                 <QrCode className="h-3.5 w-3.5" />
                 Shared Table QR
               </span>

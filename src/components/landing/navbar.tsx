@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { BrandLogo } from "@/components/brand-logo";
 import {
   UtensilsCrossed,
   ChevronDown,
@@ -288,18 +289,9 @@ export function LandingNavbar() {
         }`}
       >
         {/* Brand */}
-        <Link
-          href="/"
-          onClick={() => setOpenMenu(null)}
-          className="flex shrink-0 items-center gap-2.5"
-        >
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-900 to-emerald-800 text-white shadow-md shadow-emerald-800/30">
-            <UtensilsCrossed className="h-4 w-4" />
-          </div>
-          <span className="text-lg font-extrabold tracking-tight text-slate-900">
-            DineLoop <span className="text-emerald-800">OS</span>
-          </span>
-        </Link>
+        <div onClick={() => setOpenMenu(null)} className="shrink-0">
+          <BrandLogo href="/" size="md" />
+        </div>
 
         {/* Desktop Center Mega-Menu Triggers */}
         <nav className="hidden items-center gap-1 lg:flex">

@@ -8,6 +8,19 @@
   --brand-ink: #0f172a;
 }
 
+@theme inline {
+  --font-sans: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-display), var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+h1,
+h2,
+h3,
+.font-display {
+  font-family: var(--font-display);
+}
+
 @keyframes floatSlow {
   0%, 100% {
     transform: translateY(0px) translateZ(56px);
