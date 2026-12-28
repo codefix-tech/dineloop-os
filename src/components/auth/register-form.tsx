@@ -70,7 +70,11 @@ export function RegisterForm({
         setAwaitingEmailStep(false);
         return;
       }
-      router.push(selectedPlan === "RETENTION" ? "/dashboard/campaigns" : "/dashboard/menu");
+      if (selectedPlan === "RETENTION") {
+        router.push("/dashboard/billing?checkout=RETENTION");
+      } else {
+        router.push("/dashboard/menu");
+      }
       router.refresh();
     } catch {
       setError("Network error. Please try again.");
