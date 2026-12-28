@@ -19,7 +19,7 @@ function startOfToday(): Date {
 }
 
 export async function GET() {
-  const auth = await requireApiSession(["OWNER", "MANAGER"]);
+  const auth = await requireApiSession(["OWNER", "MANAGER"], "CASH");
   if (!auth.ok) return auth.response;
   const restaurantId = auth.session.restaurantId;
   const since = startOfToday();
@@ -79,7 +79,7 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
-  const auth = await requireApiSession(["OWNER", "MANAGER"]);
+  const auth = await requireApiSession(["OWNER", "MANAGER"], "CASH");
   if (!auth.ok) return auth.response;
 
   let body: unknown;

@@ -9,7 +9,7 @@ const createSchema = z.object({
 });
 
 export async function GET() {
-  const auth = await requireApiSession();
+  const auth = await requireApiSession(undefined, "KDS");
   if (!auth.ok) return auth.response;
 
   const riders = await db.deliveryBoy.findMany({
@@ -22,7 +22,7 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
-  const auth = await requireApiSession(["OWNER", "MANAGER"]);
+  const auth = await requireApiSession(["OWNER", "MANAGER"], "KDS");
   if (!auth.ok) return auth.response;
 
   let body: unknown;

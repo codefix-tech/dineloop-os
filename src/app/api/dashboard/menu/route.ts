@@ -12,7 +12,7 @@ const createMenuItemSchema = z.object({
 });
 
 export async function POST(req: NextRequest) {
-  const auth = await requireApiSession(["OWNER", "MANAGER"]);
+  const auth = await requireApiSession(["OWNER", "MANAGER"], "MENU");
   if (!auth.ok) return auth.response;
   const session = auth.session;
 

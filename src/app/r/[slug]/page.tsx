@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { UtensilsCrossed } from "lucide-react";
 import { db } from "@/server/db";
+import { canAccessModule } from "@/lib/plans";
 import { OptInCard } from "@/components/qr-menu/opt-in-card";
 import { AiMenuAssistant } from "@/components/qr-menu/ai-menu-assistant";
 import { MenuOrderClient } from "@/components/qr-menu/menu-order-client";
@@ -72,6 +73,7 @@ export default async function PublicQrMenuPage({ params, searchParams }: PagePro
           restaurantName={restaurant.name}
           upiId={restaurant.upiId}
           paymentQrDataUrl={restaurant.paymentQrDataUrl}
+          orderingEnabled={canAccessModule(restaurant.plan, "POS")}
           tableToken={activeTable?.qrToken}
           tableLabel={activeTable?.label}
           items={restaurant.menuItems.map((m) => ({

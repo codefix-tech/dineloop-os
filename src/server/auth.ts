@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { NextResponse } from "next/server";
 import { SESSION_COOKIE_NAME, verifySessionToken, type SessionPayload } from "@/lib/auth";
+import { canAccessModule, type PlanFeatureKey } from "@/lib/plans";
 import { db } from "@/server/db";
 
 export type MemberRole = SessionPayload["role"];
@@ -68,11 +69,12 @@ export async function requireTenantSession(allowedRoles?: MemberRole[]): Promise
 }
 
 /**
- * API route guard: verifies signed session + live DB membership + optional RBAC roles.
+ * API route guard: verifies signed session + live DB membership + optional RBAC roles + optional plan module.
  * Guarantees strict tenant isolation (restaurantId comes ONLY from the verified session).
  */
 export async function requireApiSession(
   allowedRoles?: MemberRole[],
+  requiredModule?: PlanFeatureKey,
 ): Promise<
   | { ok: true; session: SessionPayload }
   | { ok: false; response: NextResponse }
@@ -93,6 +95,22 @@ export async function requireApiSession(
         { status: 403 },
       ),
     };
+  }
+
+  if (requiredModule) {
+    const plan = await getRestaurantPlan(verified.restaurantId);
+    if (!canAccessModule(plan, requiredModule)) {
+      return {
+        ok: false,
+        response: NextResponse.json(
+          {
+            error: "This feature is not included in your current plan. Please upgrade to unlock it.",
+            code: "PLAN_UPGRADE_REQUIRED",
+          },
+          { status: 403 },
+        ),
+      };
+    }
   }
 
   return { ok: true, session: verified };

@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { UtensilsCrossed, MonitorSmartphone, QrCode } from "lucide-react";
+import { UtensilsCrossed, MonitorSmartphone, QrCode, MessageSquareHeart } from "lucide-react";
 import { requireTenantSession, getRestaurantPlan } from "@/server/auth";
-import { PLANS_BY_ID } from "@/lib/plans";
+import { canAccessModule, PLANS_BY_ID } from "@/lib/plans";
 import { SidebarNav } from "@/components/dashboard/sidebar-nav";
 import { MobileNavDrawer } from "@/components/dashboard/mobile-nav-drawer";
 import { LogoutButton } from "@/components/dashboard/logout-button";
@@ -83,13 +83,23 @@ export default async function DashboardLayout({ children }: { children: React.Re
               <QrCode className="h-3.5 w-3.5" />
               Table QRs
             </Link>
-            <Link
-              href="/dashboard/pos"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-indigo-600 via-violet-600 to-orange-500 px-3.5 py-2 text-xs font-bold text-white shadow-md shadow-indigo-500/20 transition hover:opacity-95 sm:px-4"
-            >
-              <MonitorSmartphone className="h-3.5 w-3.5" />
-              <span>POS</span>
-            </Link>
+            {canAccessModule(currentPlan, "POS") ? (
+              <Link
+                href="/dashboard/pos"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-indigo-600 via-violet-600 to-orange-500 px-3.5 py-2 text-xs font-bold text-white shadow-md shadow-indigo-500/20 transition hover:opacity-95 sm:px-4"
+              >
+                <MonitorSmartphone className="h-3.5 w-3.5" />
+                <span>POS</span>
+              </Link>
+            ) : (
+              <Link
+                href="/dashboard/campaigns"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-indigo-600 via-violet-600 to-orange-500 px-3.5 py-2 text-xs font-bold text-white shadow-md shadow-indigo-500/20 transition hover:opacity-95 sm:px-4"
+              >
+                <MessageSquareHeart className="h-3.5 w-3.5" />
+                <span>Campaigns</span>
+              </Link>
+            )}
           </div>
         </header>
 

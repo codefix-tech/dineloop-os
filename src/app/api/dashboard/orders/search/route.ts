@@ -5,7 +5,7 @@ import { requireApiSession } from "@/server/auth";
 export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
-  const auth = await requireApiSession();
+  const auth = await requireApiSession(undefined, "KDS");
   if (!auth.ok) return auth.response;
   const session = auth.session;
 

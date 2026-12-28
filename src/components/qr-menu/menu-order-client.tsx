@@ -57,6 +57,7 @@ interface MenuOrderClientProps {
   restaurantName: string;
   upiId?: string | null;
   paymentQrDataUrl?: string | null;
+  orderingEnabled?: boolean;
   tableToken?: string;
   tableLabel?: string;
   items: PublicMenuItem[];
@@ -67,6 +68,7 @@ export function MenuOrderClient({
   restaurantName,
   upiId,
   paymentQrDataUrl,
+  orderingEnabled = true,
   tableToken,
   tableLabel,
   items,
@@ -389,36 +391,38 @@ export function MenuOrderClient({
                       </p>
                     </div>
 
-                    <div className="shrink-0">
-                      {qty === 0 ? (
-                        <button
-                          type="button"
-                          onClick={() => updateQty(item.id, 1)}
-                          className="inline-flex items-center gap-1 rounded-xl border border-stone-300 bg-stone-50 px-3 py-1.5 text-xs font-semibold text-stone-900 hover:bg-stone-100"
-                        >
-                          <Plus className="h-3.5 w-3.5" />
-                          Add
-                        </button>
-                      ) : (
-                        <div className="inline-flex items-center gap-2 rounded-xl bg-stone-900 px-2 py-1 text-white">
-                          <button
-                            type="button"
-                            onClick={() => updateQty(item.id, -1)}
-                            className="p-1 hover:text-amber-400"
-                          >
-                            <Minus className="h-3.5 w-3.5" />
-                          </button>
-                          <span className="min-w-4 text-center text-xs font-bold">{qty}</span>
+                    {orderingEnabled && (
+                      <div className="shrink-0">
+                        {qty === 0 ? (
                           <button
                             type="button"
                             onClick={() => updateQty(item.id, 1)}
-                            className="p-1 hover:text-amber-400"
+                            className="inline-flex items-center gap-1 rounded-xl border border-stone-300 bg-stone-50 px-3 py-1.5 text-xs font-semibold text-stone-900 hover:bg-stone-100"
                           >
                             <Plus className="h-3.5 w-3.5" />
+                            Add
                           </button>
-                        </div>
-                      )}
-                    </div>
+                        ) : (
+                          <div className="inline-flex items-center gap-2 rounded-xl bg-stone-900 px-2 py-1 text-white">
+                            <button
+                              type="button"
+                              onClick={() => updateQty(item.id, -1)}
+                              className="p-1 hover:text-amber-400"
+                            >
+                              <Minus className="h-3.5 w-3.5" />
+                            </button>
+                            <span className="min-w-4 text-center text-xs font-bold">{qty}</span>
+                            <button
+                              type="button"
+                              onClick={() => updateQty(item.id, 1)}
+                              className="p-1 hover:text-amber-400"
+                            >
+                              <Plus className="h-3.5 w-3.5" />
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    )}
                   </div>
                 );
               })}
@@ -427,7 +431,7 @@ export function MenuOrderClient({
         ))
       )}
 
-      {totalCount > 0 && (
+      {orderingEnabled && totalCount > 0 && (
         <form
           onSubmit={handlePlaceOrder}
           className="sticky bottom-4 rounded-2xl border border-stone-300 bg-white p-4 shadow-lg"

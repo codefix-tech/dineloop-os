@@ -13,12 +13,14 @@ import {
   ExternalLink,
 } from "lucide-react";
 import { db } from "@/server/db";
-import { requireTenantSession } from "@/server/auth";
+import { requireTenantSession, getRestaurantPlan, hasRole, type MemberRole } from "@/server/auth";
+import { canAccessModule, type PlanFeatureKey } from "@/lib/plans";
 
 export const dynamic = "force-dynamic";
 
 export default async function DashboardOverviewPage() {
   const session = await requireTenantSession();
+  const currentPlan = await getRestaurantPlan(session.restaurantId);
 
   const [
     restaurant,
@@ -92,13 +94,22 @@ export default async function DashboardOverviewPage() {
     },
   ];
 
-  const quickActions = [
+  const allQuickActions: Array<{
+    title: string;
+    desc: string;
+    href: string;
+    icon: typeof MonitorSmartphone;
+    gradient: string;
+    moduleKey: PlanFeatureKey;
+    roles?: MemberRole[];
+  }> = [
     {
       title: "POS Billing",
       desc: "Punch Dine-In & Takeaway bills",
       href: "/dashboard/pos",
       icon: MonitorSmartphone,
       gradient: "from-orange-500 to-amber-500",
+      moduleKey: "POS",
     },
     {
       title: "Kitchen (KDS)",
@@ -106,6 +117,7 @@ export default async function DashboardOverviewPage() {
       href: "/dashboard/orders",
       icon: ChefHat,
       gradient: "from-rose-500 to-pink-500",
+      moduleKey: "KDS",
     },
     {
       title: "Tables & QRs",
@@ -113,6 +125,7 @@ export default async function DashboardOverviewPage() {
       href: "/dashboard/tables",
       icon: QrCode,
       gradient: "from-emerald-500 to-teal-500",
+      moduleKey: "TABLES",
     },
     {
       title: "WhatsApp CRM",
@@ -120,8 +133,35 @@ export default async function DashboardOverviewPage() {
       href: "/dashboard/campaigns",
       icon: MessageSquareHeart,
       gradient: "from-indigo-600 to-violet-600",
+      moduleKey: "CAMPAIGNS",
+      roles: ["OWNER", "MANAGER"],
+    },
+    {
+      title: "Guests CRM",
+      desc: "View captured guest opt-ins",
+      href: "/dashboard/customers",
+      icon: Users,
+      gradient: "from-sky-500 to-blue-600",
+      moduleKey: "CRM",
+      roles: ["OWNER", "MANAGER"],
+    },
+    {
+      title: "Redeem Coupon",
+      desc: "Verify guest discount codes",
+      href: "/dashboard/redeem",
+      icon: TicketCheck,
+      gradient: "from-violet-600 to-fuchsia-600",
+      moduleKey: "REDEEM",
     },
   ];
+
+  const quickActions = allQuickActions
+    .filter(
+      (a) =>
+        canAccessModule(currentPlan, a.moduleKey) &&
+        hasRole(session.role, a.roles),
+    )
+    .slice(0, 4);
 
   return (
     <main className="mx-auto max-w-6xl space-y-6 px-6 py-8">

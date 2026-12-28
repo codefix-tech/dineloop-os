@@ -3,7 +3,7 @@ import { db } from "@/server/db";
 import { requireApiSession } from "@/server/auth";
 
 export async function GET() {
-  const auth = await requireApiSession();
+  const auth = await requireApiSession(undefined, "KDS");
   if (!auth.ok) return auth.response;
   const session = auth.session;
 

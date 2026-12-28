@@ -41,10 +41,13 @@ export async function placeTableOrder(params: {
   const orderType = params.orderType ?? "DINE_IN";
   const restaurant = await db.restaurant.findFirst({
     where: { slug: params.restaurantSlug, isActive: true },
-    select: { id: true },
+    select: { id: true, plan: true },
   });
   if (!restaurant) {
     throw new Error("Restaurant not found");
+  }
+  if (restaurant.plan === "RETENTION") {
+    throw new Error("Online ordering is not enabled for this restaurant.");
   }
 
   let tableId: string | null = null;

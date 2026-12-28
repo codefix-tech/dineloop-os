@@ -16,7 +16,7 @@ export async function PATCH(
   req: NextRequest,
   context: { params: Promise<{ id: string }> },
 ) {
-  const auth = await requireApiSession();
+  const auth = await requireApiSession(undefined, "MENU");
   if (!auth.ok) return auth.response;
   const session = auth.session;
 
@@ -77,7 +77,7 @@ export async function DELETE(
   _req: NextRequest,
   context: { params: Promise<{ id: string }> },
 ) {
-  const auth = await requireApiSession(["OWNER", "MANAGER"]);
+  const auth = await requireApiSession(["OWNER", "MANAGER"], "MENU");
   if (!auth.ok) return auth.response;
   const session = auth.session;
 

@@ -14,7 +14,7 @@ export async function POST(
   req: NextRequest,
   context: { params: Promise<{ id: string }> },
 ) {
-  const auth = await requireApiSession();
+  const auth = await requireApiSession(undefined, "POS");
   if (!auth.ok) return auth.response;
   const session = auth.session;
 
