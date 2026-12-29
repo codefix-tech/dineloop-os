@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Gift, CheckCircle2, Sparkles } from "lucide-react";
-import { normalizeIndianPhoneE164 } from "@/lib/phone";
+import { isLikelyFakeIndianPhone, normalizeIndianPhoneE164 } from "@/lib/phone";
 
 interface OptInCardProps {
   restaurantSlug: string;
@@ -25,13 +25,31 @@ export function OptInCard({ restaurantSlug, restaurantName, tableToken }: OptInC
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [coupon, setCoupon] = useState<CouponResult | null>(null);
+  const [alreadyClaimed, setAlreadyClaimed] = useState(false);
+
+  const storageKey = `dineloop_wlcm_${restaurantSlug}`;
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(storageKey);
+      if (!raw) return;
+      const saved = JSON.parse(raw) as CouponResult;
+      if (saved?.code && saved?.discountLabel) {
+        setCoupon(saved);
+        setAlreadyClaimed(true);
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  }, [storageKey]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
 
-    if (!normalizeIndianPhoneE164(phone)) {
-      setError("Enter a valid 10-digit Indian WhatsApp number (starts with 6–9)");
+    const normalized = normalizeIndianPhoneE164(phone);
+    if (!normalized || isLikelyFakeIndianPhone(normalized)) {
+      setError("Enter a real 10-digit Indian WhatsApp number (starts with 6–9)");
       return;
     }
 
@@ -61,6 +79,12 @@ export function OptInCard({ restaurantSlug, restaurantName, tableToken }: OptInC
       }
 
       setCoupon(data.welcomeCoupon);
+      setAlreadyClaimed(Boolean(data.alreadyClaimed));
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(data.welcomeCoupon));
+      } catch {
+        // Ignore storage errors
+      }
     } catch {
       setError("Network error. Please try again.");
     } finally {
@@ -73,7 +97,9 @@ export function OptInCard({ restaurantSlug, restaurantName, tableToken }: OptInC
       <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5 shadow-sm">
         <div className="flex items-center gap-2 text-emerald-800">
           <CheckCircle2 className="h-5 w-5 shrink-0" />
-          <h3 className="font-semibold">Your Welcome Treat is Unlocked!</h3>
+          <h3 className="font-semibold">
+            {alreadyClaimed ? "Your Welcome Coupon (1 per guest)" : "Your Welcome Treat is Unlocked!"}
+          </h3>
         </div>
         <p className="mt-1 text-sm text-emerald-700">
           Show this code at the billing counter of <strong>{restaurantName}</strong>:
