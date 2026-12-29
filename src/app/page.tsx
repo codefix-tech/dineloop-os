@@ -18,6 +18,7 @@ import { OrderJourney } from "@/components/landing/order-journey";
 import { FiveProducts } from "@/components/landing/five-products";
 import { ProductsSolutionsTabs } from "@/components/landing/products-solutions-tabs";
 import { PricingSection } from "@/components/landing/pricing-section";
+import { SeoStructuredDataAndFaq } from "@/components/landing/faq-section";
 import { LandingFooter } from "@/components/landing/footer";
 
 const MODULES = [
@@ -200,6 +201,9 @@ export default function HomePage() {
 
       {/* Subscription Plans & Pricing */}
       <PricingSection />
+
+      {/* FAQ & Structured Data for Google Search */}
+      <SeoStructuredDataAndFaq />
 
       {/* Branded CTA Banner */}
       <section className="relative z-10 py-16">
