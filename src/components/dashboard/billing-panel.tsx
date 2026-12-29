@@ -390,7 +390,7 @@ export function BillingPanel({
               <div className="mt-6">
                 {plan.id === "CUSTOM" ? (
                   <a
-                    href={`mailto:hello@dineloop.store?subject=${encodeURIComponent(`Custom Plan Inquiry - ${restaurantName}`)}`}
+                    href={`mailto:dineloop.store@gmail.com?subject=${encodeURIComponent(`Custom Plan Inquiry - ${restaurantName}`)}`}
                     className="flex w-full items-center justify-center gap-2 rounded-xl bg-slate-900 py-2.5 text-xs font-bold text-white hover:bg-slate-800"
                   >
                     <MessageCircle className="h-4 w-4" />
