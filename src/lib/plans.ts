@@ -34,7 +34,7 @@ export const PLAN_LIST: PlanDefinition[] = [
     name: "Customer Retention",
     tagline: "Turn first-time diners into repeat regulars with automated WhatsApp & Email offers.",
     monthlyPriceInr: 1,
-    yearlyPriceInr: 4999,
+    yearlyPriceInr: 9999,
     features: [
       "QR Guest Opt-In Card & Welcome Offer",
       "AI-Personalized Birthday, Win-Back & Custom Messages",
@@ -42,8 +42,9 @@ export const PLAN_LIST: PlanDefinition[] = [
       "Private Guests CRM (isolated to your restaurant)",
       "Campaign Offer Editor & Validity Controls",
       "Counter Coupon Redeemer",
+      "Digital Menu Catalog & AI Menu Assistant",
     ],
-    allowedModules: ["CRM", "CAMPAIGNS", "REDEEM", "TABLES", "SETTINGS"],
+    allowedModules: ["CRM", "CAMPAIGNS", "REDEEM", "TABLES", "MENU", "SETTINGS"],
     ctaLabel: "Choose Retention",
   },
   {
