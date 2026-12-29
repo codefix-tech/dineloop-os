@@ -25,6 +25,15 @@ const settingsSchema = z.object({
     ),
   timezone: z.string().trim().min(3).max(60),
   whatsappPhoneId: z.string().trim().max(80).optional(),
+  googleReviewUrl: z
+    .string()
+    .trim()
+    .max(300)
+    .optional()
+    .refine(
+      (val) => !val || /^https?:\/\/.+/i.test(val),
+      { message: "Google Review link must start with https:// or http://" },
+    ),
 });
 
 export async function PATCH(req: NextRequest) {
@@ -56,6 +65,7 @@ export async function PATCH(req: NextRequest) {
       paymentQrDataUrl: parsed.data.paymentQrDataUrl || null,
       timezone: parsed.data.timezone,
       whatsappPhoneId: parsed.data.whatsappPhoneId || null,
+      googleReviewUrl: parsed.data.googleReviewUrl || null,
     },
   });
 

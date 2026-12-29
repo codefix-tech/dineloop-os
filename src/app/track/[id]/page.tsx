@@ -53,6 +53,7 @@ export default async function TrackOrderPage({
           slug: true,
           phone: true,
           address: true,
+          googleReviewUrl: true,
         },
       },
     },

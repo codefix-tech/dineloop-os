@@ -64,6 +64,7 @@ export async function GET(
           slug: true,
           phone: true,
           address: true,
+          googleReviewUrl: true,
         },
       },
     },

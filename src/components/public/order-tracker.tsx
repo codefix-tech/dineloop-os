@@ -61,6 +61,7 @@ export interface TrackedOrder {
     slug: string;
     phone: string | null;
     address: string | null;
+    googleReviewUrl?: string | null;
   };
 }
 
@@ -441,7 +442,7 @@ export function OrderTracker({ initialOrder }: { initialOrder: TrackedOrder }) {
           <section className="rounded-2xl border border-amber-200 bg-amber-50/70 p-4 shadow-xs">
             <h2 className="text-sm font-bold text-slate-900">How was your experience?</h2>
             {feedbackSaved ? (
-              <div className="mt-2 space-y-1">
+              <div className="mt-2 space-y-2.5">
                 <div className="flex items-center gap-1">
                   {[1, 2, 3, 4, 5].map((n) => (
                     <Star
@@ -454,9 +455,28 @@ export function OrderTracker({ initialOrder }: { initialOrder: TrackedOrder }) {
                     />
                   ))}
                 </div>
-                <p className="text-xs font-medium text-emerald-700">
-                  Thank you for your feedback!
-                </p>
+                {rating >= 4 && order.restaurant.googleReviewUrl ? (
+                  <div className="space-y-2 rounded-xl border border-emerald-200 bg-white p-3">
+                    <p className="text-xs font-semibold text-emerald-900">
+                      Glad you loved it! Mind sharing a quick review on Google Maps?
+                    </p>
+                    <a
+                      href={order.restaurant.googleReviewUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-emerald-800 px-3 py-2 text-xs font-bold text-white transition hover:bg-emerald-900"
+                    >
+                      <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
+                      Post Review on Google Maps
+                    </a>
+                  </div>
+                ) : (
+                  <p className="text-xs font-medium text-emerald-700">
+                    {rating <= 3
+                      ? "Thank you! Your feedback has been shared privately with our manager."
+                      : "Thank you for your feedback!"}
+                  </p>
+                )}
               </div>
             ) : (
               <form onSubmit={submitFeedback} className="mt-2.5 space-y-2.5">

@@ -79,6 +79,7 @@ model Restaurant {
   paymentQrDataUrl String?
   timezone         String   @default("Asia/Kolkata")
   whatsappPhoneId    String?
+  googleReviewUrl    String?
   plan               SubscriptionPlan   @default(FULL_POS)
   subscriptionStatus SubscriptionStatus @default(PENDING_PAYMENT)
   subscriptionPaidAt DateTime?

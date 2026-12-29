@@ -21,6 +21,7 @@ export default async function DashboardSettingsPage() {
         paymentQrDataUrl: true,
         timezone: true,
         whatsappPhoneId: true,
+        googleReviewUrl: true,
       },
     }),
     db.restaurantMember.findMany({

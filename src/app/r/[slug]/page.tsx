@@ -88,6 +88,29 @@ export default async function PublicQrMenuPage({ params, searchParams }: PagePro
           }))}
         />
       </section>
+
+      {restaurant.googleReviewUrl && (
+        <section className="mt-8">
+          <a
+            href={restaurant.googleReviewUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50/70 px-4 py-3.5 text-xs transition hover:border-amber-300 hover:bg-amber-50"
+          >
+            <div>
+              <p className="font-bold text-slate-900">
+                Enjoyed dining at {restaurant.name}?
+              </p>
+              <p className="mt-0.5 text-slate-600">
+                Support us with a quick 5-star review on Google Maps.
+              </p>
+            </div>
+            <span className="shrink-0 rounded-xl bg-emerald-900 px-3 py-2 font-bold text-white">
+              Review ★
+            </span>
+          </a>
+        </section>
+      )}
     </main>
   );
 }

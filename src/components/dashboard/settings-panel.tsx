@@ -23,6 +23,7 @@ interface SettingsPanelProps {
     paymentQrDataUrl: string | null;
     timezone: string;
     whatsappPhoneId: string | null;
+    googleReviewUrl: string | null;
   };
   members: StaffMemberRow[];
   canEditSettings: boolean;
@@ -43,6 +44,7 @@ export function SettingsPanel({
   const [paymentQrDataUrl, setPaymentQrDataUrl] = useState(restaurant.paymentQrDataUrl ?? "");
   const [timezone, setTimezone] = useState(restaurant.timezone);
   const [whatsappPhoneId, setWhatsappPhoneId] = useState(restaurant.whatsappPhoneId ?? "");
+  const [googleReviewUrl, setGoogleReviewUrl] = useState(restaurant.googleReviewUrl ?? "");
   const [savedMsg, setSavedMsg] = useState<string | null>(null);
   const [settingsError, setSettingsError] = useState<string | null>(null);
 
@@ -107,6 +109,7 @@ export function SettingsPanel({
         paymentQrDataUrl: paymentQrDataUrl || undefined,
         timezone,
         whatsappPhoneId,
+        googleReviewUrl: googleReviewUrl.trim() || undefined,
       }),
     });
     const data = await res.json();
@@ -308,6 +311,23 @@ export function SettingsPanel({
                 className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-700 disabled:bg-slate-100"
               />
             </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-slate-600">
+              Google Review Booster Link (Google Maps)
+            </label>
+            <input
+              type="url"
+              disabled={!canEditSettings}
+              value={googleReviewUrl}
+              onChange={(e) => setGoogleReviewUrl(e.target.value)}
+              placeholder="https://g.page/r/your-cafe/review"
+              className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-700 disabled:bg-slate-100"
+            />
+            <p className="mt-1 text-[11px] text-slate-500">
+              Guests who rate 4★ or 5★ after an order are prompted to post on Google Maps. Lower ratings stay private.
+            </p>
           </div>
 
           {settingsError && (
