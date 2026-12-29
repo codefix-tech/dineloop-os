@@ -10,7 +10,6 @@ import {
 } from "@/lib/validators/common";
 import {
   isLiveEmailConfigured,
-  isLivePhoneConfigured,
   wasRecentlyVerified,
 } from "@/server/services/verification.service";
 
@@ -68,16 +67,6 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const phoneVerified = parsed.data.phone
-    ? await wasRecentlyVerified("PHONE", parsed.data.phone, 30)
-    : false;
-  if (parsed.data.phone && isLivePhoneConfigured() && !phoneVerified) {
-    return NextResponse.json(
-      { error: "Please verify your mobile number with the 6-digit OTP first." },
-      { status: 400 },
-    );
-  }
-
   const baseSlug = toSlug(parsed.data.restaurantName);
   const slugTaken = await db.restaurant.findUnique({ where: { slug: baseSlug }, select: { id: true } });
   const slug = slugTaken
@@ -112,7 +101,7 @@ export async function POST(req: NextRequest) {
         name: parsed.data.ownerName,
         passwordHash: hashPassword(parsed.data.password),
         emailVerifiedAt: emailVerified ? new Date() : null,
-        phoneVerifiedAt: phoneVerified ? new Date() : null,
+        phoneVerifiedAt: null,
       },
       select: { id: true },
     });

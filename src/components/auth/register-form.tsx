@@ -387,66 +387,17 @@ export function RegisterForm({
               )}
             </div>
 
-            <div className="rounded-2xl border border-slate-100 bg-slate-50/70 p-3.5">
-              <div className="flex items-center justify-between">
-                <label className="text-xs font-semibold text-slate-700">
-                  Mobile Number <span className="font-normal text-slate-400">(optional)</span>
-                </label>
-                {phoneOtp.verified && (
-                  <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700">
-                    <CheckCircle2 className="h-3.5 w-3.5" /> Verified
-                  </span>
-                )}
-              </div>
-              <div className="mt-1 flex gap-2">
-                <input
-                  type="tel"
-                  value={phone}
-                  disabled={phoneOtp.verified}
-                  onChange={(e) => {
-                    setPhone(e.target.value);
-                    if (phoneOtp.sent) setPhoneOtp(INITIAL_OTP);
-                  }}
-                  placeholder="9876543210"
-                  className="flex-1 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-emerald-700 disabled:bg-slate-100"
-                />
-                {!phoneOtp.verified && phone.trim().length > 0 && (
-                  <button
-                    type="button"
-                    disabled={phoneOtp.loading}
-                    onClick={() => void sendOtp("PHONE")}
-                    className="shrink-0 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-700 hover:bg-emerald-100 disabled:opacity-60"
-                  >
-                    {phoneOtp.loading ? "..." : phoneOtp.sent ? "Resend" : "Verify OTP"}
-                  </button>
-                )}
-              </div>
-              {phoneOtp.sent && !phoneOtp.verified && (
-                <div className="mt-2 flex gap-2">
-                  <input
-                    type="text"
-                    maxLength={6}
-                    value={phoneOtp.code}
-                    onChange={(e) => setPhoneOtp((p) => ({ ...p, code: e.target.value.replace(/\D/g, "") }))}
-                    placeholder="6-digit OTP"
-                    className="flex-1 rounded-xl border border-slate-300 bg-white px-3 py-1.5 font-mono text-sm tracking-widest outline-none focus:border-emerald-500"
-                  />
-                  <button
-                    type="button"
-                    disabled={phoneOtp.loading}
-                    onClick={() => void checkOtp("PHONE")}
-                    className="rounded-xl bg-emerald-600 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-emerald-700 disabled:opacity-60"
-                  >
-                    Confirm
-                  </button>
-                </div>
-              )}
-              {phoneOtp.message && (
-                <p className="mt-1.5 text-[11px] font-medium text-emerald-700">{phoneOtp.message}</p>
-              )}
-              {phoneOtp.error && (
-                <p className="mt-1.5 text-[11px] font-medium text-red-600">{phoneOtp.error}</p>
-              )}
+            <div>
+              <label className="block text-xs font-semibold text-slate-700">
+                Mobile Number <span className="font-normal text-slate-400">(optional)</span>
+              </label>
+              <input
+                type="tel"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                placeholder="9876543210"
+                className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-emerald-700"
+              />
             </div>
 
             <div className="grid gap-3 sm:grid-cols-2">
