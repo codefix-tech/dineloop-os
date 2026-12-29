@@ -116,6 +116,27 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    if (
+      rawMsg.includes("META_132001") ||
+      rawMsg.includes("template name") ||
+      rawMsg.includes("does not exist")
+    ) {
+      return NextResponse.json(
+        {
+          error:
+            "WhatsApp OTP template is not created/approved in Meta WhatsApp Manager yet. Verify with Email OTP (leave mobile optional) or create the authentication template in Meta.",
+        },
+        { status: 400 },
+      );
+    }
+
+    if (err instanceof Error && err.name === "WhatsAppApiError") {
+      return NextResponse.json(
+        { error: `WhatsApp OTP delivery failed: ${rawMsg}` },
+        { status: 400 },
+      );
+    }
+
     return NextResponse.json(
       { error: "Could not send verification code right now. Please try again." },
       { status: 500 },
