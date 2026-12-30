@@ -17,7 +17,7 @@ const PHRASES = [
     ring: "border-emerald-200/80 shadow-emerald-900/10",
   },
   {
-    text: "QSR & Takeaways",
+    text: "QSR & Takeaway",
     icon: Store,
     gradient: "from-emerald-800 to-emerald-700",
     ring: "border-emerald-200/80 shadow-emerald-800/10",
@@ -55,7 +55,7 @@ export function RotatingHeadline() {
   const Icon = current.icon;
 
   return (
-    <span className="inline-flex h-[48px] w-[240px] max-w-full items-center sm:h-[60px] sm:w-[300px] lg:w-[340px]">
+    <span className="inline-flex h-[46px] w-[235px] max-w-full items-center sm:h-[56px] sm:w-[290px] lg:w-[325px]">
       <span
         className={`inline-flex h-full w-full items-center gap-2 whitespace-nowrap rounded-2xl border bg-white/92 px-3 py-1.5 shadow-md transition-opacity duration-200 ease-out sm:gap-2.5 sm:px-4 sm:py-2 ${current.ring} ${
           visible ? "opacity-100" : "opacity-0"
@@ -67,7 +67,7 @@ export function RotatingHeadline() {
           <Icon className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
         </span>
         <span
-          className={`truncate bg-gradient-to-r bg-clip-text text-lg font-extrabold tracking-tight text-transparent sm:text-2xl lg:text-3xl ${current.gradient}`}
+          className={`bg-gradient-to-r bg-clip-text text-base font-extrabold tracking-tight text-transparent sm:text-xl lg:text-2xl ${current.gradient}`}
         >
           {current.text}
         </span>
