@@ -30,6 +30,7 @@ export function SeoStructuredDataAndFaq() {
         url: baseUrl,
         logo: `${baseUrl}/icon`,
         email: "dineloop.store@gmail.com",
+        sameAs: ["https://www.producthunt.com/posts/dineloop-os"],
         areaServed: {
           "@type": "Country",
           name: "India",

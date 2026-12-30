@@ -63,6 +63,24 @@ export function LandingFooter() {
                 Shared Table QR
               </span>
             </div>
+
+            <div className="mt-5">
+              <a
+                href="https://www.producthunt.com/posts/dineloop-os?utm_source=badge-featured&utm_medium=badge&utm_source=badge-dineloop-os"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-block transition hover:opacity-90"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1391928&theme=neutral"
+                  alt="DineLoop OS - QR menu, AI import & WhatsApp retention OS for restaurants | Product Hunt"
+                  width={220}
+                  height={48}
+                  className="h-11 w-auto"
+                />
+              </a>
+            </div>
           </div>
 
           {/* Link Columns */}
