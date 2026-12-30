@@ -28,7 +28,6 @@ export function CampaignTemplatesEditor({
   const [configs, setConfigs] = useState(initialConfigs);
   const [sampleGuest, setSampleGuest] = useState("Aarav");
   const [testPhone, setTestPhone] = useState("");
-  const [testMode, setTestMode] = useState<"template" | "text">("template");
   const [testing, setTesting] = useState(false);
   const [testFeedback, setTestFeedback] = useState<{ type: "ok" | "err"; text: string } | null>(null);
   const [saving, setSaving] = useState(false);
@@ -53,7 +52,7 @@ export function CampaignTemplatesEditor({
           type: activeType,
           phone: testPhone.trim(),
           guestName: sampleGuest.trim() || "Guest",
-          mode: testMode,
+          mode: "template",
         }),
       });
       const data = await res.json();
@@ -295,45 +294,41 @@ export function CampaignTemplatesEditor({
           </div>
 
           <p className="mt-4 text-[11px] text-slate-500">
-            Note: Real WhatsApp delivery via Meta Cloud API requires approved templates matching your variable order (<code>{`{{1}} name, {{2}} restaurant, {{3}} code, {{4}} offer`}</code>).
+            Messages automatically include your restaurant name, guest name, and a unique single-use coupon code via WhatsApp &amp; Email.
           </p>
 
           {canEdit && (
             <div className="mt-4 border-t border-emerald-100 pt-4">
-              <p className="text-[11px] font-bold text-emerald-900">Send Live Test</p>
+              <p className="text-[11px] font-bold text-emerald-900">
+                Try It Live (Send Test to Your WhatsApp)
+              </p>
               <div className="mt-2 flex flex-wrap items-center gap-2">
                 <input
                   type="tel"
                   value={testPhone}
                   onChange={(e) => setTestPhone(e.target.value)}
-                  placeholder="9876543210"
+                  placeholder="Enter your 10-digit WhatsApp number"
                   className="min-w-0 flex-1 rounded-lg border border-emerald-200 bg-white px-2.5 py-1.5 text-xs outline-none focus:border-emerald-500"
                 />
-                <select
-                  value={testMode}
-                  onChange={(e) => setTestMode(e.target.value as "template" | "text")}
-                  className="rounded-lg border border-emerald-200 bg-white px-2 py-1.5 text-[11px] font-semibold text-slate-700 outline-none focus:border-emerald-500"
-                >
-                  <option value="template">Template</option>
-                  <option value="text">Text (24h)</option>
-                </select>
                 <button
                   type="button"
                   disabled={testing}
                   onClick={handleTestSend}
-                  className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-3 py-1.5 text-[11px] font-bold text-white hover:bg-emerald-700 disabled:opacity-60"
+                  className="inline-flex items-center gap-1 rounded-lg bg-emerald-800 px-3.5 py-1.5 text-[11px] font-bold text-white hover:bg-emerald-900 disabled:opacity-60"
                 >
                   <Send className="h-3 w-3" />
-                  {testing ? "Sending..." : "Test"}
+                  {testing ? "Sending..." : "Send Test"}
                 </button>
               </div>
               {testFeedback && (
                 <p
-                  className={`mt-2 break-all font-mono text-[10px] font-semibold ${
+                  className={`mt-2 text-[11px] font-semibold ${
                     testFeedback.type === "ok" ? "text-emerald-700" : "text-red-600"
                   }`}
                 >
-                  {testFeedback.text}
+                  {testFeedback.type === "ok"
+                    ? "Test message sent! Check your WhatsApp in a few seconds."
+                    : testFeedback.text}
                 </p>
               )}
             </div>

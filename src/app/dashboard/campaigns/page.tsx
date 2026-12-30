@@ -55,6 +55,17 @@ export default async function CampaignsPage() {
     }
   }
 
+  const statusCounts = {
+    SENT: 0,
+    DELIVERED: 0,
+    READ: 0,
+    FAILED: 0,
+    QUEUED: 0,
+  };
+  for (const log of logs) {
+    statusCounts[log.status] += 1;
+  }
+
   return (
     <main className="mx-auto max-w-6xl space-y-6 px-6 py-8">
       <div>
@@ -71,8 +82,22 @@ export default async function CampaignsPage() {
       />
 
       <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-xs">
-        <div className="border-b border-slate-100 px-4 py-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-4 py-3">
           <h2 className="text-sm font-bold text-slate-900">Recent Dispatches</h2>
+          <div className="flex flex-wrap gap-2 text-[11px] font-semibold">
+            <span className="rounded-full bg-amber-50 px-2.5 py-0.5 text-amber-800">
+              Sent: {statusCounts.SENT}
+            </span>
+            <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-emerald-700">
+              Delivered: {statusCounts.DELIVERED}
+            </span>
+            <span className="rounded-full bg-teal-50 px-2.5 py-0.5 text-teal-700">
+              Read: {statusCounts.READ}
+            </span>
+            <span className="rounded-full bg-red-50 px-2.5 py-0.5 text-red-700">
+              Failed: {statusCounts.FAILED}
+            </span>
+          </div>
         </div>
         <table className="w-full text-left text-sm">
           <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-500">
@@ -105,11 +130,28 @@ export default async function CampaignsPage() {
                           ? "bg-red-50 text-red-700"
                           : log.status === "READ" || log.status === "DELIVERED"
                             ? "bg-emerald-50 text-emerald-700"
-                            : "bg-amber-50 text-amber-800"
+                            : log.status === "QUEUED"
+                              ? "bg-slate-100 text-slate-600"
+                              : "bg-amber-50 text-amber-800"
                       }`}
                     >
-                      {log.status}
+                      {log.status === "READ"
+                        ? "Read ✓✓"
+                        : log.status === "DELIVERED"
+                          ? "Delivered ✓✓"
+                          : log.status === "SENT"
+                            ? "Sent ✓"
+                            : log.status === "FAILED"
+                              ? "Not Delivered"
+                              : "Queued"}
                     </span>
+                    {log.status === "FAILED" && log.errorCode && (
+                      <div className="mt-1 max-w-xs text-[11px] text-slate-500">
+                        {log.errorCode.includes("131026") || log.errorCode.includes("131049")
+                          ? "Guest number unreachable or frequency capped"
+                          : "Delivery issue — contact DineLoop support if repeated"}
+                      </div>
+                    )}
                   </td>
                   <td className="px-4 py-3 text-slate-500">
                     {log.sentAt.toLocaleString("en-IN")}
