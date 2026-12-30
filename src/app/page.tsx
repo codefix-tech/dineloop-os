@@ -85,8 +85,10 @@ export default function HomePage() {
 
             <h1 className="mt-5 text-3xl font-extrabold tracking-[-0.035em] text-slate-900 sm:text-5xl lg:text-[3.5rem] lg:leading-[1.08]">
               Smart Cloud POS
-              <span className="mt-2 flex flex-wrap items-center gap-2.5 text-slate-700 sm:gap-3">
-                <span className="font-bold">Built for</span>
+              <span className="mt-2 flex flex-nowrap items-center gap-2 text-slate-700 sm:gap-3">
+                <span className="shrink-0 whitespace-nowrap text-2xl font-bold sm:text-4xl lg:text-[2.65rem]">
+                  Built for
+                </span>
                 <RotatingHeadline />
               </span>
             </h1>
