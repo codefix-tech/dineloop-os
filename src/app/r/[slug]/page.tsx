@@ -40,7 +40,16 @@ export default async function PublicQrMenuPage({ params, searchParams }: PagePro
     <main className="mx-auto w-full max-w-4xl overflow-x-hidden px-3 pb-28 pt-4 sm:px-6 sm:pt-6">
       <header className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
         <div className="flex min-w-0 items-center gap-3">
-          <BrandMark className="h-10 w-10 shrink-0 shadow-xs sm:h-11 sm:w-11" />
+          {restaurant.logoDataUrl ? (
+            /* eslint-disable-next-line @next/next/no-img-element */
+            <img
+              src={restaurant.logoDataUrl}
+              alt={restaurant.name}
+              className="h-10 w-10 shrink-0 rounded-xl border border-slate-200 bg-white object-cover shadow-xs sm:h-11 sm:w-11"
+            />
+          ) : (
+            <BrandMark className="h-10 w-10 shrink-0 shadow-xs sm:h-11 sm:w-11" />
+          )}
           <div className="min-w-0">
             <h1 className="truncate text-lg font-bold text-slate-900 sm:text-xl">
               {restaurant.name}

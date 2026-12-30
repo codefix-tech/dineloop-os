@@ -6,6 +6,7 @@ import {
   optionalIndianPhoneSchema,
   optionalGstinSchema,
   optionalUpiIdSchema,
+  emailSchema,
 } from "@/lib/validators/common";
 
 const settingsSchema = z.object({
@@ -34,6 +35,22 @@ const settingsSchema = z.object({
       (val) => !val || /^https?:\/\/.+/i.test(val),
       { message: "Google Review link must start with https:// or http://" },
     ),
+  logoDataUrl: z
+    .string()
+    .trim()
+    .max(600_000, "Logo image is too large. Please upload an image under 400 KB.")
+    .optional()
+    .refine(
+      (val) => !val || /^data:image\/(png|jpeg|jpg|webp);base64,[A-Za-z0-9+/=]+$/.test(val),
+      { message: "Logo must be a valid PNG, JPEG, or WebP image." },
+    ),
+  contactEmail: z
+    .string()
+    .trim()
+    .optional()
+    .refine((val) => !val || emailSchema.safeParse(val).success, {
+      message: "Enter a valid contact email address",
+    }),
 });
 
 export async function PATCH(req: NextRequest) {
@@ -66,6 +83,8 @@ export async function PATCH(req: NextRequest) {
       timezone: parsed.data.timezone,
       whatsappPhoneId: parsed.data.whatsappPhoneId || null,
       googleReviewUrl: parsed.data.googleReviewUrl || null,
+      logoDataUrl: parsed.data.logoDataUrl || null,
+      contactEmail: parsed.data.contactEmail ? parsed.data.contactEmail.toLowerCase() : null,
     },
   });
 

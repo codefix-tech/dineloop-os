@@ -22,6 +22,8 @@ export default async function DashboardSettingsPage() {
         timezone: true,
         whatsappPhoneId: true,
         googleReviewUrl: true,
+        logoDataUrl: true,
+        contactEmail: true,
       },
     }),
     db.restaurantMember.findMany({

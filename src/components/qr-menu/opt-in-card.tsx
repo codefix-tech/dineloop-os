@@ -20,6 +20,7 @@ interface CouponResult {
 export function OptInCard({ restaurantSlug, restaurantName, tableToken }: OptInCardProps) {
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
   const [dob, setDob] = useState("");
   const [optedIn, setOptedIn] = useState(true);
   const [loading, setLoading] = useState(false);
@@ -64,6 +65,7 @@ export function OptInCard({ restaurantSlug, restaurantName, tableToken }: OptInC
           tableToken,
           name,
           phone,
+          email: email.trim() || undefined,
           dob: dob || undefined,
           optedIn,
         }),
@@ -168,6 +170,19 @@ export function OptInCard({ restaurantSlug, restaurantName, tableToken }: OptInC
               className="mt-1 w-full min-w-0 appearance-none rounded-xl border border-slate-300 bg-white px-3 py-2 text-base outline-none focus:border-emerald-700 sm:text-sm"
             />
           </div>
+        </div>
+
+        <div className="min-w-0">
+          <label className="block text-xs font-medium text-slate-700">
+            Email <span className="text-slate-400">(optional, for offer copy)</span>
+          </label>
+          <input
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="aarav@example.com"
+            className="mt-1 w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 py-2 text-base outline-none focus:border-emerald-700 sm:text-sm"
+          />
         </div>
 
         <label className="flex items-start gap-2 text-xs text-slate-600">

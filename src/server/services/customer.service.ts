@@ -2,8 +2,14 @@ import { db } from "@/server/db";
 import { logger } from "@/lib/logger";
 import type { OptInInput } from "@/lib/validators/opt-in";
 import { generateCouponCode } from "@/server/services/coupon.service";
-import { getWhatsAppProvider } from "@/server/services/whatsapp.service";
+import {
+  formatWhatsAppError,
+  getMetaTemplateName,
+  getWhatsAppProvider,
+  isDefinitiveClientRejection,
+} from "@/server/services/whatsapp.service";
 import { generateCustomCampaignMessage } from "@/server/services/groq-message.service";
+import { sendBrandedCampaignEmail } from "@/server/services/email.service";
 import { DEFAULT_CAMPAIGN_CONFIGS } from "@/lib/campaign-templates";
 
 export class RestaurantNotFoundError extends Error {
@@ -13,10 +19,19 @@ export class RestaurantNotFoundError extends Error {
   }
 }
 
+const STALE_QUEUED_MS = 5 * 60 * 1000;
+
 export async function captureCustomerOptIn(input: OptInInput) {
   const restaurant = await db.restaurant.findFirst({
     where: { slug: input.restaurantSlug, isActive: true },
-    select: { id: true, name: true, slug: true, whatsappPhoneId: true },
+    select: {
+      id: true,
+      name: true,
+      slug: true,
+      whatsappPhoneId: true,
+      logoDataUrl: true,
+      contactEmail: true,
+    },
   });
 
   if (!restaurant) {
@@ -33,12 +48,13 @@ export async function captureCustomerOptIn(input: OptInInput) {
   }
 
   const dobDate = input.dob ? new Date(`${input.dob}T00:00:00.000Z`) : undefined;
+  const guestName = input.name.trim() || "Guest";
 
   const welcomeCfg = await db.campaignConfig.findUnique({
     where: {
       restaurantId_type: { restaurantId: restaurant.id, type: "WELCOME" },
     },
-    select: { enabled: true, offerLabel: true, validDays: true },
+    select: { enabled: true, offerLabel: true, validDays: true, messageTemplate: true },
   });
   const effectiveWelcome = welcomeCfg ?? DEFAULT_CAMPAIGN_CONFIGS.WELCOME;
 
@@ -65,14 +81,16 @@ export async function captureCustomerOptIn(input: OptInInput) {
       create: {
         restaurantId: restaurant.id,
         phoneE164: input.phone,
-        name: input.name,
+        name: guestName,
+        email: input.email ?? null,
         dob: dobDate,
         optedIn: true,
         visitCount: 1,
         lastVisitAt: new Date(),
       },
       update: {
-        name: input.name,
+        name: guestName,
+        ...(input.email ? { email: input.email } : {}),
         ...(dobDate ? { dob: dobDate } : {}),
         optedIn: true,
         optedOutAt: null,
@@ -95,9 +113,10 @@ export async function captureCustomerOptIn(input: OptInInput) {
         customerId: customer.id,
         type: "WELCOME",
       },
-      select: { code: true, discountLabel: true, expiresAt: true, redeemedAt: true },
+      select: { id: true, code: true, discountLabel: true, expiresAt: true, redeemedAt: true },
     });
 
+    let createdWelcomeCoupon = false;
     if (!welcomeCoupon) {
       const expiresAt = new Date(Date.now() + effectiveWelcome.validDays * 24 * 60 * 60 * 1000);
       welcomeCoupon = await tx.coupon.create({
@@ -109,61 +128,118 @@ export async function captureCustomerOptIn(input: OptInInput) {
           discountLabel: effectiveWelcome.offerLabel,
           expiresAt,
         },
-        select: { code: true, discountLabel: true, expiresAt: true, redeemedAt: true },
+        select: { id: true, code: true, discountLabel: true, expiresAt: true, redeemedAt: true },
       });
+      createdWelcomeCoupon = true;
     }
 
-    return { customer, isNewCustomer, welcomeCoupon };
+    return { customer, isNewCustomer, welcomeCoupon, createdWelcomeCoupon };
   });
 
-  if (effectiveWelcome.enabled && result.isNewCustomer && result.welcomeCoupon) {
-    try {
-      const { message } = await generateCustomCampaignMessage({
-        customerName: input.name,
-        restaurantName: restaurant.name,
-        eventType: "WELCOME",
-        couponCode: result.welcomeCoupon.code,
-        discountLabel: result.welcomeCoupon.discountLabel,
-      });
-
-      const wa = getWhatsAppProvider();
-      const { providerMessageId } = await wa.sendTemplate({
-        toPhoneE164: input.phone,
-        templateName: "welcome_offer",
-        variables: [
-          input.name,
-          restaurant.name,
-          result.welcomeCoupon.code,
-          result.welcomeCoupon.discountLabel,
+  // Send WELCOME if campaign is enabled and the guest hasn't already received/queued a WELCOME message.
+  let welcomeMessageStatus: "SENT" | "FAILED" | "SKIPPED" = "SKIPPED";
+  if (effectiveWelcome.enabled && result.welcomeCoupon && !result.welcomeCoupon.redeemedAt) {
+    const staleQueuedCutoff = new Date(Date.now() - STALE_QUEUED_MS);
+    const alreadyDispatched = await db.messageLog.findFirst({
+      where: {
+        restaurantId: restaurant.id,
+        customerId: result.customer.id,
+        campaignType: "WELCOME",
+        OR: [
+          { status: { in: ["SENT", "DELIVERED", "READ"] } },
+          { status: "QUEUED", sentAt: { gte: staleQueuedCutoff } },
         ],
-        bodyText: message,
-        restaurantPhoneId: restaurant.whatsappPhoneId,
-      });
+      },
+      select: { id: true },
+    });
 
-      await db.messageLog.create({
+    if (!alreadyDispatched && (result.isNewCustomer || result.createdWelcomeCoupon)) {
+      const log = await db.messageLog.create({
         data: {
           restaurantId: restaurant.id,
           customerId: result.customer.id,
           campaignType: "WELCOME",
-          providerMessageId,
-          status: "SENT",
+          status: "QUEUED",
         },
+        select: { id: true },
       });
-    } catch (err) {
-      logger.error(
-        { err, restaurantId: restaurant.id, customerId: result.customer.id },
-        "Failed to dispatch welcome WhatsApp message",
-      );
+
+      try {
+        const { message } = await generateCustomCampaignMessage({
+          customerName: guestName,
+          restaurantName: restaurant.name,
+          eventType: "WELCOME",
+          couponCode: result.welcomeCoupon.code,
+          discountLabel: result.welcomeCoupon.discountLabel,
+          validDays: effectiveWelcome.validDays,
+          customTemplate: effectiveWelcome.messageTemplate,
+        });
+
+        if (result.customer.email) {
+          void sendBrandedCampaignEmail({
+            restaurantName: restaurant.name,
+            restaurantLogoDataUrl: restaurant.logoDataUrl,
+            replyToEmail: restaurant.contactEmail,
+            toEmail: result.customer.email,
+            subject: `Your Welcome Offer from ${restaurant.name} (${result.welcomeCoupon.discountLabel})`,
+            message,
+            couponCode: result.welcomeCoupon.code,
+            discountLabel: result.welcomeCoupon.discountLabel,
+          });
+        }
+
+        const wa = getWhatsAppProvider();
+        const { providerMessageId } = await wa.sendTemplate({
+          toPhoneE164: input.phone,
+          templateName: getMetaTemplateName("WELCOME"),
+          variables: [
+            guestName,
+            restaurant.name,
+            result.welcomeCoupon.code,
+            result.welcomeCoupon.discountLabel,
+          ],
+          bodyText: message,
+          restaurantPhoneId: restaurant.whatsappPhoneId,
+        });
+
+        await db.messageLog.update({
+          where: { id: log.id },
+          data: {
+            providerMessageId,
+            status: "SENT",
+            errorCode: null,
+          },
+        });
+        welcomeMessageStatus = "SENT";
+      } catch (err) {
+        const errorCode = formatWhatsAppError(err);
+        logger.error(
+          { err, errorCode, restaurantId: restaurant.id, customerId: result.customer.id },
+          "Failed to dispatch welcome WhatsApp message",
+        );
+        await db.messageLog.update({
+          where: { id: log.id },
+          data: {
+            status: "FAILED",
+            errorCode,
+          },
+        });
+        if (isDefinitiveClientRejection(err) && result.createdWelcomeCoupon) {
+          await db.coupon.delete({ where: { id: result.welcomeCoupon.id } }).catch(() => {});
+        }
+        welcomeMessageStatus = "FAILED";
+      }
     }
   }
 
   return {
     isNewCustomer: result.isNewCustomer,
+    welcomeMessageStatus,
     welcomeCoupon: {
       code: result.welcomeCoupon.code,
       discountLabel: result.welcomeCoupon.discountLabel,
       expiresAt: result.welcomeCoupon.expiresAt.toISOString(),
-      redeemed: result.welcomeCoupon.redeemedAt !== null,
+      redeemed: Boolean(result.welcomeCoupon.redeemedAt),
     },
   };
 }

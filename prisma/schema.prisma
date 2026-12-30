@@ -80,6 +80,8 @@ model Restaurant {
   timezone         String   @default("Asia/Kolkata")
   whatsappPhoneId    String?
   googleReviewUrl    String?
+  logoDataUrl        String?
+  contactEmail       String?
   plan               SubscriptionPlan   @default(FULL_POS)
   subscriptionStatus SubscriptionStatus @default(PENDING_PAYMENT)
   subscriptionPaidAt DateTime?
@@ -185,6 +187,7 @@ model Customer {
   restaurantId String
   phoneE164    String
   name         String
+  email        String?
   dob          DateTime? @db.Date
   optedIn      Boolean   @default(true)
   optedOutAt   DateTime?
