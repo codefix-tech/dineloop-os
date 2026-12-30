@@ -55,10 +55,10 @@ export function RotatingHeadline() {
   const Icon = current.icon;
 
   return (
-    <span className="inline-flex h-[48px] max-w-full items-center sm:h-[60px]">
+    <span className="inline-flex h-[48px] w-[240px] max-w-full items-center sm:h-[60px] sm:w-[300px] lg:w-[340px]">
       <span
-        className={`inline-flex max-w-full items-center gap-2 whitespace-nowrap rounded-2xl border bg-white/92 px-3 py-1.5 shadow-md transition-all duration-200 ease-out sm:gap-2.5 sm:px-4 sm:py-2 ${current.ring} ${
-          visible ? "scale-100 opacity-100" : "scale-[0.97] opacity-0"
+        className={`inline-flex h-full w-full items-center gap-2 whitespace-nowrap rounded-2xl border bg-white/92 px-3 py-1.5 shadow-md transition-opacity duration-200 ease-out sm:gap-2.5 sm:px-4 sm:py-2 ${current.ring} ${
+          visible ? "opacity-100" : "opacity-0"
         }`}
       >
         <span
