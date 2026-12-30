@@ -1,11 +1,14 @@
+import Link from "next/link";
 import { Users, Search } from "lucide-react";
 import { db } from "@/server/db";
 import { requireTenantSession } from "@/server/auth";
 
 export const dynamic = "force-dynamic";
 
+const PAGE_SIZE = 50;
+
 interface PageProps {
-  searchParams: Promise<{ q?: string }>;
+  searchParams: Promise<{ q?: string; page?: string }>;
 }
 
 const AVATAR_GRADIENTS = [
@@ -18,30 +21,35 @@ const AVATAR_GRADIENTS = [
 
 export default async function CustomersPage({ searchParams }: PageProps) {
   const session = await requireTenantSession(["OWNER", "MANAGER"]);
-  const { q } = await searchParams;
+  const { q, page: pageParam } = await searchParams;
   const query = q?.trim() || "";
+  const page = Math.max(1, Number.parseInt(pageParam || "1", 10) || 1);
+  const whereClause = {
+    restaurantId: session.restaurantId,
+    ...(query
+      ? {
+          OR: [
+            { name: { contains: query, mode: "insensitive" as const } },
+            { phoneE164: { contains: query } },
+          ],
+        }
+      : {}),
+  };
 
-  const [restaurant, customers] = await Promise.all([
+  const [restaurant, totalCount, customers] = await Promise.all([
     db.restaurant.findUnique({
       where: { id: session.restaurantId },
       select: { name: true },
     }),
+    db.customer.count({ where: whereClause }),
     db.customer.findMany({
-      where: {
-        restaurantId: session.restaurantId,
-        ...(query
-          ? {
-              OR: [
-                { name: { contains: query, mode: "insensitive" } },
-                { phoneE164: { contains: query } },
-              ],
-            }
-          : {}),
-      },
+      where: whereClause,
       orderBy: { lastVisitAt: "desc" },
-      take: 100,
+      skip: (page - 1) * PAGE_SIZE,
+      take: PAGE_SIZE,
     }),
   ]);
+  const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
 
   return (
     <main className="mx-auto max-w-6xl space-y-6 px-6 py-8">
@@ -53,7 +61,7 @@ export default async function CustomersPage({ searchParams }: PageProps) {
           <div>
             <h1 className="text-2xl font-extrabold text-slate-900">Guests CRM</h1>
             <p className="text-sm text-slate-500">
-              {restaurant?.name ? `${restaurant.name} — ` : ""}Guests who opted in via your table QR codes ({customers.length} shown).
+              {restaurant?.name ? `${restaurant.name} — ` : ""}Guests who opted in via your table QR codes ({totalCount} total).
             </p>
           </div>
         </div>
@@ -139,6 +147,38 @@ export default async function CustomersPage({ searchParams }: PageProps) {
           </tbody>
         </table>
       </div>
+
+      {totalPages > 1 && (
+        <div className="flex items-center justify-between rounded-2xl border border-slate-200 bg-white px-4 py-3 text-xs font-semibold text-slate-600">
+          <span>
+            Page {page} of {totalPages} ({totalCount} guests)
+          </span>
+          <div className="flex items-center gap-2">
+            {page > 1 && (
+              <Link
+                href={`/dashboard/customers?${new URLSearchParams({
+                  ...(query ? { q: query } : {}),
+                  page: String(page - 1),
+                }).toString()}`}
+                className="rounded-lg border border-slate-200 px-3 py-1.5 hover:bg-slate-50"
+              >
+                Previous
+              </Link>
+            )}
+            {page < totalPages && (
+              <Link
+                href={`/dashboard/customers?${new URLSearchParams({
+                  ...(query ? { q: query } : {}),
+                  page: String(page + 1),
+                }).toString()}`}
+                className="rounded-lg border border-slate-200 px-3 py-1.5 hover:bg-slate-50"
+              >
+                Next
+              </Link>
+            )}
+          </div>
+        </div>
+      )}
     </main>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useDeferredValue, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import QRCode from "qrcode";
@@ -199,8 +199,10 @@ export function MenuOrderClient({
     [items],
   );
 
+  const deferredSearch = useDeferredValue(search);
+
   const filteredItems = useMemo(() => {
-    const q = search.trim().toLowerCase();
+    const q = deferredSearch.trim().toLowerCase();
     return items.filter((item) => {
       if (dietFilter === "VEG" && !item.isVeg) return false;
       if (dietFilter === "NON_VEG" && item.isVeg) return false;
@@ -215,7 +217,7 @@ export function MenuOrderClient({
       }
       return true;
     });
-  }, [items, search, dietFilter, selectedCategory]);
+  }, [items, deferredSearch, dietFilter, selectedCategory]);
 
   const categories = new Map<string, PublicMenuItem[]>();
   for (const item of filteredItems) {

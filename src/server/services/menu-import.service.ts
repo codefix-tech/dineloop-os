@@ -85,6 +85,7 @@ async function extractWithGemini(base64: string, mimeType: string): Promise<stri
   const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(env.GEMINI_API_KEY!)}`;
   const res = await fetch(endpoint, {
     method: "POST",
+    signal: AbortSignal.timeout(25_000),
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       contents: [
@@ -133,6 +134,7 @@ const GROQ_PREFERRED_VISION_MODELS = [
 async function getAvailableGroqVisionModels(): Promise<string[]> {
   try {
     const res = await fetch("https://api.groq.com/openai/v1/models", {
+      signal: AbortSignal.timeout(6_000),
       headers: { Authorization: `Bearer ${env.GROQ_API_KEY}` },
     });
     if (!res.ok) return GROQ_PREFERRED_VISION_MODELS;
@@ -165,6 +167,7 @@ async function extractWithGroq(base64: string, mimeType: string): Promise<string
   for (const model of models) {
     const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
       method: "POST",
+      signal: AbortSignal.timeout(20_000),
       headers: {
         "Content-Type": "application/json",
         Authorization: `Bearer ${env.GROQ_API_KEY}`,

@@ -3,7 +3,7 @@ import type { VerificationChannel } from "@prisma/client";
 import { db } from "@/server/db";
 import { env } from "@/lib/env";
 import { logger } from "@/lib/logger";
-import { getWhatsAppProvider } from "@/server/services/whatsapp.service";
+import { getMetaTemplateName, getWhatsAppProvider } from "@/server/services/whatsapp.service";
 
 const OTP_TTL_MS = 10 * 60 * 1000; // 10 minutes
 const MAX_ATTEMPTS = 5;
@@ -135,6 +135,7 @@ async function sendEmailOtp(to: string, code: string): Promise<"resend" | "mock"
   const from = env.RESEND_FROM_EMAIL || "DineLoop <onboarding@resend.dev>";
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
+    signal: AbortSignal.timeout(10_000),
     headers: {
       Authorization: `Bearer ${env.RESEND_API_KEY}`,
       "Content-Type": "application/json",
@@ -164,8 +165,9 @@ async function sendPhoneOtp(toPhoneE164: string, code: string): Promise<"meta" |
   const wa = getWhatsAppProvider();
   await wa.sendTemplate({
     toPhoneE164,
-    templateName: "otp_verification",
+    templateName: getMetaTemplateName("OTP"),
     variables: [code],
+    copyCodeButton: code,
   });
   return "meta";
 }
