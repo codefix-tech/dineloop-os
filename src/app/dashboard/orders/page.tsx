@@ -22,6 +22,7 @@ export default async function DashboardOrdersPage() {
         address: true,
         phone: true,
         gstNumber: true,
+        gstPercent: true,
         logoDataUrl: true,
         billPaperWidth: true,
         billFooterText: true,

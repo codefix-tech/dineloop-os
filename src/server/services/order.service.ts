@@ -16,11 +16,11 @@ export function calculateDiscountPaise(subtotalPaise: number, couponType: Coupon
 }
 
 /**
- * Standard Indian restaurant 5% GST (2.5% CGST + 2.5% SGST).
+ * Restaurant GST calculation using configurable restaurant GST rate (0–28%).
  */
-export function calculateGstPaise(taxablePaise: number): number {
-  if (taxablePaise <= 0) return 0;
-  return Math.round(taxablePaise * 0.05);
+export function calculateGstPaise(taxablePaise: number, gstPercent = 5): number {
+  if (taxablePaise <= 0 || gstPercent <= 0) return 0;
+  return Math.round((taxablePaise * gstPercent) / 100);
 }
 
 export function generateInvoiceNumber(): string {
@@ -43,7 +43,7 @@ export async function placeTableOrder(params: {
   const orderType = params.orderType ?? "DINE_IN";
   const restaurant = await db.restaurant.findFirst({
     where: { slug: params.restaurantSlug, isActive: true },
-    select: { id: true, plan: true },
+    select: { id: true, plan: true, gstPercent: true },
   });
   if (!restaurant) {
     throw new Error("Restaurant not found");
@@ -174,7 +174,7 @@ export async function placeTableOrder(params: {
     }
 
     const taxablePaise = Math.max(0, subtotalPaise - discountPaise);
-    const taxPaise = calculateGstPaise(taxablePaise);
+    const taxPaise = calculateGstPaise(taxablePaise, restaurant.gstPercent ?? 5);
     const totalPaise = taxablePaise + taxPaise;
 
     const order = await tx.order.create({

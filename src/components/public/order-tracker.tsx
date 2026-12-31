@@ -546,10 +546,12 @@ export function OrderTracker({ initialOrder }: { initialOrder: TrackedOrder }) {
                 <span>-{formatPaiseToInr(order.discountPaise)}</span>
               </div>
             )}
-            <div className="flex justify-between">
-              <span>GST (5%)</span>
-              <span>{formatPaiseToInr(order.taxPaise)}</span>
-            </div>
+            {order.taxPaise > 0 && (
+              <div className="flex justify-between">
+                <span>GST</span>
+                <span>{formatPaiseToInr(order.taxPaise)}</span>
+              </div>
+            )}
             <div className="flex justify-between border-t border-slate-100 pt-2 text-sm font-bold text-slate-900">
               <span>Total ({order.paymentMethod})</span>
               <span>{formatPaiseToInr(order.totalPaise)}</span>

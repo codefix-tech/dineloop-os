@@ -147,8 +147,12 @@ export async function POST(req: NextRequest) {
         });
       }
 
+      const restaurant = await tx.restaurant.findUnique({
+        where: { id: session.restaurantId },
+        select: { gstPercent: true },
+      });
       const taxablePaise = Math.max(0, subtotalPaise - discountPaise);
-      const taxPaise = calculateGstPaise(taxablePaise);
+      const taxPaise = calculateGstPaise(taxablePaise, restaurant?.gstPercent ?? 5);
       const totalPaise = taxablePaise + taxPaise;
 
       return tx.order.create({

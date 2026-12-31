@@ -14,6 +14,7 @@ const settingsSchema = z.object({
   phone: optionalIndianPhoneSchema,
   address: z.string().trim().max(200).optional(),
   gstNumber: optionalGstinSchema,
+  gstPercent: z.number().int().min(0).max(28).default(5),
   upiId: optionalUpiIdSchema,
   paymentQrDataUrl: z
     .string()
@@ -81,6 +82,7 @@ export async function PATCH(req: NextRequest) {
       phone: parsed.data.phone || null,
       address: parsed.data.address || null,
       gstNumber: parsed.data.gstNumber || null,
+      gstPercent: parsed.data.gstPercent,
       upiId: parsed.data.upiId || null,
       paymentQrDataUrl: parsed.data.paymentQrDataUrl || null,
       timezone: parsed.data.timezone,

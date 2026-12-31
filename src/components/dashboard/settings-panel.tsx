@@ -19,6 +19,7 @@ interface SettingsPanelProps {
     phone: string | null;
     address: string | null;
     gstNumber: string | null;
+    gstPercent: number;
     upiId: string | null;
     paymentQrDataUrl: string | null;
     timezone: string;
@@ -45,6 +46,7 @@ export function SettingsPanel({
   const [phone, setPhone] = useState(restaurant.phone ?? "");
   const [address, setAddress] = useState(restaurant.address ?? "");
   const [gstNumber, setGstNumber] = useState(restaurant.gstNumber ?? "");
+  const [gstPercent, setGstPercent] = useState(restaurant.gstPercent ?? 5);
   const [upiId, setUpiId] = useState(restaurant.upiId ?? "");
   const [paymentQrDataUrl, setPaymentQrDataUrl] = useState(restaurant.paymentQrDataUrl ?? "");
   const [timezone, setTimezone] = useState(restaurant.timezone);
@@ -147,6 +149,7 @@ export function SettingsPanel({
         phone,
         address,
         gstNumber,
+        gstPercent,
         upiId,
         paymentQrDataUrl: paymentQrDataUrl || undefined,
         timezone,
@@ -254,6 +257,22 @@ export function SettingsPanel({
                 placeholder="22AAAAA0000A1Z5"
                 className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 font-mono text-sm uppercase outline-none focus:border-emerald-700 disabled:bg-slate-100"
               />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-slate-600">
+                GST on Orders &amp; Bills
+              </label>
+              <select
+                disabled={!canEditSettings}
+                value={gstPercent}
+                onChange={(e) => setGstPercent(Number(e.target.value))}
+                className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-medium outline-none focus:border-emerald-700 disabled:bg-slate-100"
+              >
+                <option value={0}>0% — No GST (Disabled)</option>
+                <option value={5}>5% — Standard Restaurant GST (2.5% + 2.5%)</option>
+                <option value={12}>12% — GST (6% + 6%)</option>
+                <option value={18}>18% — GST (9% + 9%)</option>
+              </select>
             </div>
           </div>
 

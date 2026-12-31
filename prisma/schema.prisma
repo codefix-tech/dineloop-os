@@ -75,6 +75,7 @@ model Restaurant {
   phone           String?
   address         String?
   gstNumber        String?
+  gstPercent       Int      @default(5)
   upiId            String?
   paymentQrDataUrl String?
   timezone         String   @default("Asia/Kolkata")

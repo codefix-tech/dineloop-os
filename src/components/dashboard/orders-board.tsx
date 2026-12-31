@@ -17,8 +17,11 @@ import {
   UserPlus,
   SlidersHorizontal,
   History,
+  Volume2,
+  VolumeX,
 } from "lucide-react";
 import { formatPaiseToInr } from "@/lib/currency";
+import { playNewOrderSound, unlockOrderAudio } from "@/lib/sound";
 import { OrderHistoryPanel } from "@/components/dashboard/order-history-panel";
 import {
   PrinterSettingsModal,
@@ -101,6 +104,7 @@ export interface BillPrintConfig {
   address: string | null;
   phone: string | null;
   gstNumber: string | null;
+  gstPercent?: number;
   logoDataUrl: string | null;
   billPaperWidth: string;
   billFooterText: string | null;
@@ -135,6 +139,7 @@ export function OrdersBoard({
   const [newRiderPhone, setNewRiderPhone] = useState("");
   const [showAddRider, setShowAddRider] = useState(false);
   const [autoPrint, setAutoPrint] = useState(false);
+  const [soundEnabled, setSoundEnabled] = useState(true);
   const [printOrder, setPrintOrder] = useState<KotOrder | null>(null);
   const [billQrUrl, setBillQrUrl] = useState<string | null>(null);
   const [showPrinterSettings, setShowPrinterSettings] = useState(false);
@@ -149,10 +154,14 @@ export function OrdersBoard({
   useEffect(() => {
     try {
       setAutoPrint(localStorage.getItem("dineloop_auto_print") === "1");
+      setSoundEnabled(localStorage.getItem("dineloop_order_sound") !== "0");
     } catch {
       // Ignore storage errors
     }
     setPrinterSettings(loadPrinterSettings(restaurant?.billPaperWidth));
+    const onFirstInteraction = () => unlockOrderAudio();
+    window.addEventListener("pointerdown", onFirstInteraction, { once: true });
+    return () => window.removeEventListener("pointerdown", onFirstInteraction);
   }, [restaurant?.billPaperWidth]);
 
   useEffect(() => {
@@ -182,6 +191,22 @@ export function OrdersBoard({
     });
   }
 
+  function toggleSound() {
+    setSoundEnabled((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem("dineloop_order_sound", next ? "1" : "0");
+      } catch {
+        // Ignore storage errors
+      }
+      if (next) {
+        unlockOrderAudio();
+        playNewOrderSound();
+      }
+      return next;
+    });
+  }
+
   const refresh = useCallback(async () => {
     setRefreshing(true);
     try {
@@ -201,6 +226,10 @@ export function OrdersBoard({
         setSessions(data.openSessions);
         setNowMs(Date.now());
 
+        if (soundEnabled && newlyArrived.some((o) => o.status === "PENDING")) {
+          playNewOrderSound();
+        }
+
         if (autoPrint) {
           const newestPending = newlyArrived.find((o) => o.status === "PENDING");
           if (newestPending) {
@@ -211,7 +240,7 @@ export function OrdersBoard({
     } finally {
       setRefreshing(false);
     }
-  }, [autoPrint, triggerThermalPrint]);
+  }, [autoPrint, soundEnabled, triggerThermalPrint]);
 
   useEffect(() => {
     const timer = setInterval(() => void refresh(), 6000);
@@ -372,6 +401,23 @@ export function OrdersBoard({
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={toggleSound}
+            className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition ${
+              soundEnabled
+                ? "border-emerald-700 bg-emerald-50 text-emerald-900 hover:bg-emerald-100"
+                : "border-slate-300 bg-white text-slate-500 hover:bg-slate-100"
+            }`}
+            title="Play speaker chime when a new order arrives"
+          >
+            {soundEnabled ? (
+              <Volume2 className="h-3.5 w-3.5" />
+            ) : (
+              <VolumeX className="h-3.5 w-3.5" />
+            )}
+            Order Sound: {soundEnabled ? "ON" : "OFF"}
+          </button>
           <button
             type="button"
             onClick={toggleAutoPrint}
@@ -724,7 +770,7 @@ export function OrdersBoard({
               )}
               {(printOrder.taxPaise ?? 0) > 0 && (
                 <div className="flex justify-between">
-                  <span>GST (5%)</span>
+                  <span>GST ({restaurant?.gstPercent ?? 5}%)</span>
                   <span>{((printOrder.taxPaise ?? 0) / 100).toFixed(2)}</span>
                 </div>
               )}
