@@ -111,6 +111,31 @@ export function MenuOrderClient({
   }, [restaurantSlug, tableToken]);
 
   useEffect(() => {
+    const storageKey = `dineloop_wlcm_${restaurantSlug}`;
+    try {
+      const raw = localStorage.getItem(storageKey);
+      if (raw) {
+        const saved = JSON.parse(raw) as { code?: string; redeemed?: boolean };
+        if (saved?.code && !saved.redeemed) {
+          setCouponCode(saved.code);
+        }
+      }
+    } catch {
+      // Ignore storage errors
+    }
+
+    function onCouponUnlocked(ev: Event) {
+      const custom = ev as CustomEvent<{ code?: string; redeemed?: boolean }>;
+      if (custom.detail?.code && !custom.detail.redeemed) {
+        setCouponCode(custom.detail.code);
+      }
+    }
+
+    window.addEventListener("dineloop:coupon", onCouponUnlocked);
+    return () => window.removeEventListener("dineloop:coupon", onCouponUnlocked);
+  }, [restaurantSlug]);
+
+  useEffect(() => {
     void fetchTableOrders();
     if (!tableToken) return;
     const timer = setInterval(() => void fetchTableOrders(), 8000);
@@ -169,6 +194,23 @@ export function MenuOrderClient({
       if (!res.ok) {
         setError(data.error || "Could not place order");
         return;
+      }
+      if (couponCode) {
+        try {
+          const storageKey = `dineloop_wlcm_${restaurantSlug}`;
+          const raw = localStorage.getItem(storageKey);
+          if (raw) {
+            const saved = JSON.parse(raw) as { code?: string; redeemed?: boolean };
+            if (saved?.code === couponCode) {
+              localStorage.setItem(
+                storageKey,
+                JSON.stringify({ ...saved, redeemed: true }),
+              );
+            }
+          }
+        } catch {
+          // Ignore storage errors
+        }
       }
       setCart({});
       setCouponCode("");

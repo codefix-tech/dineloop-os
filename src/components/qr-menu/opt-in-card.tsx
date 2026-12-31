@@ -38,6 +38,11 @@ export function OptInCard({ restaurantSlug, restaurantName, tableToken }: OptInC
       if (saved?.code && saved?.discountLabel) {
         setCoupon(saved);
         setAlreadyClaimed(true);
+        window.dispatchEvent(
+          new CustomEvent("dineloop:coupon", {
+            detail: { code: saved.code, redeemed: Boolean(saved.redeemed) },
+          }),
+        );
       }
     } catch {
       // Ignore storage errors
@@ -86,6 +91,16 @@ export function OptInCard({ restaurantSlug, restaurantName, tableToken }: OptInC
         localStorage.setItem(storageKey, JSON.stringify(data.welcomeCoupon));
       } catch {
         // Ignore storage errors
+      }
+      if (data.welcomeCoupon?.code) {
+        window.dispatchEvent(
+          new CustomEvent("dineloop:coupon", {
+            detail: {
+              code: data.welcomeCoupon.code,
+              redeemed: Boolean(data.welcomeCoupon.redeemed),
+            },
+          }),
+        );
       }
     } catch {
       setError("Network error. Please try again.");

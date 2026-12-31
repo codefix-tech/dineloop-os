@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ChefHat,
   CheckCircle2,
@@ -107,6 +107,36 @@ export function OrdersBoard({
   const [newRiderName, setNewRiderName] = useState("");
   const [newRiderPhone, setNewRiderPhone] = useState("");
   const [showAddRider, setShowAddRider] = useState(false);
+  const [autoPrint, setAutoPrint] = useState(false);
+  const [printOrder, setPrintOrder] = useState<KotOrder | null>(null);
+  const seenOrderIdsRef = useRef<Set<string>>(new Set(initialOrders.map((o) => o.id)));
+
+  useEffect(() => {
+    try {
+      setAutoPrint(localStorage.getItem("dineloop_auto_print") === "1");
+    } catch {
+      // Ignore storage errors
+    }
+  }, []);
+
+  const triggerThermalPrint = useCallback((order: KotOrder) => {
+    setPrintOrder(order);
+    setTimeout(() => {
+      window.print();
+    }, 150);
+  }, []);
+
+  function toggleAutoPrint() {
+    setAutoPrint((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem("dineloop_auto_print", next ? "1" : "0");
+      } catch {
+        // Ignore storage errors
+      }
+      return next;
+    });
+  }
 
   const refresh = useCallback(async () => {
     setRefreshing(true);
@@ -117,14 +147,27 @@ export function OrdersBoard({
           orders: KotOrder[];
           openSessions: OpenTableSession[];
         };
+        const newlyArrived = data.orders.filter(
+          (o) => !seenOrderIdsRef.current.has(o.id),
+        );
+        for (const o of data.orders) {
+          seenOrderIdsRef.current.add(o.id);
+        }
         setOrders(data.orders);
         setSessions(data.openSessions);
         setNowMs(Date.now());
+
+        if (autoPrint) {
+          const newestPending = newlyArrived.find((o) => o.status === "PENDING");
+          if (newestPending) {
+            triggerThermalPrint(newestPending);
+          }
+        }
       }
     } finally {
       setRefreshing(false);
     }
-  }, []);
+  }, [autoPrint, triggerThermalPrint]);
 
   useEffect(() => {
     const timer = setInterval(() => void refresh(), 6000);
@@ -242,10 +285,25 @@ export function OrdersBoard({
             Live prep timers, kitchen tickets, and multi-mode table bill settlement.
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <button
             type="button"
-            onClick={() => window.print()}
+            onClick={toggleAutoPrint}
+            className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition ${
+              autoPrint
+                ? "border-emerald-700 bg-emerald-800 text-white"
+                : "border-slate-300 bg-white text-slate-700 hover:bg-slate-100"
+            }`}
+          >
+            <Printer className="h-3.5 w-3.5" />
+            Auto-Print Bills: {autoPrint ? "ON" : "OFF"}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setPrintOrder(null);
+              setTimeout(() => window.print(), 50);
+            }}
             className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100"
           >
             <Printer className="h-3.5 w-3.5" />
@@ -341,7 +399,68 @@ export function OrdersBoard({
         </section>
       )}
 
-      <section className="space-y-3">
+      {/* Dedicated 80mm Thermal Receipt (shown only when printing a single bill) */}
+      {printOrder && (
+        <div className="hidden print:block">
+          <div className="mx-auto w-[80mm] border border-slate-300 bg-white p-4 font-mono text-xs text-slate-900">
+            <div className="border-b border-dashed border-slate-400 pb-2 text-center">
+              <p className="text-sm font-bold uppercase">Order Bill &amp; KOT</p>
+              <p className="text-[11px]">
+                {printOrder.invoiceNumber || `ORD-${printOrder.id.slice(-6).toUpperCase()}`}
+              </p>
+              <p className="text-[10px]">
+                {new Date(printOrder.createdAt).toLocaleString("en-IN")}
+              </p>
+            </div>
+            <div className="mt-2 border-b border-dashed border-slate-400 pb-2 text-[11px]">
+              <p>
+                <strong>Guest:</strong> {printOrder.guestName}
+              </p>
+              <p>
+                <strong>Type:</strong>{" "}
+                {printOrder.tableSession?.table?.label ??
+                  (printOrder.orderType === "DELIVERY" ? "Home Delivery" : "Takeaway")}
+              </p>
+              {printOrder.customerPhone && (
+                <p>
+                  <strong>Phone:</strong> {printOrder.customerPhone}
+                </p>
+              )}
+              {printOrder.deliveryAddress && (
+                <p>
+                  <strong>Addr:</strong> {printOrder.deliveryAddress}
+                </p>
+              )}
+            </div>
+            <div className="mt-2 space-y-1 border-b border-dashed border-slate-400 pb-2">
+              {printOrder.items.map((item) => (
+                <div key={item.id} className="flex justify-between">
+                  <span>
+                    {item.quantity}x {item.name}
+                  </span>
+                </div>
+              ))}
+              {printOrder.notes && (
+                <p className="mt-1 text-[10px] italic">Note: {printOrder.notes}</p>
+              )}
+            </div>
+            <div className="mt-2 space-y-1 text-[11px]">
+              {printOrder.discountPaise > 0 && (
+                <div className="flex justify-between">
+                  <span>Discount ({printOrder.couponCode || "PROMO"})</span>
+                  <span>-{formatPaiseToInr(printOrder.discountPaise)}</span>
+                </div>
+              )}
+              <div className="flex justify-between text-sm font-bold">
+                <span>TOTAL</span>
+                <span>{formatPaiseToInr(printOrder.totalPaise)}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <section className={`space-y-3 ${printOrder ? "print:hidden" : ""}`}>
         <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500">
           Kitchen Order Tickets ({orders.length})
         </h2>
@@ -584,15 +703,26 @@ export function OrdersBoard({
                     <span className="font-bold text-slate-900">
                       {formatPaiseToInr(order.totalPaise)}
                     </span>
-                    {action && (
+                    <div className="flex items-center gap-1.5 print:hidden">
                       <button
                         type="button"
-                        onClick={() => void updateStatus(order.id, action.next)}
-                        className="rounded-xl bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800 print:hidden"
+                        onClick={() => triggerThermalPrint(order)}
+                        className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                        title="Print 80mm Thermal Bill / KOT"
                       >
-                        {action.label}
+                        <Printer className="h-3.5 w-3.5" />
+                        Bill
                       </button>
-                    )}
+                      {action && (
+                        <button
+                          type="button"
+                          onClick={() => void updateStatus(order.id, action.next)}
+                          className="rounded-xl bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800"
+                        >
+                          {action.label}
+                        </button>
+                      )}
+                    </div>
                   </div>
                 </div>
               );
