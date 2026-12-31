@@ -23,7 +23,8 @@ Return ONLY a valid JSON array (no markdown, no explanation) where each element 
 - "category": string (e.g., "Starters", "Main Course", "Breads", "Beverages", "Desserts"; max 60 chars)
 - "name": string (exact dish name; max 100 chars)
 - "description": string (if a description is printed on the menu, use/clean it; if missing, write a concise appetizing 8-16 word description based on the dish name; max 240 chars)
-- "priceRupees": number (numeric price in INR without currency symbol, e.g., 240; if half/full prices exist, use the standard/full price or create separate items like "Dish (Half)" and "Dish (Full)")
+- "priceRupees": number (numeric price in INR without currency symbol, e.g., 240).
+- IMPORTANT FOR SIZE/PORTION COLUMNS (e.g., S / M / B / L, S / M / L, Half / Full, Regular / Large, 250ml / 500ml): create a SEPARATE item for EACH size that has a price, appending the size in parentheses to "name", e.g. "Strawberry Lassi (S)" (120), "Strawberry Lassi (M)" (140), "Strawberry Lassi (B)" (170), "Strawberry Lassi (L)" (200).
 - "isVeg": boolean (true for vegetarian dishes, breads, desserts, beverages; false for chicken, mutton, fish, prawn, seafood, egg/meat dishes)
 
 Skip headers, phone numbers, addresses, GST notes, or items without a valid positive numeric price.`;
@@ -75,7 +76,7 @@ export function parseExtractedMenuJson(rawText: string): ExtractedMenuItem[] {
       priceRupees: Math.round(result.data.priceRupees * 100) / 100,
       isVeg: result.data.isVeg,
     });
-    if (items.length >= 100) break;
+    if (items.length >= 250) break;
   }
 
   return items;
@@ -104,6 +105,7 @@ async function extractWithGemini(base64: string, mimeType: string): Promise<stri
       ],
       generationConfig: {
         temperature: 0.2,
+        maxOutputTokens: 8192,
         responseMimeType: "application/json",
       },
     }),

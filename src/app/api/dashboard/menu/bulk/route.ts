@@ -12,7 +12,7 @@ const bulkMenuItemSchema = z.object({
 });
 
 const bulkCreateSchema = z.object({
-  items: z.array(bulkMenuItemSchema).min(1).max(100),
+  items: z.array(bulkMenuItemSchema).min(1).max(250),
 });
 
 export async function POST(req: NextRequest) {

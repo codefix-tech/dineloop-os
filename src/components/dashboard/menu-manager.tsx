@@ -32,6 +32,13 @@ export function MenuManager({ items: initialItems }: { items: MenuItemRow[] }) {
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [priceRupees, setPriceRupees] = useState("");
+  const [hasSizes, setHasSizes] = useState(false);
+  const [sizePrices, setSizePrices] = useState<Array<{ label: string; price: string }>>([
+    { label: "S", price: "" },
+    { label: "M", price: "" },
+    { label: "B", price: "" },
+    { label: "L", price: "" },
+  ]);
   const [isVeg, setIsVeg] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -156,6 +163,48 @@ export function MenuManager({ items: initialItems }: { items: MenuItemRow[] }) {
   async function handleAdd(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
+
+    if (hasSizes) {
+      const filledSizes = sizePrices
+        .map((s) => ({ label: s.label.trim(), price: Number(s.price) }))
+        .filter((s) => s.label.length > 0 && Number.isFinite(s.price) && s.price > 0);
+
+      if (filledSizes.length === 0) {
+        setError("Enter a valid ₹ price for at least one size (e.g. S, M, B, L).");
+        return;
+      }
+
+      setSaving(true);
+      try {
+        const res = await fetch("/api/dashboard/menu/bulk", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            items: filledSizes.map((s) => ({
+              category,
+              name: `${name.trim()} (${s.label})`,
+              description: description.trim() || undefined,
+              priceRupees: s.price,
+              isVeg,
+            })),
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          setError(data.error || "Could not add sized items");
+          return;
+        }
+        setItems((prev) => [...prev, ...(data.items ?? [])]);
+        setName("");
+        setDescription("");
+        setSizePrices((prev) => prev.map((s) => ({ ...s, price: "" })));
+        router.refresh();
+      } finally {
+        setSaving(false);
+      }
+      return;
+    }
+
     const numericPrice = Number(priceRupees);
     if (!Number.isFinite(numericPrice) || numericPrice <= 0) {
       setError("Enter a valid price in ₹.");
@@ -415,16 +464,27 @@ export function MenuManager({ items: initialItems }: { items: MenuItemRow[] }) {
         onSubmit={handleAdd}
         className="space-y-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs"
       >
-        <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
-          Add New Dish / Drink
-        </p>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
+            Add New Dish / Drink
+          </p>
+          <label className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-emerald-800">
+            <input
+              type="checkbox"
+              checked={hasSizes}
+              onChange={(e) => setHasSizes(e.target.checked)}
+              className="h-3.5 w-3.5 rounded border-slate-300 text-emerald-800"
+            />
+            Multiple Sizes (S / M / B / L / Half / Full)
+          </label>
+        </div>
         <div className="grid gap-3 sm:grid-cols-4">
           <input
             type="text"
             required
             value={category}
             onChange={(e) => setCategory(e.target.value)}
-            placeholder="Category (e.g. Pizza)"
+            placeholder="Category (e.g. Shakes)"
             className="rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-700"
           />
           <input
@@ -432,20 +492,92 @@ export function MenuManager({ items: initialItems }: { items: MenuItemRow[] }) {
             required
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="Dish name"
-            className="rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-700 sm:col-span-2"
+            placeholder="Dish name (e.g. Mango Milk Shake)"
+            className={`rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-700 ${
+              hasSizes ? "sm:col-span-3" : "sm:col-span-2"
+            }`}
           />
-          <input
-            type="number"
-            required
-            min="1"
-            step="0.01"
-            value={priceRupees}
-            onChange={(e) => setPriceRupees(e.target.value)}
-            placeholder="Price (₹)"
-            className="rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-700"
-          />
+          {!hasSizes && (
+            <input
+              type="number"
+              required
+              min="1"
+              step="0.01"
+              value={priceRupees}
+              onChange={(e) => setPriceRupees(e.target.value)}
+              placeholder="Price (₹)"
+              className="rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-700"
+            />
+          )}
         </div>
+
+        {hasSizes && (
+          <div className="space-y-2 rounded-xl border border-emerald-100 bg-emerald-50/40 p-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-[11px] font-bold text-emerald-900">
+                Enter ₹ price for each available size (leave blank to skip):
+              </span>
+              <div className="flex gap-1.5">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setSizePrices([
+                      { label: "S", price: "" },
+                      { label: "M", price: "" },
+                      { label: "B", price: "" },
+                      { label: "L", price: "" },
+                    ])
+                  }
+                  className="rounded-md border border-emerald-200 bg-white px-2 py-0.5 text-[11px] font-semibold text-emerald-800 hover:bg-emerald-50"
+                >
+                  S / M / B / L
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setSizePrices([
+                      { label: "Half", price: "" },
+                      { label: "Full", price: "" },
+                    ])
+                  }
+                  className="rounded-md border border-emerald-200 bg-white px-2 py-0.5 text-[11px] font-semibold text-emerald-800 hover:bg-emerald-50"
+                >
+                  Half / Full
+                </button>
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+              {sizePrices.map((sz, idx) => (
+                <div key={idx} className="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2 py-1.5">
+                  <input
+                    type="text"
+                    value={sz.label}
+                    onChange={(e) =>
+                      setSizePrices((prev) =>
+                        prev.map((row, i) => (i === idx ? { ...row, label: e.target.value } : row)),
+                      )
+                    }
+                    className="w-12 text-xs font-bold text-slate-700 outline-none"
+                    placeholder="Size"
+                  />
+                  <input
+                    type="number"
+                    min="1"
+                    step="0.01"
+                    value={sz.price}
+                    onChange={(e) =>
+                      setSizePrices((prev) =>
+                        prev.map((row, i) => (i === idx ? { ...row, price: e.target.value } : row)),
+                      )
+                    }
+                    placeholder="₹"
+                    className="min-w-0 flex-1 text-xs font-semibold outline-none"
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
         <div className="flex flex-wrap items-center gap-3">
           <input
             type="text"
