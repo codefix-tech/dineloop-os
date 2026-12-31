@@ -423,7 +423,7 @@ export function MenuOrderClient({
       )}
 
       {items.length > 0 && (
-        <div className="space-y-2.5">
+        <div className="sticky top-0 z-10 space-y-2.5 bg-slate-50/95 py-2 backdrop-blur-xs">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
             <div className="relative min-w-0 flex-1">
               <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
@@ -486,81 +486,83 @@ export function MenuOrderClient({
           {items.length === 0 ? "Menu items coming soon." : "No dishes match your filter."}
         </p>
       ) : (
-        Array.from(categories.entries()).map(([category, catItems]) => (
-          <div key={category}>
-            <h2 className="mb-3 text-sm font-bold uppercase tracking-wider text-slate-500">
-              {category}
-            </h2>
-            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-              {catItems.map((item) => {
-                const qty = cart[item.id] ?? 0;
-                return (
-                  <div
-                    key={item.id}
-                    className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-3.5 shadow-xs sm:gap-4 sm:p-4"
-                  >
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-2">
-                        <span
-                          title={item.isVeg ? "Vegetarian" : "Non-Vegetarian"}
-                          className={`inline-block h-3 w-3 shrink-0 rounded-xs border p-0.5 ${
-                            item.isVeg ? "border-emerald-600" : "border-red-600"
-                          }`}
-                        >
+        <div className="max-h-[62dvh] space-y-6 overflow-y-auto overscroll-contain pr-1">
+          {Array.from(categories.entries()).map(([category, catItems]) => (
+            <div key={category}>
+              <h2 className="mb-3 text-sm font-bold uppercase tracking-wider text-slate-500">
+                {category}
+              </h2>
+              <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                {catItems.map((item) => {
+                  const qty = cart[item.id] ?? 0;
+                  return (
+                    <div
+                      key={item.id}
+                      className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-3.5 shadow-xs sm:gap-4 sm:p-4"
+                    >
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-2">
                           <span
-                            className={`block h-full w-full rounded-full ${
-                              item.isVeg ? "bg-emerald-600" : "bg-red-600"
+                            title={item.isVeg ? "Vegetarian" : "Non-Vegetarian"}
+                            className={`inline-block h-3 w-3 shrink-0 rounded-xs border p-0.5 ${
+                              item.isVeg ? "border-emerald-600" : "border-red-600"
                             }`}
-                          />
-                        </span>
-                        <h3 className="truncate font-semibold text-slate-900">{item.name}</h3>
-                      </div>
-                      {item.description && (
-                        <p className="mt-1 line-clamp-2 text-xs text-slate-500">{item.description}</p>
-                      )}
-                      <p className="mt-1.5 text-sm font-bold text-slate-900">
-                        {formatPaiseToInr(item.pricePaise)}
-                      </p>
-                    </div>
-
-                    {orderingEnabled && (
-                      <div className="shrink-0">
-                        {qty === 0 ? (
-                          <button
-                            type="button"
-                            onClick={() => updateQty(item.id, 1)}
-                            className="inline-flex items-center gap-1 rounded-xl border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-900 hover:bg-slate-100"
                           >
-                            <Plus className="h-3.5 w-3.5" />
-                            Add
-                          </button>
-                        ) : (
-                          <div className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-2 py-1 text-white">
-                            <button
-                              type="button"
-                              onClick={() => updateQty(item.id, -1)}
-                              className="p-1 hover:text-amber-400"
-                            >
-                              <Minus className="h-3.5 w-3.5" />
-                            </button>
-                            <span className="min-w-4 text-center text-xs font-bold">{qty}</span>
+                            <span
+                              className={`block h-full w-full rounded-full ${
+                                item.isVeg ? "bg-emerald-600" : "bg-red-600"
+                              }`}
+                            />
+                          </span>
+                          <h3 className="truncate font-semibold text-slate-900">{item.name}</h3>
+                        </div>
+                        {item.description && (
+                          <p className="mt-1 line-clamp-2 text-xs text-slate-500">{item.description}</p>
+                        )}
+                        <p className="mt-1.5 text-sm font-bold text-slate-900">
+                          {formatPaiseToInr(item.pricePaise)}
+                        </p>
+                      </div>
+
+                      {orderingEnabled && (
+                        <div className="shrink-0">
+                          {qty === 0 ? (
                             <button
                               type="button"
                               onClick={() => updateQty(item.id, 1)}
-                              className="p-1 hover:text-amber-400"
+                              className="inline-flex items-center gap-1 rounded-xl border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-900 hover:bg-slate-100"
                             >
                               <Plus className="h-3.5 w-3.5" />
+                              Add
                             </button>
-                          </div>
-                        )}
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
+                          ) : (
+                            <div className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-2 py-1 text-white">
+                              <button
+                                type="button"
+                                onClick={() => updateQty(item.id, -1)}
+                                className="p-1 hover:text-amber-400"
+                              >
+                                <Minus className="h-3.5 w-3.5" />
+                              </button>
+                              <span className="min-w-4 text-center text-xs font-bold">{qty}</span>
+                              <button
+                                type="button"
+                                onClick={() => updateQty(item.id, 1)}
+                                className="p-1 hover:text-amber-400"
+                              >
+                                <Plus className="h-3.5 w-3.5" />
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
             </div>
-          </div>
-        ))
+          ))}
+        </div>
       )}
 
       {orderingEnabled && totalCount > 0 && (
