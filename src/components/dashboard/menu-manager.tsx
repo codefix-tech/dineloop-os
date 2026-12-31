@@ -304,8 +304,8 @@ export function MenuManager({ items: initialItems }: { items: MenuItemRow[] }) {
   }
 
   return (
-    <div className="space-y-6">
-      <div className="space-y-4 rounded-2xl border border-emerald-200 bg-emerald-50/40 p-5 shadow-xs">
+    <div className="flex min-h-0 flex-1 flex-col gap-5">
+      <div className="shrink-0 space-y-4 rounded-2xl border border-emerald-200 bg-emerald-50/40 p-5 shadow-xs">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="space-y-1">
             <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-800">
@@ -462,7 +462,7 @@ export function MenuManager({ items: initialItems }: { items: MenuItemRow[] }) {
 
       <form
         onSubmit={handleAdd}
-        className="space-y-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs"
+        className="shrink-0 space-y-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs"
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
@@ -610,9 +610,9 @@ export function MenuManager({ items: initialItems }: { items: MenuItemRow[] }) {
         )}
       </form>
 
-      <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-xs">
+      <div className="min-h-0 flex-1 overflow-auto rounded-2xl border border-slate-200 bg-white shadow-xs">
         <table className="w-full text-left text-sm">
-          <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-500">
+          <thead className="sticky top-0 z-10 border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-500">
             <tr>
               <th className="px-4 py-3">Item</th>
               <th className="px-4 py-3">Category</th>
