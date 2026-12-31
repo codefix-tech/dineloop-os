@@ -15,8 +15,16 @@ import {
   ExternalLink,
   ArrowRightLeft,
   UserPlus,
+  SlidersHorizontal,
 } from "lucide-react";
 import { formatPaiseToInr } from "@/lib/currency";
+import {
+  PrinterSettingsModal,
+  type PrinterSettings,
+  getDefaultPrinterSettings,
+  loadPrinterSettings,
+  resolveFontFamilyCss,
+} from "@/components/dashboard/printer-settings-modal";
 
 type OrderStatus =
   | "PENDING"
@@ -127,6 +135,12 @@ export function OrdersBoard({
   const [autoPrint, setAutoPrint] = useState(false);
   const [printOrder, setPrintOrder] = useState<KotOrder | null>(null);
   const [billQrUrl, setBillQrUrl] = useState<string | null>(null);
+  const [showPrinterSettings, setShowPrinterSettings] = useState(false);
+  const [printerSettings, setPrinterSettings] = useState<PrinterSettings>(() =>
+    getDefaultPrinterSettings(restaurant?.billPaperWidth),
+  );
+  const [settlingSessionId, setSettlingSessionId] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
   const seenOrderIdsRef = useRef<Set<string>>(new Set(initialOrders.map((o) => o.id)));
 
   useEffect(() => {
@@ -135,7 +149,8 @@ export function OrdersBoard({
     } catch {
       // Ignore storage errors
     }
-  }, []);
+    setPrinterSettings(loadPrinterSettings(restaurant?.billPaperWidth));
+  }, [restaurant?.billPaperWidth]);
 
   useEffect(() => {
     if (!restaurant?.slug) return;
@@ -265,17 +280,32 @@ export function OrdersBoard({
 
   async function closeTableSession(sessionId: string) {
     const paymentMethod = settleMethod[sessionId] ?? "UPI";
-    await fetch(`/api/dashboard/table-sessions/${sessionId}/close`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ paymentMethod }),
-    });
-    await refresh();
+    setActionError(null);
+    setSettlingSessionId(sessionId);
+    try {
+      const res = await fetch(`/api/dashboard/table-sessions/${sessionId}/close`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ paymentMethod }),
+      });
+      if (!res.ok) {
+        const err = (await res.json().catch(() => null)) as { error?: string } | null;
+        setActionError(err?.error || "Could not settle & close this table. Please try again.");
+        return;
+      }
+      setSessions((prev) => prev.filter((s) => s.id !== sessionId));
+      await refresh();
+    } catch {
+      setActionError("Network error while closing table session.");
+    } finally {
+      setSettlingSessionId(null);
+    }
   }
 
   async function shiftTableSession(sessionId: string) {
     const targetTableId = shiftTarget[sessionId];
     if (!targetTableId) return;
+    setActionError(null);
     const res = await fetch(`/api/dashboard/table-sessions/${sessionId}/move`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -283,7 +313,34 @@ export function OrdersBoard({
     });
     if (res.ok) {
       await refresh();
+    } else {
+      const err = (await res.json().catch(() => null)) as { error?: string } | null;
+      setActionError(err?.error || "Could not shift table.");
     }
+  }
+
+  function handleTestPrint() {
+    const sampleOrder: KotOrder = {
+      id: "SAMPLETEST",
+      invoiceNumber: "INV-TEST-01",
+      orderType: "DINE_IN",
+      guestName: "Sample Guest",
+      customerPhone: "+91 98765 43210",
+      status: "PENDING",
+      subtotalPaise: 34800,
+      taxPaise: 1740,
+      totalPaise: 36540,
+      discountPaise: 0,
+      couponCode: null,
+      notes: null,
+      createdAt: new Date().toISOString(),
+      tableSession: { table: { label: "T1" } },
+      items: [
+        { id: "sample-1", name: "Masala Lemonade", quantity: 1, unitPaise: 9900 },
+        { id: "sample-2", name: "Chicken Biryani", quantity: 1, unitPaise: 24900 },
+      ],
+    };
+    triggerThermalPrint(sampleOrder);
   }
 
   async function addSavedRider(e: React.FormEvent) {
@@ -326,6 +383,14 @@ export function OrdersBoard({
           </button>
           <button
             type="button"
+            onClick={() => setShowPrinterSettings(true)}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+          >
+            <SlidersHorizontal className="h-3.5 w-3.5" />
+            Printer Settings
+          </button>
+          <button
+            type="button"
             onClick={() => {
               setPrintOrder(null);
               setTimeout(() => window.print(), 50);
@@ -345,6 +410,27 @@ export function OrdersBoard({
           </button>
         </div>
       </div>
+
+      {actionError && (
+        <div className="flex items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-xs font-medium text-red-800 print:hidden">
+          <span>{actionError}</span>
+          <button
+            type="button"
+            onClick={() => setActionError(null)}
+            className="font-bold text-red-700 hover:underline"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
+
+      <PrinterSettingsModal
+        open={showPrinterSettings}
+        settings={printerSettings}
+        onChange={setPrinterSettings}
+        onClose={() => setShowPrinterSettings(false)}
+        onTestPrint={handleTestPrint}
+      />
 
       {sessions.length > 0 && (
         <section className="space-y-3 print:hidden">
@@ -381,11 +467,12 @@ export function OrdersBoard({
                     </select>
                     <button
                       type="button"
+                      disabled={settlingSessionId === s.id}
                       onClick={() => void closeTableSession(s.id)}
-                      className="ml-auto inline-flex items-center gap-1 rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700"
+                      className="ml-auto inline-flex items-center gap-1 rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
                     >
                       <CheckCircle2 className="h-3.5 w-3.5" />
-                      Settle &amp; Close
+                      {settlingSessionId === s.id ? "Closing..." : "Settle & Close"}
                     </button>
                   </div>
 
@@ -428,39 +515,78 @@ export function OrdersBoard({
       {/* Dedicated 80mm / 58mm Thermal Receipt (shown only when printing a single bill) */}
       {printOrder && (
         <div className="hidden print:block">
-          <style>{`@page { size: ${restaurant?.billPaperWidth === "58mm" ? "58mm" : "80mm"} auto; margin: 2mm; }`}</style>
+          <style>{`@page { size: ${printerSettings.paperWidth} auto; margin: 0mm; }`}</style>
           <div
-            className={`mx-auto bg-white px-2 py-1 font-sans text-[11px] leading-snug text-black ${
-              restaurant?.billPaperWidth === "58mm" ? "w-[54mm]" : "w-[74mm]"
-            }`}
+            className="box-border bg-white leading-snug text-black"
+            style={{
+              width: `${printerSettings.mainWidthPx}px`,
+              maxWidth: "100%",
+              paddingTop: `${printerSettings.outerTopPx}px`,
+              paddingRight: `${printerSettings.outerRightPx}px`,
+              paddingBottom: `${printerSettings.outerBottomPx}px`,
+              paddingLeft: `${printerSettings.outerLeftPx}px`,
+              fontFamily: resolveFontFamilyCss(printerSettings.fontFamily),
+              zoom: printerSettings.scalePercent / 100,
+            }}
           >
             <div className="border-b border-black pb-2 text-center">
-              <p className="text-sm font-extrabold uppercase tracking-wide">
+              <p
+                className="font-extrabold uppercase tracking-wide"
+                style={{ fontSize: `${printerSettings.restaurantNameFontSize}px` }}
+              >
                 {restaurant?.name || "Restaurant Bill"}
               </p>
-              {restaurant?.address && (
-                <p className="mt-0.5 text-[10px] leading-tight">{restaurant.address}</p>
-              )}
-              {restaurant?.phone && (
-                <p className="text-[10px]">Ph: {restaurant.phone}</p>
+              {printerSettings.headerText.trim() ? (
+                <p
+                  className="mt-0.5 leading-tight"
+                  style={{ fontSize: `${printerSettings.headerFooterFontSize}px` }}
+                >
+                  {printerSettings.headerText}
+                </p>
+              ) : (
+                <>
+                  {restaurant?.address && (
+                    <p
+                      className="mt-0.5 leading-tight"
+                      style={{ fontSize: `${printerSettings.headerFooterFontSize}px` }}
+                    >
+                      {restaurant.address}
+                    </p>
+                  )}
+                  {restaurant?.phone && (
+                    <p style={{ fontSize: `${printerSettings.headerFooterFontSize}px` }}>
+                      Ph: {restaurant.phone}
+                    </p>
+                  )}
+                </>
               )}
               {restaurant?.gstNumber && (
-                <p className="text-[10px]">GSTIN: {restaurant.gstNumber}</p>
-              )}
-            </div>
-
-            <div className="border-b border-black py-1.5 text-[11px]">
-              <p>
-                <span className="font-semibold">Name:</span> {printOrder.guestName}
-              </p>
-              {printOrder.customerPhone && (
-                <p>
-                  <span className="font-semibold">Phone:</span> {printOrder.customerPhone}
+                <p style={{ fontSize: `${printerSettings.headerFooterFontSize}px` }}>
+                  GSTIN: {restaurant.gstNumber}
                 </p>
               )}
             </div>
 
-            <div className="grid grid-cols-2 gap-x-2 border-b border-black py-1.5 text-[10px]">
+            {printerSettings.showCustomerInfo && (
+              <div
+                className="border-b border-black py-1.5"
+                style={{ fontSize: `${printerSettings.metaFontSize}px` }}
+              >
+                <p>
+                  <span className="font-semibold">Name:</span> {printOrder.guestName}
+                </p>
+                {printOrder.customerPhone && (
+                  <p>
+                    <span className="font-semibold">Phone:</span> {printOrder.customerPhone}
+                  </p>
+                )}
+              </div>
+            )}
+
+            <div
+              className="grid grid-cols-2 gap-x-2 border-b border-black py-1.5"
+              style={{ fontSize: `${printerSettings.metaFontSize}px` }}
+            >
               <div>
                 <p>
                   Date:{" "}
@@ -489,14 +615,23 @@ export function OrdersBoard({
                       ? "Home Delivery"
                       : "Takeaway"}
                 </p>
-                <p>
+                <p className="break-all">
                   Bill No.:{" "}
                   {printOrder.invoiceNumber || printOrder.id.slice(-5).toUpperCase()}
                 </p>
               </div>
             </div>
 
-            <table className="w-full border-collapse text-[10px] tabular-nums">
+            <table
+              className="w-full table-fixed border-collapse tabular-nums"
+              style={{ fontSize: `${printerSettings.itemFontSize}px` }}
+            >
+              <colgroup>
+                <col style={{ width: "42%" }} />
+                <col style={{ width: "14%" }} />
+                <col style={{ width: "21%" }} />
+                <col style={{ width: "23%" }} />
+              </colgroup>
               <thead>
                 <tr className="border-b border-black text-left font-bold">
                   <th className="py-1 pr-1">Item</th>
@@ -511,7 +646,7 @@ export function OrdersBoard({
                   const lineTotal = unit * item.quantity;
                   return (
                     <tr key={item.id} className="align-top">
-                      <td className="py-1 pr-1 font-medium">{item.name}</td>
+                      <td className="break-words py-1 pr-1 font-medium">{item.name}</td>
                       <td className="py-1 text-right">{item.quantity}</td>
                       <td className="py-1 text-right">
                         {unit > 0 ? (unit / 100).toFixed(2) : "-"}
@@ -526,12 +661,18 @@ export function OrdersBoard({
             </table>
 
             {printOrder.notes && (
-              <p className="border-b border-black py-1 text-[10px] italic">
+              <p
+                className="border-b border-black py-1 italic"
+                style={{ fontSize: `${printerSettings.itemFontSize}px` }}
+              >
                 Note: {printOrder.notes}
               </p>
             )}
 
-            <div className="space-y-0.5 border-b border-black py-1.5 text-[11px] tabular-nums">
+            <div
+              className="space-y-0.5 border-b border-black py-1.5 tabular-nums"
+              style={{ fontSize: `${printerSettings.metaFontSize}px` }}
+            >
               <div className="flex justify-between">
                 <span>
                   Total Qty:{" "}
@@ -546,28 +687,36 @@ export function OrdersBoard({
                 </span>
               </div>
               {printOrder.discountPaise > 0 && (
-                <div className="flex justify-between text-[10px]">
+                <div className="flex justify-between">
                   <span>Discount ({printOrder.couponCode || "PROMO"})</span>
                   <span>-{(printOrder.discountPaise / 100).toFixed(2)}</span>
                 </div>
               )}
               {(printOrder.taxPaise ?? 0) > 0 && (
-                <div className="flex justify-between text-[10px]">
+                <div className="flex justify-between">
                   <span>GST (5%)</span>
                   <span>{((printOrder.taxPaise ?? 0) / 100).toFixed(2)}</span>
                 </div>
               )}
             </div>
 
-            <div className="border-b border-black py-1.5 text-right text-sm font-extrabold tabular-nums">
+            <div
+              className="border-b border-black py-1.5 text-right font-extrabold tabular-nums"
+              style={{ fontSize: `${printerSettings.grandTotalFontSize}px` }}
+            >
               Grand Total ₹{(printOrder.totalPaise / 100).toFixed(2)}
             </div>
 
             <div className="pt-2 text-center">
-              <p className="text-[11px] font-semibold">
-                {restaurant?.billFooterText || "Thanks For Your Visit."}
+              <p
+                className="font-semibold"
+                style={{ fontSize: `${printerSettings.headerFooterFontSize}px` }}
+              >
+                {printerSettings.footerText.trim() ||
+                  restaurant?.billFooterText ||
+                  "Thanks For Your Visit."}
               </p>
-              {billQrUrl && (
+              {printerSettings.showQrCode && billQrUrl && (
                 /* eslint-disable-next-line @next/next/no-img-element */
                 <img
                   src={billQrUrl}
