@@ -13,7 +13,20 @@ export default async function DashboardOrdersPage() {
     return <PlanGate featureName="Kitchen Display (KDS)" currentPlan={plan} requiredPlan="FULL_POS" />;
   }
 
-  const [orders, openSessions, tables, riders] = await Promise.all([
+  const [restaurant, orders, openSessions, tables, riders] = await Promise.all([
+    db.restaurant.findUnique({
+      where: { id: session.restaurantId },
+      select: {
+        name: true,
+        address: true,
+        phone: true,
+        gstNumber: true,
+        logoDataUrl: true,
+        billPaperWidth: true,
+        billFooterText: true,
+        printerName: true,
+      },
+    }),
     db.order.findMany({
       where: {
         restaurantId: session.restaurantId,
@@ -72,6 +85,7 @@ export default async function DashboardOrdersPage() {
         initialSessions={serializedSessions}
         tables={tables}
         initialRiders={riders}
+        restaurant={restaurant ?? undefined}
       />
     </main>
   );

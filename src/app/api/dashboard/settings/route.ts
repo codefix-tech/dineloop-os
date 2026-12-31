@@ -51,6 +51,9 @@ const settingsSchema = z.object({
     .refine((val) => !val || emailSchema.safeParse(val).success, {
       message: "Enter a valid contact email address",
     }),
+  printerName: z.string().trim().max(80).optional(),
+  billPaperWidth: z.enum(["80mm", "58mm"]).default("80mm"),
+  billFooterText: z.string().trim().max(160).optional(),
 });
 
 export async function PATCH(req: NextRequest) {
@@ -85,6 +88,9 @@ export async function PATCH(req: NextRequest) {
       googleReviewUrl: parsed.data.googleReviewUrl || null,
       logoDataUrl: parsed.data.logoDataUrl || null,
       contactEmail: parsed.data.contactEmail ? parsed.data.contactEmail.toLowerCase() : null,
+      printerName: parsed.data.printerName || null,
+      billPaperWidth: parsed.data.billPaperWidth,
+      billFooterText: parsed.data.billFooterText || null,
     },
   });
 

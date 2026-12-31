@@ -24,6 +24,9 @@ export default async function DashboardSettingsPage() {
         googleReviewUrl: true,
         logoDataUrl: true,
         contactEmail: true,
+        printerName: true,
+        billPaperWidth: true,
+        billFooterText: true,
       },
     }),
     db.restaurantMember.findMany({

@@ -82,16 +82,29 @@ function getElapsedMinutes(isoDate: string, nowMs: number): number {
   return Math.max(0, Math.floor((nowMs - new Date(isoDate).getTime()) / 60_000));
 }
 
+export interface BillPrintConfig {
+  name: string;
+  address: string | null;
+  phone: string | null;
+  gstNumber: string | null;
+  logoDataUrl: string | null;
+  billPaperWidth: string;
+  billFooterText: string | null;
+  printerName: string | null;
+}
+
 export function OrdersBoard({
   initialOrders,
   initialSessions,
   tables = [],
   initialRiders = [],
+  restaurant,
 }: {
   initialOrders: KotOrder[];
   initialSessions: OpenTableSession[];
   tables?: TableOption[];
   initialRiders?: RiderOption[];
+  restaurant?: BillPrintConfig;
 }) {
   const [orders, setOrders] = useState<KotOrder[]>(initialOrders);
   const [sessions, setSessions] = useState<OpenTableSession[]>(initialSessions);
@@ -399,13 +412,36 @@ export function OrdersBoard({
         </section>
       )}
 
-      {/* Dedicated 80mm Thermal Receipt (shown only when printing a single bill) */}
+      {/* Dedicated 80mm / 58mm Thermal Receipt (shown only when printing a single bill) */}
       {printOrder && (
         <div className="hidden print:block">
-          <div className="mx-auto w-[80mm] border border-slate-300 bg-white p-4 font-mono text-xs text-slate-900">
+          <div
+            className={`mx-auto border border-slate-300 bg-white p-3 font-mono text-xs text-slate-900 ${
+              restaurant?.billPaperWidth === "58mm" ? "w-[58mm]" : "w-[80mm]"
+            }`}
+          >
             <div className="border-b border-dashed border-slate-400 pb-2 text-center">
-              <p className="text-sm font-bold uppercase">Order Bill &amp; KOT</p>
-              <p className="text-[11px]">
+              {restaurant?.logoDataUrl && (
+                /* eslint-disable-next-line @next/next/no-img-element */
+                <img
+                  src={restaurant.logoDataUrl}
+                  alt={restaurant.name}
+                  className="mx-auto mb-1 h-10 w-10 rounded object-contain"
+                />
+              )}
+              <p className="text-sm font-bold uppercase">
+                {restaurant?.name || "Order Bill & KOT"}
+              </p>
+              {restaurant?.address && (
+                <p className="text-[10px] leading-tight">{restaurant.address}</p>
+              )}
+              {restaurant?.phone && (
+                <p className="text-[10px]">Ph: {restaurant.phone}</p>
+              )}
+              {restaurant?.gstNumber && (
+                <p className="text-[10px]">GSTIN: {restaurant.gstNumber}</p>
+              )}
+              <p className="mt-1 text-[11px] font-bold">
                 {printOrder.invoiceNumber || `ORD-${printOrder.id.slice(-6).toUpperCase()}`}
               </p>
               <p className="text-[10px]">
@@ -455,6 +491,9 @@ export function OrdersBoard({
                 <span>TOTAL</span>
                 <span>{formatPaiseToInr(printOrder.totalPaise)}</span>
               </div>
+              <p className="mt-2 border-t border-dashed border-slate-400 pt-2 text-center text-[10px]">
+                {restaurant?.billFooterText || "Thanks For Your Visit!"}
+              </p>
             </div>
           </div>
         </div>

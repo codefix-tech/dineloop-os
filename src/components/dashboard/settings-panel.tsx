@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Settings, UserPlus, CheckCircle2, ExternalLink, Upload, Trash2 } from "lucide-react";
+import { Settings, UserPlus, CheckCircle2, ExternalLink, Upload, Trash2, Printer } from "lucide-react";
 import { normalizeIndianPhoneE164 } from "@/lib/phone";
 import { isValidEmail, isValidGstin, isValidUpiId } from "@/lib/validators/common";
 
@@ -26,6 +26,9 @@ interface SettingsPanelProps {
     googleReviewUrl: string | null;
     logoDataUrl: string | null;
     contactEmail: string | null;
+    printerName: string | null;
+    billPaperWidth: string;
+    billFooterText: string | null;
   };
   members: StaffMemberRow[];
   canEditSettings: boolean;
@@ -49,6 +52,13 @@ export function SettingsPanel({
   const [googleReviewUrl, setGoogleReviewUrl] = useState(restaurant.googleReviewUrl ?? "");
   const [logoDataUrl, setLogoDataUrl] = useState(restaurant.logoDataUrl ?? "");
   const [contactEmail, setContactEmail] = useState(restaurant.contactEmail ?? "");
+  const [printerName, setPrinterName] = useState(restaurant.printerName ?? "");
+  const [billPaperWidth, setBillPaperWidth] = useState<"80mm" | "58mm">(
+    restaurant.billPaperWidth === "58mm" ? "58mm" : "80mm",
+  );
+  const [billFooterText, setBillFooterText] = useState(
+    restaurant.billFooterText ?? "Thanks For Your Visit!",
+  );
   const [savedMsg, setSavedMsg] = useState<string | null>(null);
   const [settingsError, setSettingsError] = useState<string | null>(null);
 
@@ -144,6 +154,9 @@ export function SettingsPanel({
         googleReviewUrl: googleReviewUrl.trim() || undefined,
         logoDataUrl: logoDataUrl || undefined,
         contactEmail: contactEmail.trim() || undefined,
+        printerName: printerName.trim() || undefined,
+        billPaperWidth,
+        billFooterText: billFooterText.trim() || undefined,
       }),
     });
     const data = await res.json();
@@ -420,6 +433,77 @@ export function SettingsPanel({
             />
             <p className="mt-1 text-[11px] text-slate-500">
               Guests who rate 4★ or 5★ after an order are prompted to post on Google Maps. Lower ratings stay private.
+            </p>
+          </div>
+
+          <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-slate-900">
+                <Printer className="h-4 w-4 text-emerald-800" />
+                <span className="text-xs font-bold uppercase tracking-wider">
+                  Thermal Billing Printer &amp; Receipt Setup
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => window.print()}
+                className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+              >
+                <Printer className="h-3.5 w-3.5" />
+                Test Print Bill
+              </button>
+            </div>
+
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div>
+                <label className="block text-xs font-semibold text-slate-600">
+                  Printer Model / Name
+                </label>
+                <input
+                  type="text"
+                  disabled={!canEditSettings}
+                  value={printerName}
+                  onChange={(e) => setPrinterName(e.target.value)}
+                  placeholder="e.g. TVSE RP3200 Lite"
+                  className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-emerald-700 disabled:bg-slate-100"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-slate-600">
+                  Thermal Paper Width
+                </label>
+                <select
+                  disabled={!canEditSettings}
+                  value={billPaperWidth}
+                  onChange={(e) =>
+                    setBillPaperWidth(e.target.value === "58mm" ? "58mm" : "80mm")
+                  }
+                  className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-emerald-700 disabled:bg-slate-100"
+                >
+                  <option value="80mm">80 mm (Standard 576 dots)</option>
+                  <option value="58mm">58 mm (Compact)</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-600">
+                Bill Footer Text
+              </label>
+              <input
+                type="text"
+                disabled={!canEditSettings}
+                value={billFooterText}
+                onChange={(e) => setBillFooterText(e.target.value)}
+                placeholder="Thanks For Your Visit!"
+                className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-emerald-700 disabled:bg-slate-100"
+              />
+            </div>
+
+            <p className="text-[11px] leading-relaxed text-slate-500">
+              To auto-print without popups on Windows: set your USB thermal printer as the default printer, launch Chrome with{" "}
+              <code className="rounded bg-slate-200 px-1 py-0.5 text-[10px]">--kiosk-printing</code>, and turn{" "}
+              <strong>Auto-Print Bills: ON</strong> in Orders (KDS).
             </p>
           </div>
 

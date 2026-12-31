@@ -82,6 +82,9 @@ model Restaurant {
   googleReviewUrl    String?
   logoDataUrl        String?
   contactEmail       String?
+  printerName        String?
+  billPaperWidth     String             @default("80mm")
+  billFooterText     String?
   plan               SubscriptionPlan   @default(FULL_POS)
   subscriptionStatus SubscriptionStatus @default(PENDING_PAYMENT)
   subscriptionPaidAt DateTime?
