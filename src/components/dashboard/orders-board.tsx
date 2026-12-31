@@ -16,8 +16,10 @@ import {
   ArrowRightLeft,
   UserPlus,
   SlidersHorizontal,
+  History,
 } from "lucide-react";
 import { formatPaiseToInr } from "@/lib/currency";
+import { OrderHistoryPanel } from "@/components/dashboard/order-history-panel";
 import {
   PrinterSettingsModal,
   type PrinterSettings,
@@ -141,6 +143,7 @@ export function OrdersBoard({
   );
   const [settlingSessionId, setSettlingSessionId] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState<"live" | "history">("live");
   const seenOrderIdsRef = useRef<Set<string>>(new Set(initialOrders.map((o) => o.id)));
 
   useEffect(() => {
@@ -432,7 +435,34 @@ export function OrdersBoard({
         onTestPrint={handleTestPrint}
       />
 
-      {sessions.length > 0 && (
+      <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 pb-3 print:hidden">
+        <button
+          type="button"
+          onClick={() => setActiveTab("live")}
+          className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold transition ${
+            activeTab === "live"
+              ? "bg-emerald-800 text-white shadow-xs"
+              : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-100"
+          }`}
+        >
+          <ChefHat className="h-3.5 w-3.5" />
+          Live Orders &amp; Tables ({orders.length})
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab("history")}
+          className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold transition ${
+            activeTab === "history"
+              ? "bg-emerald-800 text-white shadow-xs"
+              : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-100"
+          }`}
+        >
+          <History className="h-3.5 w-3.5" />
+          Order History (Date-by-Date)
+        </button>
+      </div>
+
+      {activeTab === "live" && sessions.length > 0 && (
         <section className="space-y-3 print:hidden">
           <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500">
             Open Table Bills ({sessions.length})
@@ -729,6 +759,9 @@ export function OrdersBoard({
         </div>
       )}
 
+      {activeTab === "history" ? (
+        <OrderHistoryPanel onReprint={triggerThermalPrint} />
+      ) : (
       <section className={`space-y-3 ${printOrder ? "print:hidden" : ""}`}>
         <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500">
           Kitchen Order Tickets ({orders.length})
@@ -999,6 +1032,7 @@ export function OrdersBoard({
           </div>
         )}
       </section>
+      )}
     </div>
   );
 }
