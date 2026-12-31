@@ -80,7 +80,7 @@ export default async function DashboardOrdersPage() {
   }));
 
   return (
-    <main className="mx-auto max-w-6xl px-6 py-8">
+    <main className="mx-auto max-w-6xl px-6 py-8 print:m-0 print:max-w-none print:p-0">
       <OrdersBoard
         initialOrders={serializedOrders}
         initialSessions={serializedSessions}
