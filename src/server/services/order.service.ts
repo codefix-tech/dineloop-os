@@ -1,5 +1,7 @@
 import type { CouponType } from "@prisma/client";
 import { db } from "@/server/db";
+import { normalizeIndianPhoneE164 } from "@/lib/phone";
+import { canAccessModule } from "@/lib/plans";
 
 const DISCOUNT_PERCENT_BY_TYPE: Record<CouponType, number> = {
   WELCOME: 10,
@@ -46,7 +48,7 @@ export async function placeTableOrder(params: {
   if (!restaurant) {
     throw new Error("Restaurant not found");
   }
-  if (restaurant.plan === "RETENTION") {
+  if (!canAccessModule(restaurant.plan, "KDS")) {
     throw new Error("Online ordering is not enabled for this restaurant.");
   }
 
@@ -91,6 +93,7 @@ export async function placeTableOrder(params: {
   return db.$transaction(async (tx) => {
     let discountPaise = 0;
     let appliedCode: string | null = null;
+    let matchedCustomerId: string | null = null;
 
     if (normalizedCoupon) {
       const coupon = await tx.coupon.findFirst({
@@ -100,7 +103,7 @@ export async function placeTableOrder(params: {
           redeemedAt: null,
           expiresAt: { gt: new Date() },
         },
-        select: { id: true, code: true, type: true },
+        select: { id: true, code: true, type: true, customerId: true },
       });
 
       if (!coupon) {
@@ -118,6 +121,38 @@ export async function placeTableOrder(params: {
 
       discountPaise = calculateDiscountPaise(subtotalPaise, coupon.type);
       appliedCode = coupon.code;
+      matchedCustomerId = coupon.customerId;
+    }
+
+    // Record returning visit on order placement so 30-day Win-Back stays accurate.
+    if (!matchedCustomerId && params.customerPhone) {
+      const phoneE164 = normalizeIndianPhoneE164(params.customerPhone);
+      if (phoneE164) {
+        const existingCustomer = await tx.customer.findUnique({
+          where: {
+            restaurantId_phoneE164: {
+              restaurantId: restaurant.id,
+              phoneE164,
+            },
+          },
+          select: { id: true },
+        });
+        matchedCustomerId = existingCustomer?.id ?? null;
+      }
+    }
+
+    if (matchedCustomerId) {
+      await tx.customer.update({
+        where: { id: matchedCustomerId },
+        data: { lastVisitAt: new Date(), visitCount: { increment: 1 } },
+      });
+      await tx.visit.create({
+        data: {
+          restaurantId: restaurant.id,
+          customerId: matchedCustomerId,
+          tableId,
+        },
+      });
     }
 
     let tableSession = tableId

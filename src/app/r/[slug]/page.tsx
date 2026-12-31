@@ -84,7 +84,7 @@ export default async function PublicQrMenuPage({ params, searchParams }: PagePro
           restaurantName={restaurant.name}
           upiId={restaurant.upiId}
           paymentQrDataUrl={restaurant.paymentQrDataUrl}
-          orderingEnabled={canAccessModule(restaurant.plan, "POS")}
+          orderingEnabled={canAccessModule(restaurant.plan, "KDS")}
           tableToken={activeTable?.qrToken}
           tableLabel={activeTable?.label}
           items={restaurant.menuItems.map((m) => ({

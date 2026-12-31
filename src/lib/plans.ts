@@ -42,9 +42,10 @@ export const PLAN_LIST: PlanDefinition[] = [
       "Private Guests CRM (isolated to your restaurant)",
       "Campaign Offer Editor & Validity Controls",
       "Counter Coupon Redeemer",
-      "Digital Menu Catalog & AI Menu Assistant",
+      "Digital Menu Catalog, QR Ordering & AI Menu Assistant",
+      "Live Kitchen Orders (KDS) & 80mm Auto-Print Bills",
     ],
-    allowedModules: ["CRM", "CAMPAIGNS", "REDEEM", "TABLES", "MENU", "SETTINGS"],
+    allowedModules: ["CRM", "CAMPAIGNS", "REDEEM", "TABLES", "MENU", "KDS", "SETTINGS"],
     ctaLabel: "Choose Retention",
   },
   {

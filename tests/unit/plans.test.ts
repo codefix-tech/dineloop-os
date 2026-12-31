@@ -2,15 +2,16 @@ import { describe, expect, it } from "vitest";
 import { canAccessModule, isHrefUnlocked, PLANS_BY_ID } from "@/lib/plans";
 
 describe("Subscription plan access", () => {
-  it("gives RETENTION plan access to CRM, campaigns, redeem, tables, and menu only", () => {
+  it("gives RETENTION plan access to CRM, campaigns, redeem, tables, menu, and KDS", () => {
     expect(canAccessModule("RETENTION", "CRM")).toBe(true);
     expect(canAccessModule("RETENTION", "CAMPAIGNS")).toBe(true);
     expect(canAccessModule("RETENTION", "REDEEM")).toBe(true);
     expect(canAccessModule("RETENTION", "TABLES")).toBe(true);
     expect(canAccessModule("RETENTION", "MENU")).toBe(true);
+    expect(canAccessModule("RETENTION", "KDS")).toBe(true);
     expect(isHrefUnlocked("RETENTION", "/dashboard/menu")).toBe(true);
+    expect(isHrefUnlocked("RETENTION", "/dashboard/orders")).toBe(true);
     expect(canAccessModule("RETENTION", "POS")).toBe(false);
-    expect(canAccessModule("RETENTION", "KDS")).toBe(false);
     expect(canAccessModule("RETENTION", "CASH")).toBe(false);
     expect(canAccessModule("RETENTION", "REPORTS")).toBe(false);
   });
