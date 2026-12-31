@@ -21,7 +21,12 @@ import {
   VolumeX,
 } from "lucide-react";
 import { formatPaiseToInr } from "@/lib/currency";
-import { playNewOrderSound, unlockOrderAudio } from "@/lib/sound";
+import {
+  loadOrderSoundSettings,
+  saveOrderSoundSettings,
+  playNewOrderSound,
+  unlockOrderAudio,
+} from "@/lib/sound";
 import { OrderHistoryPanel } from "@/components/dashboard/order-history-panel";
 import {
   PrinterSettingsModal,
@@ -154,7 +159,7 @@ export function OrdersBoard({
   useEffect(() => {
     try {
       setAutoPrint(localStorage.getItem("dineloop_auto_print") === "1");
-      setSoundEnabled(localStorage.getItem("dineloop_order_sound") !== "0");
+      setSoundEnabled(loadOrderSoundSettings().enabled);
     } catch {
       // Ignore storage errors
     }
@@ -194,14 +199,12 @@ export function OrdersBoard({
   function toggleSound() {
     setSoundEnabled((prev) => {
       const next = !prev;
-      try {
-        localStorage.setItem("dineloop_order_sound", next ? "1" : "0");
-      } catch {
-        // Ignore storage errors
-      }
+      const current = loadOrderSoundSettings();
+      const updated = { ...current, enabled: next };
+      saveOrderSoundSettings(updated);
       if (next) {
         unlockOrderAudio();
-        playNewOrderSound();
+        playNewOrderSound(updated);
       }
       return next;
     });
