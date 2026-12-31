@@ -33,7 +33,7 @@ export const PLAN_LIST: PlanDefinition[] = [
     id: "RETENTION",
     name: "Customer Retention",
     tagline: "Turn first-time diners into repeat regulars with automated WhatsApp & Email offers.",
-    monthlyPriceInr: 1599,
+    monthlyPriceInr: 1,
     yearlyPriceInr: 9999,
     features: [
       "QR Guest Opt-In Card & Welcome Offer",
