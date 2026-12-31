@@ -18,6 +18,7 @@ export default async function DashboardOrdersPage() {
       where: { id: session.restaurantId },
       select: {
         name: true,
+        slug: true,
         address: true,
         phone: true,
         gstNumber: true,
@@ -39,7 +40,7 @@ export default async function DashboardOrdersPage() {
         ],
       },
       include: {
-        items: { select: { id: true, name: true, quantity: true } },
+        items: { select: { id: true, name: true, quantity: true, unitPaise: true } },
         tableSession: { include: { table: { select: { label: true } } } },
       },
       orderBy: { createdAt: "desc" },

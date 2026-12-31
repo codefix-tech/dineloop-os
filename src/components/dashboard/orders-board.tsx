@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import QRCode from "qrcode";
 import {
   ChefHat,
   CheckCircle2,
@@ -37,12 +38,14 @@ export interface KotOrder {
   deliveryBoyPhone?: string | null;
   estimatedMinutes?: number | null;
   status: OrderStatus;
+  subtotalPaise?: number;
+  taxPaise?: number;
   totalPaise: number;
   discountPaise: number;
   couponCode: string | null;
   notes: string | null;
   createdAt: string;
-  items: Array<{ id: string; name: string; quantity: number }>;
+  items: Array<{ id: string; name: string; quantity: number; unitPaise?: number }>;
   tableSession: { table: { label: string } | null };
 }
 
@@ -84,6 +87,7 @@ function getElapsedMinutes(isoDate: string, nowMs: number): number {
 
 export interface BillPrintConfig {
   name: string;
+  slug?: string;
   address: string | null;
   phone: string | null;
   gstNumber: string | null;
@@ -122,6 +126,7 @@ export function OrdersBoard({
   const [showAddRider, setShowAddRider] = useState(false);
   const [autoPrint, setAutoPrint] = useState(false);
   const [printOrder, setPrintOrder] = useState<KotOrder | null>(null);
+  const [billQrUrl, setBillQrUrl] = useState<string | null>(null);
   const seenOrderIdsRef = useRef<Set<string>>(new Set(initialOrders.map((o) => o.id)));
 
   useEffect(() => {
@@ -131,6 +136,14 @@ export function OrdersBoard({
       // Ignore storage errors
     }
   }, []);
+
+  useEffect(() => {
+    if (!restaurant?.slug) return;
+    const url = `${window.location.origin}/r/${restaurant.slug}`;
+    QRCode.toDataURL(url, { width: 180, margin: 1 })
+      .then(setBillQrUrl)
+      .catch(() => setBillQrUrl(null));
+  }, [restaurant?.slug]);
 
   const triggerThermalPrint = useCallback((order: KotOrder) => {
     setPrintOrder(order);
@@ -415,25 +428,18 @@ export function OrdersBoard({
       {/* Dedicated 80mm / 58mm Thermal Receipt (shown only when printing a single bill) */}
       {printOrder && (
         <div className="hidden print:block">
+          <style>{`@page { size: ${restaurant?.billPaperWidth === "58mm" ? "58mm" : "80mm"} auto; margin: 2mm; }`}</style>
           <div
-            className={`mx-auto border border-slate-300 bg-white p-3 font-mono text-xs text-slate-900 ${
-              restaurant?.billPaperWidth === "58mm" ? "w-[58mm]" : "w-[80mm]"
+            className={`mx-auto bg-white px-2 py-1 font-sans text-[11px] leading-snug text-black ${
+              restaurant?.billPaperWidth === "58mm" ? "w-[54mm]" : "w-[74mm]"
             }`}
           >
-            <div className="border-b border-dashed border-slate-400 pb-2 text-center">
-              {restaurant?.logoDataUrl && (
-                /* eslint-disable-next-line @next/next/no-img-element */
-                <img
-                  src={restaurant.logoDataUrl}
-                  alt={restaurant.name}
-                  className="mx-auto mb-1 h-10 w-10 rounded object-contain"
-                />
-              )}
-              <p className="text-sm font-bold uppercase">
-                {restaurant?.name || "Order Bill & KOT"}
+            <div className="border-b border-black pb-2 text-center">
+              <p className="text-sm font-extrabold uppercase tracking-wide">
+                {restaurant?.name || "Restaurant Bill"}
               </p>
               {restaurant?.address && (
-                <p className="text-[10px] leading-tight">{restaurant.address}</p>
+                <p className="mt-0.5 text-[10px] leading-tight">{restaurant.address}</p>
               )}
               {restaurant?.phone && (
                 <p className="text-[10px]">Ph: {restaurant.phone}</p>
@@ -441,59 +447,134 @@ export function OrdersBoard({
               {restaurant?.gstNumber && (
                 <p className="text-[10px]">GSTIN: {restaurant.gstNumber}</p>
               )}
-              <p className="mt-1 text-[11px] font-bold">
-                {printOrder.invoiceNumber || `ORD-${printOrder.id.slice(-6).toUpperCase()}`}
-              </p>
-              <p className="text-[10px]">
-                {new Date(printOrder.createdAt).toLocaleString("en-IN")}
-              </p>
             </div>
-            <div className="mt-2 border-b border-dashed border-slate-400 pb-2 text-[11px]">
+
+            <div className="border-b border-black py-1.5 text-[11px]">
               <p>
-                <strong>Guest:</strong> {printOrder.guestName}
-              </p>
-              <p>
-                <strong>Type:</strong>{" "}
-                {printOrder.tableSession?.table?.label ??
-                  (printOrder.orderType === "DELIVERY" ? "Home Delivery" : "Takeaway")}
+                <span className="font-semibold">Name:</span> {printOrder.guestName}
               </p>
               {printOrder.customerPhone && (
                 <p>
-                  <strong>Phone:</strong> {printOrder.customerPhone}
+                  <span className="font-semibold">Phone:</span> {printOrder.customerPhone}
                 </p>
               )}
-              {printOrder.deliveryAddress && (
+            </div>
+
+            <div className="grid grid-cols-2 gap-x-2 border-b border-black py-1.5 text-[10px]">
+              <div>
                 <p>
-                  <strong>Addr:</strong> {printOrder.deliveryAddress}
+                  Date:{" "}
+                  {new Date(printOrder.createdAt).toLocaleDateString("en-IN", {
+                    day: "2-digit",
+                    month: "2-digit",
+                    year: "2-digit",
+                  })}
                 </p>
-              )}
-            </div>
-            <div className="mt-2 space-y-1 border-b border-dashed border-slate-400 pb-2">
-              {printOrder.items.map((item) => (
-                <div key={item.id} className="flex justify-between">
-                  <span>
-                    {item.quantity}x {item.name}
-                  </span>
-                </div>
-              ))}
-              {printOrder.notes && (
-                <p className="mt-1 text-[10px] italic">Note: {printOrder.notes}</p>
-              )}
-            </div>
-            <div className="mt-2 space-y-1 text-[11px]">
-              {printOrder.discountPaise > 0 && (
-                <div className="flex justify-between">
-                  <span>Discount ({printOrder.couponCode || "PROMO"})</span>
-                  <span>-{formatPaiseToInr(printOrder.discountPaise)}</span>
-                </div>
-              )}
-              <div className="flex justify-between text-sm font-bold">
-                <span>TOTAL</span>
-                <span>{formatPaiseToInr(printOrder.totalPaise)}</span>
+                <p>
+                  {new Date(printOrder.createdAt).toLocaleTimeString("en-IN", {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                    hour12: false,
+                  })}
+                </p>
+                <p className="mt-0.5 font-bold">
+                  Token No.: {printOrder.id.slice(-4).toUpperCase()}
+                </p>
               </div>
-              <p className="mt-2 border-t border-dashed border-slate-400 pt-2 text-center text-[10px]">
-                {restaurant?.billFooterText || "Thanks For Your Visit!"}
+              <div className="text-right">
+                <p className="font-bold">
+                  {printOrder.tableSession?.table?.label
+                    ? `Dine In: ${printOrder.tableSession.table.label}`
+                    : printOrder.orderType === "DELIVERY"
+                      ? "Home Delivery"
+                      : "Takeaway"}
+                </p>
+                <p>
+                  Bill No.:{" "}
+                  {printOrder.invoiceNumber || printOrder.id.slice(-5).toUpperCase()}
+                </p>
+              </div>
+            </div>
+
+            <table className="w-full border-collapse text-[10px] tabular-nums">
+              <thead>
+                <tr className="border-b border-black text-left font-bold">
+                  <th className="py-1 pr-1">Item</th>
+                  <th className="py-1 text-right">Qty.</th>
+                  <th className="py-1 text-right">Price</th>
+                  <th className="py-1 pl-1 text-right">Amount</th>
+                </tr>
+              </thead>
+              <tbody className="border-b border-black">
+                {printOrder.items.map((item) => {
+                  const unit = item.unitPaise ?? 0;
+                  const lineTotal = unit * item.quantity;
+                  return (
+                    <tr key={item.id} className="align-top">
+                      <td className="py-1 pr-1 font-medium">{item.name}</td>
+                      <td className="py-1 text-right">{item.quantity}</td>
+                      <td className="py-1 text-right">
+                        {unit > 0 ? (unit / 100).toFixed(2) : "-"}
+                      </td>
+                      <td className="py-1 pl-1 text-right">
+                        {lineTotal > 0 ? (lineTotal / 100).toFixed(2) : "-"}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+
+            {printOrder.notes && (
+              <p className="border-b border-black py-1 text-[10px] italic">
+                Note: {printOrder.notes}
               </p>
+            )}
+
+            <div className="space-y-0.5 border-b border-black py-1.5 text-[11px] tabular-nums">
+              <div className="flex justify-between">
+                <span>
+                  Total Qty:{" "}
+                  {printOrder.items.reduce((sum, item) => sum + item.quantity, 0)}
+                </span>
+                <span>
+                  Sub Total{" "}
+                  {(
+                    (printOrder.subtotalPaise ??
+                      printOrder.totalPaise + printOrder.discountPaise) / 100
+                  ).toFixed(2)}
+                </span>
+              </div>
+              {printOrder.discountPaise > 0 && (
+                <div className="flex justify-between text-[10px]">
+                  <span>Discount ({printOrder.couponCode || "PROMO"})</span>
+                  <span>-{(printOrder.discountPaise / 100).toFixed(2)}</span>
+                </div>
+              )}
+              {(printOrder.taxPaise ?? 0) > 0 && (
+                <div className="flex justify-between text-[10px]">
+                  <span>GST (5%)</span>
+                  <span>{((printOrder.taxPaise ?? 0) / 100).toFixed(2)}</span>
+                </div>
+              )}
+            </div>
+
+            <div className="border-b border-black py-1.5 text-right text-sm font-extrabold tabular-nums">
+              Grand Total ₹{(printOrder.totalPaise / 100).toFixed(2)}
+            </div>
+
+            <div className="pt-2 text-center">
+              <p className="text-[11px] font-semibold">
+                {restaurant?.billFooterText || "Thanks For Your Visit."}
+              </p>
+              {billQrUrl && (
+                /* eslint-disable-next-line @next/next/no-img-element */
+                <img
+                  src={billQrUrl}
+                  alt="Scan for menu & offers"
+                  className="mx-auto mt-2 h-24 w-24 object-contain"
+                />
+              )}
             </div>
           </div>
         </div>

@@ -16,6 +16,7 @@ import {
   Bike,
   UtensilsCrossed,
   Search,
+  X,
 } from "lucide-react";
 import { formatPaiseToInr } from "@/lib/currency";
 import { buildUpiPaymentUri } from "@/lib/upi";
@@ -94,6 +95,7 @@ export function MenuOrderClient({
   const [search, setSearch] = useState("");
   const [dietFilter, setDietFilter] = useState<"ALL" | "VEG" | "NON_VEG">("ALL");
   const [selectedCategory, setSelectedCategory] = useState<string>("ALL");
+  const [cartOpen, setCartOpen] = useState(false);
 
   const fetchTableOrders = useCallback(async () => {
     if (!tableToken) return;
@@ -215,6 +217,7 @@ export function MenuOrderClient({
       setCart({});
       setCouponCode("");
       setNotes("");
+      setCartOpen(false);
       setJustPlaced(true);
       const placedId = data.order?.id as string | undefined;
       setLastOrderId(placedId ?? null);
@@ -566,109 +569,184 @@ export function MenuOrderClient({
       )}
 
       {orderingEnabled && totalCount > 0 && (
-        <form
-          onSubmit={handlePlaceOrder}
-          className="sticky bottom-3 max-h-[78dvh] overflow-y-auto rounded-2xl border border-slate-300 bg-white p-4 shadow-lg sm:bottom-4"
-        >
-          <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-            <div className="flex items-center gap-2 font-bold text-slate-900">
-              <ShoppingBag className="h-4 w-4 text-amber-600" />
-              <span>
-                {totalCount} {totalCount === 1 ? "Item" : "Items"}
+        <>
+          {/* Always-visible Floating Cart Bar */}
+          <div className="fixed inset-x-3 bottom-3 z-40 mx-auto max-w-xl sm:bottom-4">
+            <button
+              type="button"
+              onClick={() => setCartOpen(true)}
+              className="flex w-full items-center justify-between gap-3 rounded-2xl bg-emerald-900 px-4 py-3 text-white shadow-xl shadow-emerald-950/25 transition hover:bg-emerald-800"
+            >
+              <div className="flex items-center gap-2.5 text-left">
+                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-white/15">
+                  <ShoppingBag className="h-4 w-4 text-amber-400" />
+                </span>
+                <div>
+                  <p className="text-xs font-bold">
+                    {totalCount} {totalCount === 1 ? "Item" : "Items"} in Cart
+                  </p>
+                  <p className="text-[11px] text-emerald-100">
+                    {formatPaiseToInr(cartTotalPaise)}
+                    {couponCode ? ` • ${couponCode} applied` : ""}
+                  </p>
+                </div>
+              </div>
+              <span className="rounded-xl bg-amber-500 px-3.5 py-2 text-xs font-extrabold text-slate-950">
+                View Cart &amp; Order →
               </span>
-            </div>
-            <span className="text-base font-bold text-slate-900">
-              {formatPaiseToInr(cartTotalPaise)}
-            </span>
-          </div>
-
-          <div className="mt-3 grid grid-cols-2 gap-1.5 rounded-xl bg-slate-100 p-1">
-            <button
-              type="button"
-              onClick={() => setOrderType("DINE_IN")}
-              className={`flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-bold transition ${
-                orderType === "DINE_IN"
-                  ? "bg-slate-900 text-white"
-                  : "text-slate-600 hover:text-slate-900"
-              }`}
-            >
-              <UtensilsCrossed className="h-3.5 w-3.5" />
-              Dine-In
-            </button>
-            <button
-              type="button"
-              onClick={() => setOrderType("DELIVERY")}
-              className={`flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-bold transition ${
-                orderType === "DELIVERY"
-                  ? "bg-emerald-800 text-white"
-                  : "text-slate-600 hover:text-slate-900"
-              }`}
-            >
-              <Bike className="h-3.5 w-3.5" />
-              Home Delivery
             </button>
           </div>
 
-          <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
-            <input
-              type="text"
-              required
-              value={guestName}
-              onChange={(e) => setGuestName(e.target.value)}
-              placeholder="Your name (e.g. Aarav)"
-              className="w-full min-w-0 rounded-xl border border-slate-300 px-3 py-2 text-base outline-none focus:border-amber-500 sm:text-xs"
-            />
-            <input
-              type="text"
-              value={couponCode}
-              onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
-              placeholder="Coupon code (optional)"
-              className="w-full min-w-0 rounded-xl border border-slate-300 px-3 py-2 font-mono text-base uppercase outline-none focus:border-amber-500 sm:text-xs"
-            />
-          </div>
+          {/* Slide-Up Checkout Modal */}
+          {cartOpen && (
+            <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/50 p-0 sm:items-center sm:p-4">
+              <form
+                onSubmit={handlePlaceOrder}
+                className="max-h-[88dvh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-white p-5 shadow-2xl sm:rounded-3xl"
+              >
+                <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+                  <div className="flex items-center gap-2 font-bold text-slate-900">
+                    <ShoppingBag className="h-4 w-4 text-amber-600" />
+                    <span>
+                      Your Order ({totalCount} {totalCount === 1 ? "Item" : "Items"})
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setCartOpen(false)}
+                    className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100"
+                    aria-label="Close cart"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
 
-          {orderType === "DELIVERY" && (
-            <div className="mt-2 space-y-2">
-              <input
-                type="tel"
-                required
-                value={customerPhone}
-                onChange={(e) => setCustomerPhone(e.target.value)}
-                placeholder="10-digit mobile number for delivery updates"
-                className="w-full min-w-0 rounded-xl border border-emerald-200 bg-emerald-50/40 px-3 py-2 text-base outline-none focus:border-emerald-700 sm:text-xs"
-              />
-              <input
-                type="text"
-                required
-                value={deliveryAddress}
-                onChange={(e) => setDeliveryAddress(e.target.value)}
-                placeholder="Full delivery address (flat, street, landmark)"
-                className="w-full min-w-0 rounded-xl border border-emerald-200 bg-emerald-50/40 px-3 py-2 text-base outline-none focus:border-emerald-700 sm:text-xs"
-              />
+                {/* Cart Items Review */}
+                <div className="mt-3 max-h-40 space-y-2 overflow-y-auto pr-1">
+                  {cartEntries.map(({ item, qty }) => (
+                    <div
+                      key={item.id}
+                      className="flex items-center justify-between gap-2 rounded-xl bg-slate-50 px-3 py-2 text-xs"
+                    >
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate font-semibold text-slate-900">{item.name}</p>
+                        <p className="text-[11px] text-slate-500">
+                          {formatPaiseToInr(item.pricePaise)} × {qty}
+                        </p>
+                      </div>
+                      <div className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-slate-900 px-1.5 py-0.5 text-white">
+                        <button
+                          type="button"
+                          onClick={() => updateQty(item.id, -1)}
+                          className="p-0.5 hover:text-amber-400"
+                        >
+                          <Minus className="h-3 w-3" />
+                        </button>
+                        <span className="min-w-4 text-center text-[11px] font-bold">{qty}</span>
+                        <button
+                          type="button"
+                          onClick={() => updateQty(item.id, 1)}
+                          className="p-0.5 hover:text-amber-400"
+                        >
+                          <Plus className="h-3 w-3" />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="mt-3 grid grid-cols-2 gap-1.5 rounded-xl bg-slate-100 p-1">
+                  <button
+                    type="button"
+                    onClick={() => setOrderType("DINE_IN")}
+                    className={`flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-bold transition ${
+                      orderType === "DINE_IN"
+                        ? "bg-slate-900 text-white"
+                        : "text-slate-600 hover:text-slate-900"
+                    }`}
+                  >
+                    <UtensilsCrossed className="h-3.5 w-3.5" />
+                    Dine-In
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setOrderType("DELIVERY")}
+                    className={`flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-bold transition ${
+                      orderType === "DELIVERY"
+                        ? "bg-emerald-800 text-white"
+                        : "text-slate-600 hover:text-slate-900"
+                    }`}
+                  >
+                    <Bike className="h-3.5 w-3.5" />
+                    Home Delivery
+                  </button>
+                </div>
+
+                <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  <input
+                    type="text"
+                    required
+                    value={guestName}
+                    onChange={(e) => setGuestName(e.target.value)}
+                    placeholder="Your name (e.g. Aarav)"
+                    className="w-full min-w-0 rounded-xl border border-slate-300 px-3 py-2 text-base outline-none focus:border-amber-500 sm:text-xs"
+                  />
+                  <input
+                    type="text"
+                    value={couponCode}
+                    onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
+                    placeholder="Coupon code (optional)"
+                    className="w-full min-w-0 rounded-xl border border-slate-300 px-3 py-2 font-mono text-base uppercase outline-none focus:border-amber-500 sm:text-xs"
+                  />
+                </div>
+
+                {orderType === "DELIVERY" && (
+                  <div className="mt-2 space-y-2">
+                    <input
+                      type="tel"
+                      required
+                      value={customerPhone}
+                      onChange={(e) => setCustomerPhone(e.target.value)}
+                      placeholder="10-digit mobile number for delivery updates"
+                      className="w-full min-w-0 rounded-xl border border-emerald-200 bg-emerald-50/40 px-3 py-2 text-base outline-none focus:border-emerald-700 sm:text-xs"
+                    />
+                    <input
+                      type="text"
+                      required
+                      value={deliveryAddress}
+                      onChange={(e) => setDeliveryAddress(e.target.value)}
+                      placeholder="Full delivery address (flat, street, landmark)"
+                      className="w-full min-w-0 rounded-xl border border-emerald-200 bg-emerald-50/40 px-3 py-2 text-base outline-none focus:border-emerald-700 sm:text-xs"
+                    />
+                  </div>
+                )}
+                <input
+                  type="text"
+                  value={notes}
+                  onChange={(e) => setNotes(e.target.value)}
+                  placeholder="Cooking notes (e.g. less sugar, extra hot)"
+                  className="mt-2 w-full min-w-0 rounded-xl border border-slate-300 px-3 py-2 text-base outline-none focus:border-amber-500 sm:text-xs"
+                />
+
+                {error && (
+                  <p className="mt-2 rounded-lg bg-red-50 px-3 py-1.5 text-xs font-medium text-red-700">
+                    {error}
+                  </p>
+                )}
+
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="mt-4 w-full rounded-xl bg-emerald-900 py-3 text-sm font-bold text-white hover:bg-emerald-800 disabled:opacity-60"
+                >
+                  {submitting
+                    ? "Sending to Kitchen..."
+                    : `Place Order (${formatPaiseToInr(cartTotalPaise)})`}
+                </button>
+              </form>
             </div>
           )}
-          <input
-            type="text"
-            value={notes}
-            onChange={(e) => setNotes(e.target.value)}
-            placeholder="Cooking notes (e.g. less sugar, extra hot)"
-            className="mt-2 w-full min-w-0 rounded-xl border border-slate-300 px-3 py-2 text-base outline-none focus:border-amber-500 sm:text-xs"
-          />
-
-          {error && (
-            <p className="mt-2 rounded-lg bg-red-50 px-3 py-1.5 text-xs font-medium text-red-700">
-              {error}
-            </p>
-          )}
-
-          <button
-            type="submit"
-            disabled={submitting}
-            className="mt-3 w-full rounded-xl bg-emerald-900 py-2.5 text-sm font-semibold text-white hover:bg-emerald-800 disabled:opacity-60"
-          >
-            {submitting ? "Sending to Kitchen..." : `Place Order (${formatPaiseToInr(cartTotalPaise)})`}
-          </button>
-        </form>
+        </>
       )}
     </div>
   );
