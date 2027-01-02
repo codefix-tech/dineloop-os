@@ -19,10 +19,11 @@ export default async function DashboardTablesPage() {
   }
 
   return (
-    <main className="mx-auto max-w-6xl px-6 py-8">
+    <main className="mx-auto max-w-6xl px-6 py-8 print:m-0 print:max-w-none print:p-4">
       <TableQrGrid
         restaurantName={restaurant.name}
         restaurantSlug={restaurant.slug}
+        logoDataUrl={restaurant.logoDataUrl ?? null}
         baseUrl={env.NEXT_PUBLIC_APP_URL}
         tables={restaurant.tables.map((t) => ({
           id: t.id,
