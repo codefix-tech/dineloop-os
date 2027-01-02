@@ -19,7 +19,7 @@ export default async function DashboardTablesPage() {
   }
 
   return (
-    <main className="mx-auto max-w-6xl px-6 py-8 print:m-0 print:max-w-none print:p-4">
+    <main className="mx-auto flex w-full max-w-6xl flex-col px-6 py-6 md:h-[calc(100vh-4rem)] md:overflow-hidden print:m-0 print:block print:h-auto print:max-w-none print:overflow-visible print:p-4">
       <TableQrGrid
         restaurantName={restaurant.name}
         restaurantSlug={restaurant.slug}

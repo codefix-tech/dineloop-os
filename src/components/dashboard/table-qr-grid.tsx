@@ -151,8 +151,8 @@ export function TableQrGrid({
   const themeStyle = THEME_STYLES[theme];
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4 print:hidden">
+    <div className="flex min-h-0 flex-1 flex-col gap-5 print:block print:space-y-6">
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-4 print:hidden">
         <div>
           <h1 className="text-2xl font-bold text-slate-900">
             Branded Table Standees &amp; QRs
@@ -172,7 +172,7 @@ export function TableQrGrid({
       </div>
 
       {/* Standee Customizer Bar */}
-      <div className="grid gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/40 p-4 sm:grid-cols-3 print:hidden">
+      <div className="grid shrink-0 gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/40 p-4 sm:grid-cols-3 print:hidden">
         <div className="sm:col-span-2">
           <label className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-900">
             <Sparkles className="h-3.5 w-3.5 text-amber-600" />
@@ -205,7 +205,7 @@ export function TableQrGrid({
 
       <form
         onSubmit={handleCreateTable}
-        className="flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs print:hidden"
+        className="flex shrink-0 flex-wrap items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs print:hidden"
       >
         <input
           type="text"
@@ -226,7 +226,8 @@ export function TableQrGrid({
         {error && <p className="w-full text-xs font-medium text-red-600">{error}</p>}
       </form>
 
-      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 print:grid-cols-2 print:gap-5">
+      <div className="min-h-0 flex-1 overflow-y-auto pr-1 print:overflow-visible">
+        <div className="grid gap-6 pb-4 sm:grid-cols-2 lg:grid-cols-3 print:grid-cols-2 print:gap-5">
         {tables.map((table) => {
           const dataUrl = qrMap[table.id];
           const hiddenInSinglePrint = singlePrintId !== null && singlePrintId !== table.id;
@@ -319,6 +320,7 @@ export function TableQrGrid({
             </div>
           );
         })}
+        </div>
       </div>
     </div>
   );
