@@ -292,6 +292,10 @@ export function TableQrGrid({
                   1. Scan QR &nbsp;•&nbsp; 2. Browse Menu &nbsp;•&nbsp; 3. Order &amp; Save
                 </div>
 
+                <p className="mt-2 text-[9px] font-semibold uppercase tracking-[0.2em] text-slate-400">
+                  Powered by DineLoop
+                </p>
+
                 <div className="mt-3 flex flex-wrap items-center justify-center gap-2 print:hidden">
                   <button
                     type="button"
