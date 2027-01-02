@@ -170,9 +170,9 @@ export function TableQrGrid({
                 href={`/r/${restaurantSlug}?table=${table.qrToken}`}
                 target="_blank"
                 rel="noreferrer"
-                className="mt-3 font-mono text-[11px] text-slate-400 hover:text-amber-700 hover:underline"
+                className="mt-3 inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1 text-[11px] font-semibold text-slate-600 transition hover:border-emerald-700 hover:text-emerald-800 print:hidden"
               >
-                /r/{restaurantSlug}?table={table.qrToken}
+                Preview Menu
               </a>
             </div>
           );
