@@ -82,48 +82,71 @@ export function parseExtractedMenuJson(rawText: string): ExtractedMenuItem[] {
   return items;
 }
 
+const GEMINI_VISION_MODELS = [
+  "gemini-2.5-flash",
+  "gemini-2.5-flash-lite",
+  "gemini-2.0-flash",
+  "gemini-3.5-flash-lite",
+];
+
 async function extractWithGemini(base64: string, mimeType: string): Promise<string> {
-  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(env.GEMINI_API_KEY!)}`;
-  const res = await fetch(endpoint, {
-    method: "POST",
-    signal: AbortSignal.timeout(25_000),
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      contents: [
-        {
-          role: "user",
-          parts: [
-            { text: EXTRACTION_PROMPT },
+  let lastError = "Gemini extraction failed.";
+
+  for (const model of GEMINI_VISION_MODELS) {
+    try {
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(env.GEMINI_API_KEY!)}`;
+      const res = await fetch(endpoint, {
+        method: "POST",
+        signal: AbortSignal.timeout(25_000),
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [
             {
-              inlineData: {
-                mimeType,
-                data: base64,
-              },
+              role: "user",
+              parts: [
+                { text: EXTRACTION_PROMPT },
+                {
+                  inlineData: {
+                    mimeType,
+                    data: base64,
+                  },
+                },
+              ],
             },
           ],
-        },
-      ],
-      generationConfig: {
-        temperature: 0.2,
-        maxOutputTokens: 8192,
-        responseMimeType: "application/json",
-      },
-    }),
-  });
+          generationConfig: {
+            temperature: 0.2,
+            maxOutputTokens: 8192,
+            responseMimeType: "application/json",
+          },
+        }),
+      });
 
-  if (!res.ok) {
-    const errText = await res.text().catch(() => "");
-    throw new Error(`Gemini extraction failed (${res.status}): ${errText.slice(0, 200)}`);
+      if (!res.ok) {
+        const errText = await res.text().catch(() => "");
+        lastError = `Gemini (${model}) failed (${res.status}): ${errText.slice(0, 200)}`;
+        if (
+          res.status === 404 ||
+          res.status === 429 ||
+          res.status >= 500
+        ) {
+          continue;
+        }
+        throw new Error(lastError);
+      }
+
+      const data = (await res.json()) as {
+        candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+      };
+      const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (text) return text;
+      lastError = `Gemini (${model}) returned an empty response.`;
+    } catch (err) {
+      lastError = err instanceof Error ? err.message : "Gemini request timed out.";
+    }
   }
 
-  const data = (await res.json()) as {
-    candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
-  };
-  const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
-  if (!text) {
-    throw new Error("Gemini returned an empty response.");
-  }
-  return text;
+  throw new Error(lastError);
 }
 
 const GROQ_PREFERRED_VISION_MODELS = [
@@ -224,13 +247,19 @@ export async function extractMenuFromFile(params: {
 }): Promise<{ items: ExtractedMenuItem[]; provider: "gemini" | "groq" }> {
   const { base64, mimeType } = params;
 
+  let geminiErr: Error | null = null;
   if (env.GEMINI_API_KEY) {
-    const raw = await extractWithGemini(base64, mimeType);
-    const items = parseExtractedMenuJson(raw);
-    return { items, provider: "gemini" };
+    try {
+      const raw = await extractWithGemini(base64, mimeType);
+      const items = parseExtractedMenuJson(raw);
+      return { items, provider: "gemini" };
+    } catch (err) {
+      geminiErr = err instanceof Error ? err : new Error("Gemini extraction failed.");
+    }
   }
 
   if (mimeType === "application/pdf") {
+    if (geminiErr) throw geminiErr;
     throw new Error(
       "PDF menu import requires GEMINI_API_KEY to be configured. Please upload a PNG, JPG, or WebP photo/screenshot of your menu instead."
     );
@@ -242,5 +271,6 @@ export async function extractMenuFromFile(params: {
     return { items, provider: "groq" };
   }
 
+  if (geminiErr) throw geminiErr;
   throw new Error("AI menu extraction is not configured. Please add GEMINI_API_KEY or GROQ_API_KEY.");
 }
