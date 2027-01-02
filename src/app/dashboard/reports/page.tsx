@@ -40,14 +40,15 @@ export default async function DashboardReportsPage() {
   for (const o of orders) {
     paymentTotals.set(o.paymentMethod, (paymentTotals.get(o.paymentMethod) ?? 0) + o.totalPaise);
     for (const item of o.items) {
-      const prev = itemCounts.get(item.menuItemId) ?? {
+      const key = item.menuItemId ?? item.name;
+      const prev = itemCounts.get(key) ?? {
         name: item.name,
         qty: 0,
         revenuePaise: 0,
       };
       prev.qty += item.quantity;
       prev.revenuePaise += item.unitPaise * item.quantity;
-      itemCounts.set(item.menuItemId, prev);
+      itemCounts.set(key, prev);
     }
   }
 
